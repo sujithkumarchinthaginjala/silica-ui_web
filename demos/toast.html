@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toast · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- toast-module -->
+  <script type="module">import { defineToast } from '../src/primitives/ui-toast.js'; defineToast();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · toast</span></a>
+        <h1>Raised alerts with contour light.</h1>
+        <p>Swipe dismissal, async promise morphing in place, and shared raised surface geometry.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-TOAST</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+      <button type="button" data-fallback aria-pressed="false">Solid edge fallback: off</button>
+      <button type="button" data-contour aria-pressed="true">Contour light: on</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} toast specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">13</span><h3>Raised notification blade</h3><span class="spec-code">ui-toast</span></div>
+          <div class="notice-stage">
+            <ui-toast inline variant="success" duration="0" title="Invitation sent" description="Alex can now join Silica Studio."></ui-toast>
+          </div>
+          <div class="notice-demo-actions">
+            <button type="button" id="${t === 'light' ? 'push-info' : `${t}-push`}" class="toast-btn" data-push="${t}">Show toast</button>
+            ${t === 'light' ? `
+              <button type="button" id="run-promise" class="toast-btn">Run async promise</button>
+              <button type="button" id="dismiss-all" class="toast-btn">Dismiss all</button>
+            ` : ''}
+          </div>
+          ${t === 'light' ? '<ui-toast-stack id="toast-stack" position="top-right"></ui-toast-stack>' : ''}
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    const root = document.getElementById('root');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('.toast-btn').forEach(btn => {
+      Object.assign(btn.style, {
+        minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
+        background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--line)'
+      });
+    });
+    const stack = document.getElementById('toast-stack');
+    document.getElementById('push-info')?.addEventListener('click', () => {
+      stack?.show?.({ variant: 'info', title: 'Workspace updated', description: 'Permissions synced across environments.' });
+    });
+    document.getElementById('run-promise')?.addEventListener('click', () => {
+      const blade = stack?.show?.({ variant: 'pending', title: 'Publishing release…', description: 'Deploying bundle.', duration: 0, dismissible: false });
+      setTimeout(() => {
+        blade?.morph?.({ variant: 'success', title: 'Release 2.4.0 published', description: 'Live in production.', duration: 4000, dismissible: true });
+      }, 250);
+    });
+    document.getElementById('dismiss-all')?.addEventListener('click', () => stack?.dismissAll?.());
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    document.querySelector('[data-fallback]').addEventListener('click', e => {
+      const on = root.classList.toggle('solid-edges');
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = `Solid edge fallback: ${on ? 'on' : 'off'}`;
+    });
+    document.querySelector('[data-contour]').addEventListener('click', e => {
+      const off = root.classList.toggle('contour-off');
+      e.currentTarget.setAttribute('aria-pressed', String(!off));
+      e.currentTarget.textContent = `Contour light: ${off ? 'off' : 'on'}`;
+    });
+  </script>
+</body>
+</html>

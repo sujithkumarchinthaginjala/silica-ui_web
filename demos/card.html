@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- component-module -->
+  <script type="module">import { defineCard } from '../src/primitives/ui-card.js'; defineCard();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · card</span></a>
+        <h1>Flat at rest. Anchored by a notch.</h1>
+        <p>Matte containers separated by border and surface tone; selection extends the index notch and corner mark.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-CARD</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const folder = '<svg class="spec-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12v8H2zM2 5V3h4l2 2"/></svg>';
+    const check = '<svg class="spec-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>';
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} card specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">03</span><h3>Surface &amp; selection</h3><span class="spec-code">ui-card</span></div>
+          <div class="card-pair">
+            <ui-card card-id="${t}-default">
+              <div class="card-top"><span class="card-icon">${folder}</span><span class="badge">TEAM</span></div>
+              <div class="card-body-copy"><h4>Design workspace</h4><p>A shared place for your team’s components and decisions.</p></div>
+              <div slot="footer" class="card-foot"><span>8 members</span><button type="button" class="stage-btn" id="${t === 'light' ? 'nested-action' : `${t}-nested`}">Inspect</button></div>
+            </ui-card>
+            <ui-card ${t === 'light' ? 'id="playground"' : ''} card-id="${t}-selected" selectable selected>
+              <div class="card-top"><span class="card-icon">${folder}</span><span class="selection-mark" aria-hidden="true">${check}</span></div>
+              <div class="card-body-copy"><h4>Design workspace</h4><p>The same surface, with an extended accent notch and corner mark.</p></div>
+              <div slot="footer" class="card-foot"><span>Selected</span><span>Press Space or Enter</span></div>
+            </ui-card>
+          </div>
+          <p class="spec-note">Flat at rest. Selection changes boundary and notch without adding elevation shadows.</p>
+          <p class="board-status" id="${t}-card-status" role="status"></p>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      Object.assign(btn.style, {
+        background: 'var(--canvas)', color: 'var(--text)', border: '1px solid var(--line)',
+        borderRadius: '9px 3px 9px 3px', padding: '5px 11px', font: '11px inherit', cursor: 'pointer'
+      });
+      btn.addEventListener('click', e => {
+        const panelEl = e.target.closest('.sb');
+        const st = panelEl?.querySelector('.board-status');
+        if (st) st.textContent = 'Card action inspected.';
+      });
+    });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

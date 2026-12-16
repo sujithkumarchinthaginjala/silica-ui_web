@@ -1,0 +1,3102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carousel · Silica UI</title>
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #eeecf1;
+  color: #252936;
+  -webkit-font-smoothing: antialiased;
+}
+
+.silica-board {
+  min-height: 100vh;
+  background: #eeecf1;
+  color: #252936;
+}
+
+.silica-board h1,
+.silica-board h2,
+.silica-board h3,
+.silica-board h4,
+.silica-board p {
+  margin: 0;
+}
+
+/* Header & Toolbar */
+.board-head {
+  padding: 36px 40px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.board-brand {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.board-brand:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.board-brand i {
+  font-size: 30px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  border: 1px solid #8991a3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 12px 3px 12px 3px;
+}
+
+.board-head h1 {
+  font-size: 32px;
+  letter-spacing: -1.5px;
+  font-weight: 500;
+  margin: 10px 0 6px;
+}
+
+.board-head p {
+  font-size: 12px;
+  color: #555e70;
+}
+
+.board-id {
+  font: 10px/1.7 ui-monospace, monospace;
+  letter-spacing: 1px;
+  text-align: right;
+  color: #555e70;
+}
+
+.board-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 40px 24px;
+  flex-wrap: wrap;
+}
+
+.board-tools button {
+  border: 1px solid #bbc1cc;
+  background: #f6f7f9;
+  color: #252936;
+  border-radius: 9px 3px 9px 3px;
+  padding: 8px 13px;
+  font: 11px/1.2 inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.board-tools button:hover {
+  border-color: #828b9e;
+}
+
+.board-tools button[aria-pressed="true"] {
+  background: #252936;
+  color: #ffffff;
+  border-color: #252936;
+}
+
+.board-tools button:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 2px;
+}
+
+/* Dual-Theme Board Columns */
+.board-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #bfc5d0;
+}
+
+.board-columns.only-light {
+  grid-template-columns: 1fr;
+  background: #f2f3f5;
+}
+
+.board-columns.only-light > .dark-board {
+  display: none;
+}
+
+.board-columns.only-dark {
+  grid-template-columns: 1fr;
+  background: #19191e;
+}
+
+.board-columns.only-dark > .light-board {
+  display: none;
+}
+
+.board-columns.only-light > .sb,
+.board-columns.only-dark > .sb {
+  max-width: 840px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Scoped Light (Chalk) & Dark (Graphite) Panels */
+.sb {
+  --canvas: #f2f3f5;
+  --surface: #fcfcfd;
+  --raised: #ffffff;
+  --paper: #e9e6ef;
+  --line: #cdd1d9;
+  --edge-solid: #c8cdd9;
+  --text: #252936;
+  --muted: #646c7d;
+  --accent: #5854b4;
+  --accent-hover: #474395;
+  --accent-soft: #eeecf8;
+  --on-accent: #ffffff;
+  --focus: #6469df;
+  --index: #827bbd;
+  --sleeve: rgba(193, 198, 213, 0.45);
+  --membrane: rgba(152, 145, 182, 0.22);
+  --scrim: rgba(31, 36, 55, 0.18);
+  --contour-a: rgba(133, 117, 196, 0.72);
+  --contour-b: rgba(103, 143, 163, 0.52);
+  --contour-soft: rgba(142, 128, 194, 0.36);
+  --success: #26745a;
+  --warning: #886418;
+  --danger: #9e3446;
+  --shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  min-width: 0;
+  padding: 28px 32px 44px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.sb[data-theme="dark"] {
+  --canvas: #19191e;
+  --surface: #24242b;
+  --raised: #2d2c35;
+  --paper: #34303e;
+  --line: #4b4857;
+  --edge-solid: #596176;
+  --text: #eef0f6;
+  --muted: #a4acbd;
+  --accent: #c7bdf2;
+  --accent-hover: #dacffb;
+  --accent-soft: #373140;
+  --on-accent: #242143;
+  --focus: #b8b7ff;
+  --index: #b6a7cf;
+  --sleeve: rgba(162, 174, 206, 0.23);
+  --membrane: rgba(180, 162, 207, 0.18);
+  --scrim: rgba(0, 0, 0, 0.23);
+  --contour-a: rgba(207, 187, 255, 0.75);
+  --contour-b: rgba(158, 205, 213, 0.52);
+  --contour-soft: rgba(179, 153, 229, 0.38);
+  --success: #8cd1b3;
+  --warning: #e7c77f;
+  --danger: #f3a4b1;
+  --shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  color-scheme: dark;
+}
+
+.solid-edges .sb {
+  --membrane: var(--edge-solid);
+  --sleeve: var(--edge-solid);
+  --glass-backdrop-filter: none;
+}
+
+.contour-off .sb {
+  --contour-a: transparent;
+  --contour-b: transparent;
+  --contour-soft: transparent;
+  --ui-contour-a: transparent;
+  --ui-contour-b: transparent;
+}
+
+.theme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.theme-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.theme-heading span,
+.spec-code {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* Signature Section */
+.signature {
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.signature-kicker {
+  font: 9px ui-monospace, monospace;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signature-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--index);
+}
+
+.signature h3 {
+  font-weight: 450;
+  font-size: 29px;
+  letter-spacing: -1.1px;
+  line-height: 1.16;
+  margin: 13px 0 10px;
+}
+
+.signature > p {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 410px;
+  line-height: 1.8;
+}
+
+.signature-demo {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.signature-action {
+  min-height: 52px;
+  min-width: 214px;
+  border: 1px solid var(--line);
+  border-radius: 15px 5px 15px 5px;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 8px 7px 15px;
+  position: relative;
+  font: 550 13px/1.2 inherit;
+  cursor: pointer;
+}
+
+.signature-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.signature-action .word {
+  flex: 1;
+  text-align: left;
+}
+
+.status-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.status-window svg,
+.sb svg.spec-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.signature-action:hover .status-window svg {
+  transform: translateX(2px);
+}
+
+.signature-action[aria-busy="true"] .status-window svg {
+  display: none;
+}
+
+.signature-action[aria-busy="true"] .status-window::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sbspin 0.7s linear infinite;
+}
+
+@keyframes sbspin {
+  to { transform: rotate(360deg); }
+}
+
+.signature-action[data-state="saved"] .status-window {
+  background: var(--success);
+  color: var(--surface);
+  border-color: var(--success);
+}
+
+.signature-action[data-state="saved"] {
+  border-color: var(--success);
+}
+
+.signature-demo > small {
+  font: 9px/1.7 ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.signature-note {
+  display: flex;
+  gap: 16px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.signature-note span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signature-note i {
+  display: inline-block;
+  width: 16px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px 1px;
+}
+
+.signature-note span:nth-child(2) i {
+  border-bottom: 1.5px solid var(--index);
+}
+
+/* Numbered Component Specimen Sections */
+.spec {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.spec-heading .num {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.spec-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.spec-code {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+/* 01 Button Specimens */
+.variants {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.btn-icon::part(button) {
+  padding: 0;
+  width: 44px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.state {
+  min-width: 0;
+}
+
+.state ui-button {
+  width: 100%;
+}
+
+.state ui-button::part(button) {
+  width: 100%;
+}
+
+ui-button.spec-hover::part(button) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-pressed::part(button) {
+  transform: translateY(1px);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-focus::part(button) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.state-tag {
+  display: block;
+  margin-top: 9px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.sizing {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.sizes-note {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+  margin-top: 14px !important;
+}
+
+/* 02 Input Specimens */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+}
+
+.fields ui-input {
+  min-width: 0;
+  width: 100%;
+}
+
+ui-input.spec-focus::part(shell) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
+}
+
+/* 03 Card Specimens */
+.card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card-pair ui-card {
+  min-width: 0;
+  --ui-card-padding: 22px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+.selection-mark {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-body-copy h4 {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+}
+
+.card-body-copy p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.spec-note {
+  font-size: 10px !important;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 16px !important;
+  max-width: 480px;
+}
+
+/* Elevation Stages (04 Dropdown & 05 Modal) */
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stage-controls > span {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.sb .stage-controls button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 6px 2px 6px 2px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sb .stage-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sb .stage-controls button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.elevation-stage {
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 290px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 24px 52px;
+  overflow: visible;
+}
+
+.elevation-stage.tinted {
+  background: var(--accent-soft);
+}
+
+.elevation-stage.split {
+  background: linear-gradient(90deg, var(--canvas) 50%, var(--accent-soft) 50%);
+}
+
+.popover-layout {
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popover-layout ui-dropdown {
+  width: 100%;
+}
+
+.edge-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.dialog-stage {
+  align-items: center;
+  min-height: 320px;
+  padding: 28px;
+  background: var(--scrim);
+}
+
+/* Raised Dialog Specimen Preview matching RAISED_CONTOUR_CSS */
+.raised {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 17px 7px 17px 7px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  --contour-paint: conic-gradient(from 0deg, transparent 0deg 96deg, var(--contour-b) 126deg, transparent 158deg 268deg, var(--contour-a) 307deg, transparent 342deg);
+}
+
+.raised::before {
+  content: "";
+  position: absolute;
+  inset: -3px -4px -7px -3px;
+  border-radius: 20px 10px 21px 10px;
+  padding: 3px 4px 7px 3px;
+  background: var(--membrane);
+  backdrop-filter: blur(8px);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.raised::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 19px 9px 19px 9px;
+  padding: 1px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.95;
+}
+
+.contour-light {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border-radius: 20px 10px 20px 10px;
+  z-index: 1;
+  filter: blur(1.2px);
+  opacity: 0.32;
+}
+
+.contour-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.solid-edges .contour-light,
+.contour-off .contour-light {
+  display: none;
+}
+
+.solid-edges .raised::before {
+  background: var(--edge-solid);
+  backdrop-filter: none;
+}
+
+.solid-edges .raised::after {
+  background: none;
+  border: 1px solid var(--edge-solid);
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  opacity: 1;
+}
+
+.contour-off .raised::after {
+  opacity: 0;
+}
+
+.dialog-sample {
+  width: 100%;
+  max-width: 356px;
+}
+
+.dialog-inner {
+  padding: 26px;
+}
+
+.dialog-symbol {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px 3px 11px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.dialog-sample h4 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-weight: 550;
+}
+
+.dialog-sample p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.dialog-foot {
+  padding: 16px 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.live-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.modal-copy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Choices & Toggles */
+.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.choice-group legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.toggle-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 390px;
+}
+
+/* Carousel Slide Copy matching Silica-Component-System.html */
+.slide-box {
+  padding: 26px;
+  min-height: 190px;
+}
+
+.slide-index {
+  font: 10px ui-monospace, monospace;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 24px;
+}
+
+.slide-box h4 {
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: -0.7px;
+}
+
+.slide-box p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 310px;
+  margin-top: 10px;
+}
+
+/* Stepper & Actions */
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+/* Snackbar / Toast Notice Stages */
+.notice-stage {
+  padding: 28px 16px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notice-stage ui-snackbar,
+.notice-stage ui-toast {
+  width: 100%;
+  max-width: 430px;
+}
+
+.notice-demo-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-result {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 18px;
+  margin-top: 10px !important;
+}
+
+/* Foundation / Shared Roles */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.token {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.swatch {
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px 2px 6px 2px;
+  display: block;
+  margin-bottom: 7px;
+}
+
+.rule-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rule-strip b {
+  color: var(--text);
+  font-weight: 550;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.board-status {
+  font-size: 11px;
+  color: var(--success);
+  min-height: 18px;
+  margin-top: 16px !important;
+}
+
+.board-bottom {
+  padding: 24px 40px 36px;
+  color: #555e70;
+  font: 10px/1.7 ui-monospace, monospace;
+}
+
+.board-bottom strong {
+  color: #252936;
+}
+
+@media (max-width: 1050px) {
+  .board-columns > .sb {
+    padding: 24px 20px;
+  }
+  .states {
+    gap: 14px 8px;
+  }
+  .card-pair {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .board-head {
+    padding: 24px;
+    align-items: flex-start;
+  }
+  .board-head h1 {
+    font-size: 25px;
+  }
+  .board-id {
+    display: none;
+  }
+  .board-tools {
+    padding: 0 24px 20px;
+  }
+  .board-columns {
+    grid-template-columns: 1fr;
+  }
+  .board-columns > .sb {
+    padding: 24px;
+  }
+  .board-columns > .dark-board {
+    border-top: 1px solid var(--line);
+  }
+  .board-bottom {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 500px) {
+  .board-columns > .sb {
+    padding: 22px 18px;
+  }
+  .signature h3 {
+    font-size: 25px;
+  }
+  .fields,
+  .card-pair {
+    grid-template-columns: 1fr;
+  }
+  .elevation-stage {
+    padding: 22px 16px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-action *,
+  .signature-action .status-window::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+  <!-- carousel-module -->
+  <script type="module">// Canonical Two-Tier Design Token Definitions (Silica / Contour System)
+// Default Theme: 01 / Chalk (Light) · Secondary Theme: 02 / Graphite (Dark)
+// Works natively in Node SSR, browser ESM, Vite, and standalone showcase bundles.
+
+export const PRIMITIVES_TOKEN_BODY = `
+  /* 01 / Chalk (Light) Surface & Chromatic Scale */
+  --raw-chalk-canvas: #f2f3f5;
+  --raw-chalk-surface: #fcfcfd;
+  --raw-chalk-raised: #ffffff;
+  --raw-chalk-paper: #e9e6ef;
+  --raw-chalk-line: #cdd1d9;
+  --raw-chalk-edge-solid: #c8cdd9;
+  --raw-chalk-text: #252936;
+  --raw-chalk-muted: #646c7d;
+  --raw-chalk-accent: #5854b4;
+  --raw-chalk-accent-hover: #474395;
+  --raw-chalk-accent-soft: #eeecf8;
+  --raw-chalk-on-accent: #ffffff;
+  --raw-chalk-focus: #6469df;
+  --raw-chalk-index: #827bbd;
+
+  --raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
+  --raw-chalk-membrane: rgba(152, 145, 182, 0.22);
+  --raw-chalk-scrim: rgba(31, 36, 55, 0.18);
+  --raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
+
+  --raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
+  --raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
+  --raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
+  --raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+
+  --raw-chalk-success: #26745a;
+  --raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
+  --raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
+  --raw-chalk-warning: #886418;
+  --raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
+  --raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
+  --raw-chalk-danger: #9e3446;
+  --raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
+  --raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
+
+  /* 02 / Graphite (Dark) Surface & Chromatic Scale */
+  --raw-graphite-canvas: #19191e;
+  --raw-graphite-surface: #24242b;
+  --raw-graphite-raised: #2d2c35;
+  --raw-graphite-paper: #34303e;
+  --raw-graphite-line: #4b4857;
+  --raw-graphite-edge-solid: #596176;
+  --raw-graphite-text: #eef0f6;
+  --raw-graphite-muted: #a4acbd;
+  --raw-graphite-accent: #c7bdf2;
+  --raw-graphite-accent-hover: #dacffb;
+  --raw-graphite-accent-soft: #373140;
+  --raw-graphite-on-accent: #242143;
+  --raw-graphite-focus: #b8b7ff;
+  --raw-graphite-index: #b6a7cf;
+
+  --raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
+  --raw-graphite-membrane: rgba(180, 162, 207, 0.18);
+  --raw-graphite-scrim: rgba(0, 0, 0, 0.23);
+  --raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
+
+  --raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
+  --raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
+  --raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
+  --raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+
+  --raw-graphite-success: #8cd1b3;
+  --raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
+  --raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
+  --raw-graphite-warning: #e7c77f;
+  --raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
+  --raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
+  --raw-graphite-danger: #f3a4b1;
+  --raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
+  --raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --raw-space-0: 0px;
+  --raw-space-1: 4px;
+  --raw-space-2: 8px;
+  --raw-space-3: 12px;
+  --raw-space-4: 16px;
+  --raw-space-6: 24px;
+  --raw-space-8: 32px;
+  --raw-space-10: 40px;
+  --raw-space-12: 48px;
+  --raw-space-16: 64px;
+
+  /* Asymmetric Corner Geometry & Control Heights (36 / 44 / 52) */
+  --raw-radius-sm: 10px 4px 10px 4px;
+  --raw-radius-md: 12px 5px 12px 5px;
+  --raw-radius-lg: 15px 6px 15px 6px;
+  --raw-radius-card: 18px 6px 18px 6px;
+  --raw-radius-raised: 17px 7px 17px 7px;
+  --raw-radius-raised-outer: 20px 10px 21px 10px;
+  --raw-radius-contour: 19px 9px 19px 9px;
+  --raw-radius-item: 9px 3px 9px 3px;
+  --raw-radius-icon: 10px 3px 10px 3px;
+  --raw-radius-xl: 17px 7px 17px 7px;
+  --raw-radius-pill: 9999px;
+
+  --raw-height-sm: 36px;
+  --raw-height-md: 44px;
+  --raw-height-lg: 52px;
+
+  /* Icon Scale */
+  --raw-icon-sm: 14px;
+  --raw-icon-md: 16px;
+  --raw-icon-lg: 18px;
+
+  /* Typography */
+  --raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --raw-font-size-xs: 0.6875rem;   /* 11px */
+  --raw-font-size-sm: 0.6875rem;   /* 11px small control */
+  --raw-font-size-md: 0.75rem;     /* 12px default control */
+  --raw-font-size-lg: 0.875rem;    /* 14px large control & body */
+  --raw-font-size-body: 0.875rem;  /* 14px body */
+  --raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
+  --raw-font-weight-regular: 400;
+  --raw-font-weight-medium: 550;
+  --raw-font-weight-semibold: 600;
+`;
+
+export const LIGHT_THEME_VARS_CSS = `
+  color-scheme: light;
+
+  --_sc-color-scheme: light;
+  --_sc-canvas: var(--raw-chalk-canvas);
+  --_sc-surface: var(--raw-chalk-surface);
+  --_sc-raised: var(--raw-chalk-raised);
+  --_sc-paper: var(--raw-chalk-paper);
+  --_sc-line: var(--raw-chalk-line);
+  --_sc-edge-solid: var(--raw-chalk-edge-solid);
+
+  --_sc-text: var(--raw-chalk-text);
+  --_sc-muted: var(--raw-chalk-muted);
+  --_sc-accent: var(--raw-chalk-accent);
+  --_sc-accent-hover: var(--raw-chalk-accent-hover);
+  --_sc-accent-soft: var(--raw-chalk-accent-soft);
+  --_sc-on-accent: var(--raw-chalk-on-accent);
+  --_sc-focus: var(--raw-chalk-focus);
+  --_sc-index: var(--raw-chalk-index);
+
+  --_sc-sleeve: var(--raw-chalk-sleeve);
+  --_sc-membrane: var(--raw-chalk-membrane);
+  --_sc-scrim: var(--raw-chalk-scrim);
+  --_sc-backdrop: var(--raw-chalk-backdrop);
+  --_sc-shadow: var(--raw-chalk-shadow);
+
+  --_sc-contour-a: var(--raw-chalk-contour-a);
+  --_sc-contour-b: var(--raw-chalk-contour-b);
+  --_sc-contour-soft: var(--raw-chalk-contour-soft);
+
+  --_sc-success: var(--raw-chalk-success);
+  --_sc-success-soft: var(--raw-chalk-success-soft);
+  --_sc-success-ring: var(--raw-chalk-success-ring);
+  --_sc-warning: var(--raw-chalk-warning);
+  --_sc-warning-soft: var(--raw-chalk-warning-soft);
+  --_sc-warning-ring: var(--raw-chalk-warning-ring);
+  --_sc-danger: var(--raw-chalk-danger);
+  --_sc-danger-soft: var(--raw-chalk-danger-soft);
+  --_sc-danger-ring: var(--raw-chalk-danger-ring);
+`;
+
+export const DARK_THEME_VARS_CSS = `
+  color-scheme: dark;
+
+  --_sc-color-scheme: dark;
+  --_sc-canvas: var(--raw-graphite-canvas);
+  --_sc-surface: var(--raw-graphite-surface);
+  --_sc-raised: var(--raw-graphite-raised);
+  --_sc-paper: var(--raw-graphite-paper);
+  --_sc-line: var(--raw-graphite-line);
+  --_sc-edge-solid: var(--raw-graphite-edge-solid);
+
+  --_sc-text: var(--raw-graphite-text);
+  --_sc-muted: var(--raw-graphite-muted);
+  --_sc-accent: var(--raw-graphite-accent);
+  --_sc-accent-hover: var(--raw-graphite-accent-hover);
+  --_sc-accent-soft: var(--raw-graphite-accent-soft);
+  --_sc-on-accent: var(--raw-graphite-on-accent);
+  --_sc-focus: var(--raw-graphite-focus);
+  --_sc-index: var(--raw-graphite-index);
+
+  --_sc-sleeve: var(--raw-graphite-sleeve);
+  --_sc-membrane: var(--raw-graphite-membrane);
+  --_sc-scrim: var(--raw-graphite-scrim);
+  --_sc-backdrop: var(--raw-graphite-backdrop);
+  --_sc-shadow: var(--raw-graphite-shadow);
+
+  --_sc-contour-a: var(--raw-graphite-contour-a);
+  --_sc-contour-b: var(--raw-graphite-contour-b);
+  --_sc-contour-soft: var(--raw-graphite-contour-soft);
+
+  --_sc-success: var(--raw-graphite-success);
+  --_sc-success-soft: var(--raw-graphite-success-soft);
+  --_sc-success-ring: var(--raw-graphite-success-ring);
+  --_sc-warning: var(--raw-graphite-warning);
+  --_sc-warning-soft: var(--raw-graphite-warning-soft);
+  --_sc-warning-ring: var(--raw-graphite-warning-ring);
+  --_sc-danger: var(--raw-graphite-danger);
+  --_sc-danger-soft: var(--raw-graphite-danger-soft);
+  --_sc-danger-ring: var(--raw-graphite-danger-ring);
+`;
+
+export const SEMANTIC_TOKEN_BODY = `
+  color-scheme: var(--_sc-color-scheme, light);
+
+  /* Typography */
+  --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
+  --font-size-xs: var(--raw-font-size-xs);
+  --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));
+  --font-size-md: var(--ui-control-font-size-md, var(--raw-font-size-md));
+  --font-size-lg: var(--ui-control-font-size-lg, var(--raw-font-size-lg));
+  --font-size-body: var(--raw-font-size-body);
+  --font-size-dialog: var(--raw-font-size-dialog);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --space-none: var(--raw-space-0);
+  --space-micro: var(--raw-space-1);  /* 4px */
+  --space-xs: var(--raw-space-2);     /* 8px */
+  --space-3: var(--raw-space-3);      /* 12px */
+  --space-sm: var(--raw-space-4);     /* 16px */
+  --space-md: var(--raw-space-6);     /* 24px */
+  --space-lg: var(--raw-space-8);     /* 32px */
+  --space-xl: var(--raw-space-12);    /* 48px */
+
+  /* Radii & Control Dimensions */
+  --radius-sm: var(--ui-control-radius-sm, var(--raw-radius-sm));
+  --radius-md: var(--ui-control-radius-md, var(--raw-radius-md));
+  --radius-lg: var(--ui-control-radius-lg, var(--raw-radius-lg));
+  --radius-card: var(--ui-card-radius, var(--raw-radius-card));
+  --radius-raised: var(--raw-radius-raised);
+  --radius-raised-outer: var(--raw-radius-raised-outer);
+  --radius-contour: var(--raw-radius-contour);
+  --radius-item: var(--raw-radius-item);
+  --radius-icon: var(--raw-radius-icon);
+  --radius-xl: var(--raw-radius-xl);
+  --radius-pill: var(--raw-radius-pill);
+
+  --control-height-sm: var(--ui-control-height-sm, var(--raw-height-sm));
+  --control-height-md: var(--ui-control-height-md, var(--raw-height-md));
+  --control-height-lg: var(--ui-control-height-lg, var(--raw-height-lg));
+  --icon-size-sm: var(--raw-icon-sm);
+  --icon-size-md: var(--raw-icon-md);
+  --icon-size-lg: var(--raw-icon-lg);
+  --touch-target-min: 44px;
+
+  /* Silica Core Roles (Canvas / Surface / Raised) */
+  --canvas: var(--ui-canvas-bg, var(--_sc-canvas, var(--raw-chalk-canvas)));
+  --surface: var(--_sc-surface, var(--raw-chalk-surface));
+  --raised: var(--_sc-raised, var(--raw-chalk-raised));
+  --paper: var(--_sc-paper, var(--raw-chalk-paper));
+  --line: var(--ui-border, var(--_sc-line, var(--raw-chalk-line)));
+  --edge-solid: var(--_sc-edge-solid, var(--raw-chalk-edge-solid));
+
+  --text: var(--ui-text, var(--_sc-text, var(--raw-chalk-text)));
+  --muted: var(--ui-text-muted, var(--_sc-muted, var(--raw-chalk-muted)));
+  --accent: var(--ui-primary, var(--_sc-accent, var(--raw-chalk-accent)));
+  --accent-hover: var(--_sc-accent-hover, var(--raw-chalk-accent-hover));
+  --accent-soft: var(--ui-primary-soft, var(--_sc-accent-soft, var(--raw-chalk-accent-soft)));
+  --on-accent: var(--_sc-on-accent, var(--raw-chalk-on-accent));
+  --focus: var(--ui-focus-ring, var(--_sc-focus, var(--raw-chalk-focus)));
+  --index: var(--_sc-index, var(--raw-chalk-index));
+
+  --sleeve: var(--_sc-sleeve, var(--raw-chalk-sleeve));
+  --membrane: var(--_sc-membrane, var(--raw-chalk-membrane));
+  --scrim: var(--_sc-scrim, var(--raw-chalk-scrim));
+
+  --contour-a: var(--_sc-contour-a, var(--raw-chalk-contour-a));
+  --contour-b: var(--_sc-contour-b, var(--raw-chalk-contour-b));
+  --contour-soft: var(--_sc-contour-soft, var(--raw-chalk-contour-soft));
+
+  /* Semantic Mapped Surface Tokens */
+  --color-surface-canvas: var(--canvas);
+  --color-surface-solid: var(--surface);
+  --color-surface-glass: var(--surface);
+  --color-surface-elevated: var(--raised);
+  --color-surface-recessed: var(--canvas);
+  --color-surface-overlay: var(--raised);
+  --color-surface-rail: var(--canvas);
+  --color-surface-lens: var(--surface);
+  --color-surface-control: var(--surface);
+  --color-surface-control-hover: var(--accent-soft);
+  --color-surface-overlay-control: var(--raised);
+  --color-backdrop: var(--_sc-backdrop, var(--raw-chalk-backdrop));
+
+  /* Colors — Text & Foreground */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--ui-text-secondary, var(--muted));
+  --color-text-muted: var(--muted);
+  --color-text-on-primary: var(--on-accent);
+
+  /* Colors — Actions */
+  --color-action-primary: var(--accent);
+  --color-action-primary-hover: var(--accent-hover);
+  --color-action-primary-soft: var(--accent-soft);
+  --color-action-primary-ring: var(--ui-primary-ring, var(--accent));
+  --color-action-primary-text: var(--on-accent);
+  --color-action-primary-fill: var(--accent);
+  --color-action-primary-bg: var(--accent);
+  --color-action-secondary-bg: var(--surface);
+  --color-action-ghost-bg: transparent;
+  --color-action-hover: var(--accent-soft);
+
+  /* Colors — Borders, Dividers & Focus */
+  --color-border-subtle: var(--line);
+  --color-border-strong: var(--ui-border-strong, var(--muted));
+  --color-divider: var(--line);
+  --color-focus-ring: var(--focus);
+
+  /* Colors — Semantic Feedback */
+  --color-status-success: var(--ui-success, var(--_sc-success, var(--raw-chalk-success)));
+  --color-status-success-soft: var(--ui-success-soft, var(--_sc-success-soft, var(--raw-chalk-success-soft)));
+  --color-status-success-ring: var(--ui-success-ring, var(--_sc-success-ring, var(--raw-chalk-success-ring)));
+
+  --color-status-warning: var(--ui-warning, var(--_sc-warning, var(--raw-chalk-warning)));
+  --color-status-warning-soft: var(--ui-warning-soft, var(--_sc-warning-soft, var(--raw-chalk-warning-soft)));
+  --color-status-warning-ring: var(--ui-warning-ring, var(--_sc-warning-ring, var(--raw-chalk-warning-ring)));
+
+  --color-status-danger: var(--ui-danger, var(--_sc-danger, var(--raw-chalk-danger)));
+  --color-status-danger-soft: var(--ui-danger-soft, var(--_sc-danger-soft, var(--raw-chalk-danger-soft)));
+  --color-status-danger-ring: var(--ui-danger-ring, var(--_sc-danger-ring, var(--raw-chalk-danger-ring)));
+
+  /* Elevation: Flat matte rest surfaces; single restrained shadow on raised overlays */
+  --glass-backdrop-filter: blur(8px);
+  --shadow-raised: var(--_sc-shadow, var(--raw-chalk-shadow));
+  --shadow-glass: none;
+  --shadow-glass-hover: none;
+  --shadow-glass-recessed: none;
+  --shadow-glass-overlay: var(--shadow-raised);
+
+  /* Motion */
+  --motion-speed: var(--ui-motion-speed, 0.8);
+`;
+
+export const SHADOW_TOKENS_CSS = /* css */ `
+  :host {
+    ${PRIMITIVES_TOKEN_BODY}
+    ${SEMANTIC_TOKEN_BODY}
+  }
+  :host([data-theme="light"]) {
+    ${LIGHT_THEME_VARS_CSS}
+  }
+  :host([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+  :host-context([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+`;
+
+export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n`;
+
+/**
+ * @file spatial-glass.js
+ * @description Core Silica / Contour design system utilities, CSS tokens,
+ * raised-layer translucent perimeter membrane & contour-light primitives,
+ * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
+ */
+
+import gsap from 'https://esm.sh/gsap@3.12.5';
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const vec2 = (x = 0, y = 0) => ({
+  x,
+  y,
+  set(nx, ny) { this.x = nx; this.y = ny; return this; }
+});
+
+export const vec4 = (x = 0, y = 0, z = 0, w = 0) => ({
+  x,
+  y,
+  z,
+  w,
+  set(nx, ny, nz, nw) { this.x = nx; this.y = ny; this.z = nz; this.w = nw; return this; }
+});
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class { };
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+const themedDocs = new WeakSet();
+export const ensureThemeTokens = (doc) => {
+  if (!isBrowser || !doc || themedDocs.has(doc)) return;
+  if (doc.querySelector?.('style[data-spatial-glass-theme]')) {
+    themedDocs.add(doc);
+    return;
+  }
+  const style = doc.createElement('style');
+  style.setAttribute('data-spatial-glass-theme', '');
+  style.textContent = [
+    `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
+  ].join('\n');
+  (doc.head || doc.documentElement)?.appendChild(style);
+  themedDocs.add(doc);
+};
+
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  const doc = root.host.ownerDocument;
+  ensureThemeTokens(doc);
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED SILICA DESIGN TOKENS, RAISED CONTOUR CSS & LEGACY GLSL EXPORTS
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  ${SHADOW_TOKENS_CSS}
+  :host {
+    --_ui-font: var(--font-family-sans);
+    --_glass-blur: var(--glass-backdrop-filter);
+
+    --c-primary: var(--color-action-primary);
+    --c-primary-soft: var(--color-action-primary-soft);
+    --c-primary-ring: var(--color-action-primary-ring);
+
+    --g-text: var(--color-text-primary);
+    --g-muted: var(--color-text-muted);
+    --g-bg: var(--color-surface-glass);
+    --g-border: var(--color-border-subtle);
+    --g-divider: var(--color-divider);
+    --g-recess: var(--color-surface-recessed);
+    --g-shadow: var(--shadow-glass);
+    --g-shadow-hover: var(--shadow-glass-hover);
+    --g-hover: var(--color-action-hover);
+  }
+`;
+
+/**
+ * Raised-layer perimeter membrane + stationary 1px interrupted contour light.
+ * Applied strictly to floating/temporary layers (Dropdown menus, Modals, Toasts, Snackbars).
+ * Matte controls on the workspace plane stay flat without glow or shine tracking.
+ */
+export const RAISED_CONTOUR_CSS = /* css */ `
+  .raised-layer {
+    position: relative;
+    isolation: isolate;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-raised);
+    box-shadow: var(--shadow-raised);
+    overflow: visible;
+    --contour-paint: conic-gradient(
+      from 0deg,
+      transparent 0deg 96deg,
+      var(--contour-b) 126deg,
+      transparent 158deg 268deg,
+      var(--contour-a) 307deg,
+      transparent 342deg
+    );
+  }
+
+  .raised-layer::before {
+    content: "";
+    position: absolute;
+    inset: -3px -4px -7px -3px;
+    border-radius: var(--radius-raised-outer);
+    padding: 3px 4px 7px 3px;
+    background: var(--edge-solid);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .raised-layer::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 1px;
+    border-radius: var(--radius-contour);
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.95;
+  }
+
+  .contour-light {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    border-radius: var(--radius-raised-outer);
+    z-index: 1;
+    filter: blur(1.2px);
+    opacity: 0.32;
+  }
+
+  .contour-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .raised-layer::before {
+      background: var(--membrane);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::after {
+      background: none;
+      border: 1px solid var(--edge-solid);
+      padding: 0;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+
+  :host([solid-edges]) .contour-light,
+  :host-context(.solid-edges) .contour-light {
+    display: none;
+  }
+
+  :host([solid-edges]) .raised-layer::before,
+  :host-context(.solid-edges) .raised-layer::before {
+    background: var(--edge-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :host([solid-edges]) .raised-layer::after,
+  :host-context(.solid-edges) .raised-layer::after {
+    background: none;
+    border: 1px solid var(--edge-solid);
+    padding: 0;
+    -webkit-mask: none;
+    mask: none;
+    opacity: 1;
+  }
+
+  :host([contour="off"]) .contour-light,
+  :host-context(.contour-off) .contour-light {
+    display: none;
+  }
+
+  :host([contour="off"]) .raised-layer::after,
+  :host-context(.contour-off) .raised-layer::after {
+    opacity: 0;
+  }
+
+  @media (forced-colors: active) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::before,
+    .raised-layer::after {
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+    .raised-layer {
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+
+  vec4 spatialContourGlow(
+    vec2 px,
+    vec2 resolution,
+    float radius,
+    float isDark,
+    float hover,
+    vec3 accent
+  ) {
+    return vec4(0.0);
+  }
+`;
+
+export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  void main() {
+    discard;
+  }
+`;
+
+// ============================================================================
+// 3. NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
+// ============================================================================
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.isDark = false;
+    this.themeObserver = null;
+
+    this.schedule = () => {};
+    this.scheduleSync = () => {};
+  }
+
+  init() {
+    if (!isBrowser) return false;
+    ensureThemeTokens(document);
+    this._syncTheme();
+    if (!this.themeObserver) {
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+      if (document.body) {
+        this.themeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['data-theme']
+        });
+      }
+    }
+    this.available = false;
+    return false;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    this.isDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body?.getAttribute('data-theme') === 'dark';
+  }
+
+  register() {
+    this.init();
+    return null;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (entry) {
+      for (const target of extraKillTargets) {
+        if (target) gsap.killTweensOf(target);
+      }
+      this.entries.delete(entry);
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!target) return null;
+    return gsap.to(target, vars);
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!target) return null;
+    return gsap.fromTo(target, fromVars, toVars);
+  }
+
+  invalidateAccent() {}
+
+  destroy() {
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    this.entries.clear();
+    this.available = false;
+  }
+
+  _render() {}
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#5854B4');
+export const irisDark = irisColor('#C7BDF2');
+
+// Shared sizing contract consuming Tier 2 semantic tokens (Silica / Contour scale: 36 / 44 / 52 px).
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--control-height-md);
+    --_ui-font-size: var(--font-size-md);
+    --_ui-radius: var(--radius-md);
+    --_ui-pad-x: var(--space-sm);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-md);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--control-height-sm);
+    --_ui-font-size: var(--font-size-sm);
+    --_ui-radius: var(--radius-sm);
+    --_ui-pad-x: var(--space-3);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-sm);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--control-height-lg);
+    --_ui-font-size: var(--font-size-lg);
+    --_ui-radius: var(--radius-lg);
+    --_ui-pad-x: 20px;
+    --_ui-field-pad-x: var(--space-sm);
+    --_ui-icon-size: var(--icon-size-lg);
+  }
+`;
+
+/**
+ * @file ui-carousel.js
+ * @description Standalone, repo-ready ES module for the Optical Depth Carousel
+ * (<ui-carousel> and <ui-carousel-slide>) with background peeking cards,
+ * sm/md/lg size tiers, and a Three.js-tracked Liquid-Crystal Glass Scrub Lens.
+ *
+ * Dependencies: three, gsap (`npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Standards:
+ * - W3C Custom Elements v1 + Open Shadow DOM (`delegatesFocus: true`) + lazy per-document adoptedStyleSheets
+ * - ElementInternals & CustomStateSet (:state(autoplay), :state(dragging))
+ * - Public ::part() & --ui-* Iris/Sapphire OKLCH Design Token Surface
+ * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
+ * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
+ * - Unified SpatialGlassEngine core (./spatial-glass.js) with component-level prism sweep & Fresnel effects
+ */
+
+// ============================================================================
+// 1. COMPONENT-LEVEL OPTICAL DEPTH & PRISM SWEEP SHADER + EFFECTS
+//    (Powered by unified SpatialGlassEngine in ./spatial-glass.js)
+//      - uKind = 0.0: Active Slide Frame (Fresnel bevels + directional prism sweep)
+//      - uKind = 1.0: Gliding Glass Scrub Lens (high-clarity bevels + liquid sweep)
+// ============================================================================
+
+const CAROUSEL_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+  uniform vec2 uResolution;
+  uniform float uRadius;
+  uniform float uIsDark;
+  uniform float uKind;      // 0.0 = Active Card Frame, 1.0 = Scrub Lens
+  uniform float uHover;
+  uniform float uOpacity;
+  uniform float uSweep;
+  uniform float uSweepPos;
+  uniform vec2 uPointer;
+  uniform vec3 uAccent;
+
+  ${SPATIAL_GLSL_SDF}
+
+  void main() {
+    if (uOpacity <= 0.005) discard;
+
+    vec2 px = vUv * uResolution;
+    vec2 halfSize = uResolution * 0.5;
+    vec2 centered = px - halfSize;
+
+    float d = sdRoundedBox(centered, halfSize, uRadius);
+    float mask = 1.0 - smoothstep(-0.75, 0.75, d);
+    if (mask <= 0.001) discard;
+
+    // Multi-layered Fresnel bevels
+    float edgeRim = smoothstep(-2.4, -0.22, d);
+    float innerBevel = smoothstep(-9.0, -0.8, d);
+    float topMask = smoothstep(0.24, 1.0, vUv.y);
+    float bottomMask = smoothstep(0.40, 0.0, vUv.y);
+
+    // Curved studio gloss across upper glass face (stronger on Scrub Lens)
+    float curveY = 0.52 + 0.06 * sin(vUv.x * 3.14159);
+    float glossBand = smoothstep(curveY - 0.04, curveY + 0.20, vUv.y);
+    float glossFade = smoothstep(1.0, 0.70, vUv.y);
+    float glossCoat = glossBand * (0.55 + 0.45 * glossFade) * mix(0.35, 1.0, uKind);
+
+    // Pointer-tracked Fresnel rim light
+    vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+    float ptrDist = length((vUv - uPointer) * aspect);
+    float ptrRim = edgeRim * exp(-ptrDist * 2.5) * uHover;
+    float ptrCaustic = exp(-ptrDist * 3.2) * uHover * 0.11;
+
+    // Directional Optical Prism Sweep with subtle chromatic dispersion
+    float slant = (vUv.y - 0.5) * mix(0.14, 0.22, uKind);
+    float distToWave = vUv.x + slant - uSweepPos;
+    float coreBand = exp(-pow(distToWave * mix(5.5, 4.2, uKind), 2.0));
+    float leadBand = exp(-pow((distToWave - 0.045) * 7.0, 2.0));
+    float trailBand = exp(-pow((distToWave + 0.045) * 7.0, 2.0));
+
+    float sweepLight = coreBand * uSweep;
+    float rimBoost = edgeRim * uSweep * mix(0.26, 0.52, uKind);
+
+    vec3 baseCol = vec3(0.96, 0.98, 1.0);
+    vec3 prismCol = mix(baseCol, uAccent, clamp(leadBand * 0.55 + uKind * 0.28, 0.0, 0.78));
+    vec3 col = mix(baseCol, prismCol, clamp(sweepLight * 0.85 + trailBand * uSweep * 0.4 + ptrRim * 0.3, 0.0, 0.85));
+
+    float lensBoost = mix(1.0, 1.28, uKind);
+    float alpha = (
+      edgeRim * (0.30 * topMask + 0.08 * bottomMask) +
+      innerBevel * (0.07 * topMask + 0.03 * bottomMask) +
+      glossCoat * 0.11
+    ) * lensBoost +
+      ptrRim * 0.40 +
+      ptrCaustic * 0.42 +
+      sweepLight * mix(0.24, 0.42, uKind) +
+      rimBoost * 0.55;
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94) * mask * uOpacity);
+  }
+`;
+
+const carouselGlass = {
+  schedule: () => getSpatialGlassEngine('surface')?.schedule(),
+  scheduleSync: () => getSpatialGlassEngine('surface')?.scheduleSync(),
+
+  register(el, hostEl, kind = 0) {
+    const core = getSpatialGlassEngine('surface');
+    if (!core || !el) return null;
+    return core.register(el, {
+      host: hostEl || el,
+      fragmentShader: CAROUSEL_FRAGMENT_SHADER,
+      defaultRadius: kind === 1 ? 999 : 18,
+      minSize: 6,
+      accentProps: ['--cr-primary', '--ui-primary'],
+      uniforms: () => ({
+        uResolution: { value: vec2(640, 360) },
+        uKind: { value: kind },
+        uHover: { value: 0.0 },
+        uSweep: { value: 0.0 },
+        uSweepPos: { value: -0.2 },
+        uPointer: { value: vec2(0.5, 0.75) }
+      })
+    });
+  },
+
+  unregister(entry) {
+    if (!entry) return;
+    const u = entry.material.uniforms;
+    entry.engine.unregister(entry, [u.uHover, u.uSweep, u.uSweepPos, u.uPointer.value]);
+  },
+
+  setHover(entry, hovered) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uHover, {
+      value: hovered ? 1.0 : 0.0,
+      duration: 0.28,
+      ease: 'power2.out'
+    });
+  },
+
+  setPointer(entry, nx, ny) {
+    if (!entry || prefersReducedMotion()) return;
+    entry.engine.animate(entry, entry.material.uniforms.uPointer.value, {
+      x: nx,
+      y: ny,
+      duration: 0.22,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  },
+
+  pulseSweep(entry, dir = 1, duration = 0.56) {
+    if (!entry || prefersReducedMotion()) return;
+    const u = entry.material.uniforms;
+    gsap.killTweensOf([u.uSweep, u.uSweepPos]);
+    u.uSweepPos.value = dir >= 0 ? -0.22 : 1.22;
+
+    entry.engine.animate(entry, u.uSweepPos, {
+      value: dir >= 0 ? 1.22 : -0.22,
+      duration,
+      ease: 'power2.out'
+    });
+
+    entry.engine.fromTo(
+      entry,
+      u.uSweep,
+      { value: 0 },
+      {
+        value: 1,
+        duration: duration * 0.32,
+        ease: 'power2.out',
+        onComplete: () => {
+          entry.engine.animate(entry, u.uSweep, {
+            value: 0,
+            duration: duration * 0.68,
+            ease: 'power3.out'
+          });
+        }
+      }
+    );
+  }
+};
+
+// ============================================================================
+// 2. <ui-carousel-slide> CHILD ELEMENT
+// ============================================================================
+
+const SLIDE_CSS = /* css */ `
+  :host {
+    display: block;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+`;
+
+const slideSheet = createSheet(SLIDE_CSS);
+
+/**
+ * @tag ui-carousel-slide
+ * @summary Declarative slide item slotted inside <ui-carousel>.
+ * @slot - Content rendered inside the optical glass slide card.
+ */
+export class UiCarouselSlide extends HTMLElementBase {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this._domBuilt = false;
+  }
+
+  connectedCallback() {
+    if (!this._domBuilt) {
+      applyStyles(this.shadowRoot, slideSheet, SLIDE_CSS);
+      this.shadowRoot.appendChild(document.createElement('slot'));
+      this._domBuilt = true;
+    }
+    this.setAttribute('role', 'group');
+    this.setAttribute('aria-roledescription', 'slide');
+  }
+}
+
+// ============================================================================
+// 3. <ui-carousel> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// ============================================================================
+
+const CAROUSEL_CSS = /* css */ `
+  ${SPATIAL_GLASS_TOKENS}
+
+  :host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    container-type: inline-size;
+
+    --cr-radius: var(--ui-carousel-radius, var(--radius-card));
+    --cr-height: var(--ui-carousel-height, 190px);
+
+    --cr-primary: var(--accent);
+    --cr-primary-soft: var(--accent-soft);
+    --cr-primary-ring: var(--accent);
+
+    --g-text: var(--text);
+    --g-muted: var(--muted);
+    --g-border: var(--line);
+    --g-card-bg: var(--surface);
+    --g-nav-bg: var(--surface);
+  }
+
+  /* Size Tiers: sm | md (default) | lg */
+  :host([size="sm"]) {
+    --cr-radius: var(--radius-card);
+    --cr-height: 170px;
+  }
+
+  :host([size="md"]) {
+    --cr-radius: var(--radius-card);
+    --cr-height: 190px;
+  }
+
+  :host([size="lg"]) {
+    --cr-radius: var(--radius-card);
+    --cr-height: 240px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .carousel-root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid var(--g-border);
+    border-radius: var(--cr-radius);
+    background: var(--g-card-bg);
+    overflow: hidden;
+    outline: none;
+  }
+
+  .carousel-root:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* Flat Single-Slide Viewport matching Silica Carousel */
+  .stage {
+    position: relative;
+    width: 100%;
+    min-height: var(--cr-height);
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .active-glass-frame {
+    display: none;
+  }
+
+  .slides-mount {
+    position: relative;
+    width: 100%;
+    min-height: var(--cr-height);
+  }
+
+  /* Flat Slide Surface */
+  .slide-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: var(--cr-height);
+    background: var(--g-card-bg);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .slide-card.is-active {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Clean Bottom Footer Controls Bar */
+  .scrub-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--g-border);
+    background: var(--g-card-bg);
+  }
+
+  /* Prev / Next Buttons matching Silica .btn.sm */
+  .edge-nav {
+    position: relative;
+    min-height: var(--control-height-sm);
+    min-width: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .edge-nav::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+
+  .edge-nav:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--muted);
+  }
+
+  .edge-nav:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .edge-nav:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .edge-nav:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Indicator Dots Bar */
+  .scrub-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: auto;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .scrub-lens {
+    display: none;
+  }
+
+  .scrub-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: var(--cr-primary);
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :host([autoplay]) .scrub-progress {
+    opacity: 0.9;
+  }
+
+  .scrub-stop {
+    position: relative;
+    width: 24px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .scrub-stop::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+
+  .scrub-stop:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .scrub-dot {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: width 180ms ease, background-color 180ms ease;
+  }
+
+  .scrub-stop:hover .scrub-dot {
+    background: var(--muted);
+  }
+
+  .scrub-stop[aria-selected="true"] .scrub-dot {
+    width: 20px;
+    background: var(--accent);
+  }
+
+  .source-slot {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide-card, .edge-nav, .scrub-stop, .scrub-dot {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .carousel-root, .edge-nav {
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+const carouselSheet = createSheet(CAROUSEL_CSS);
+
+// ============================================================================
+// 4. <ui-carousel> CUSTOM ELEMENT
+// ============================================================================
+
+/**
+ * @tag ui-carousel
+ * @summary Optical Depth Carousel with background peeking inactive cards,
+ * sm/md/lg size tiers, pointer/touch drag kinematics, and a Three.js-tracked
+ * Liquid-Crystal Glass Scrub Lens powered by SpatialGlassEngine.
+ *
+ * @slot - Accepts <ui-carousel-slide> child elements.
+ *
+ * @attr {number} index - Zero-based active slide index (default: 0).
+ * @attr {'sm'|'md'|'lg'} size - Carousel scale tier (default: 'md').
+ * @attr {boolean} loop - Enables infinite circular wrapping & symmetrical peeking.
+ * @attr {boolean} autoplay - Automatically advances slides with an inline scrub progress filament.
+ * @attr {number} interval - Autoplay interval in milliseconds (default: 4500).
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ * @attr {string} label - Accessible aria-label for the carousel region.
+ *
+ * @prop {number} index - Gets or sets the active zero-based slide index.
+ * @prop {'sm'|'md'|'lg'} size - Gets or sets the size tier.
+ * @prop {boolean} loop - Gets or sets circular looping.
+ * @prop {boolean} autoplay - Gets or sets autoplay mode.
+ * @prop {number} interval - Gets or sets autoplay interval in ms.
+ * @prop {string} speed - Gets or sets speed attribute override.
+ * @prop {string} label - Gets or sets accessible region label.
+ *
+ * @fires {CustomEvent<{index: number, previousIndex: number, total: number}>} ui-carousel-change - Fired when the active slide changes.
+ *
+ * @csspart root - Outer carousel region container.
+ * @csspart stage - 3D perspective stage holding active and peeking background slides.
+ * @csspart slide - Individual optical glass slide wrapper.
+ * @csspart prev - Previous slide edge button.
+ * @csspart next - Next slide edge button.
+ * @csspart scrubber - Recessed optical glass scrub rail.
+ * @csspart scrub-lens - Gliding Three.js-tracked liquid-crystal glass lens.
+ *
+ * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--ui-carousel-height=360px] - Override stage height.
+ * @cssprop [--ui-carousel-card-width=min(74%, 720px)] - Override active card width.
+ * @cssprop [--ui-carousel-radius=18px] - Override card corner radius.
+ * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ */
+export class UiCarousel extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+
+    this._slides = [];
+    this._cards = [];
+    this._stops = [];
+    this._index = 0;
+
+    this._stageEntry = null;
+    this._lensEntry = null;
+    this._lensTl = null;
+    this._autoplayTween = null;
+    this._paused = false;
+
+    this._stageDragging = false;
+    this._stageStartX = 0;
+    this._stageDeltaX = 0;
+    this._scrubDragging = false;
+    this._resizeObserver = null;
+    this._domBuilt = false;
+    this._bound = false;
+  }
+
+  get index() {
+    return this._index;
+  }
+  set index(val) {
+    this.goTo(parseInt(val, 10) || 0);
+  }
+
+  get size() {
+    const s = this.getAttribute('size');
+    return s === 'sm' || s === 'lg' ? s : 'md';
+  }
+  set size(val) {
+    this.setAttribute('size', val === 'sm' || val === 'lg' ? val : 'md');
+  }
+
+  get loop() {
+    return this.hasAttribute('loop');
+  }
+  set loop(val) {
+    this.toggleAttribute('loop', Boolean(val));
+  }
+
+  get autoplay() {
+    return this.hasAttribute('autoplay');
+  }
+  set autoplay(val) {
+    this.toggleAttribute('autoplay', Boolean(val));
+  }
+
+  get interval() {
+    const parsed = parseInt(this.getAttribute('interval') || '4500', 10);
+    return !Number.isNaN(parsed) && parsed > 0 ? parsed : 4500;
+  }
+  set interval(val) {
+    const num = parseInt(val, 10);
+    if (!Number.isNaN(num) && num > 0) this.setAttribute('interval', String(num));
+  }
+
+  get speed() {
+    return this.getAttribute('speed') || '';
+  }
+  set speed(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
+    else this.removeAttribute('speed');
+  }
+
+  get label() {
+    return this.getAttribute('label') || 'Optical Glass Carousel';
+  }
+  set label(val) {
+    if (val) this.setAttribute('label', String(val));
+    else this.removeAttribute('label');
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, carouselSheet, CAROUSEL_CSS);
+
+    const root = document.createElement('div');
+    root.className = 'carousel-root';
+    root.setAttribute('part', 'root');
+    root.setAttribute('role', 'region');
+    root.setAttribute('aria-roledescription', 'carousel');
+    root.setAttribute('aria-label', this.label);
+    root.tabIndex = 0;
+
+    root.innerHTML = `
+      <div class="stage" part="stage">
+        <div class="slides-mount"></div>
+        <div class="active-glass-frame" aria-hidden="true"></div>
+      </div>
+
+      <div class="scrub-wrap">
+        <button type="button" class="edge-nav prev" part="prev" aria-label="Previous slide">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="scrub-progress"></div>
+        <div class="scrub-rail" part="scrubber" role="tablist" aria-label="Slide scrub bar">
+          <div class="scrub-lens" part="scrub-lens" aria-hidden="true">
+            <div class="scrub-lens-tint"></div>
+          </div>
+        </div>
+
+        <button type="button" class="edge-nav next" part="next" aria-label="Next slide">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="source-slot"><slot></slot></div>
+    `;
+
+    this.shadowRoot.appendChild(root);
+
+    this._root = root;
+    this._stage = root.querySelector('.stage');
+    this._activeFrame = root.querySelector('.active-glass-frame');
+    this._slidesMount = root.querySelector('.slides-mount');
+    this._scrubRail = root.querySelector('.scrub-rail');
+    this._scrubLens = root.querySelector('.scrub-lens');
+    this._scrubProgress = root.querySelector('.scrub-progress');
+    this._btnPrev = root.querySelector('.edge-nav.prev');
+    this._btnNext = root.querySelector('.edge-nav.next');
+    this._slot = root.querySelector('.source-slot slot');
+    this._domBuilt = true;
+  }
+
+  connectedCallback() {
+    this._buildDom();
+
+    for (const prop of ['index', 'size', 'loop', 'autoplay', 'interval', 'speed', 'label']) {
+      upgradeProperty(this, prop);
+    }
+    if (!this.hasAttribute('index')) this.setAttribute('index', '0');
+    if (!this.hasAttribute('size')) this.setAttribute('size', 'md');
+
+    this._stageEntry = carouselGlass.register(this._activeFrame, this, 0);
+    this._lensEntry = carouselGlass.register(this._scrubLens, this, 1);
+
+    if (!this._bound) {
+      this._bindEvents();
+      this._slot.addEventListener('slotchange', () => this._rebuildSlides());
+      this._bound = true;
+    }
+
+    this._rebuildSlides();
+
+    if (isBrowser && typeof ResizeObserver !== 'undefined') {
+      this._resizeObserver = new ResizeObserver(() => {
+        this._layoutSlides({ animate: false });
+        this._positionScrubLens(this._index, { animate: false });
+        carouselGlass.schedule();
+      });
+      this._resizeObserver.observe(this._stage);
+      this._resizeObserver.observe(this._scrubRail);
+    }
+  }
+
+  disconnectedCallback() {
+    this._stopAutoplay();
+    if (this._lensTl) {
+      this._lensTl.kill();
+      this._lensTl = null;
+    }
+    if (this._cards.length) {
+      gsap.killTweensOf(this._cards);
+    }
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
+    carouselGlass.unregister(this._stageEntry);
+    carouselGlass.unregister(this._lensEntry);
+    this._stageEntry = null;
+    this._lensEntry = null;
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._domBuilt) return;
+
+    if (name === 'label' && this._root) {
+      this._root.setAttribute('aria-label', newVal || 'Optical Glass Carousel');
+      return;
+    }
+
+    if (!this._cards.length) return;
+
+    if (name === 'index') {
+      const target = parseInt(newVal, 10);
+      if (!Number.isNaN(target) && target !== this._index) {
+        this.goTo(target, { emit: false });
+      }
+    } else if (name === 'size') {
+      requestAnimationFrame(() => {
+        this._layoutSlides({ animate: true });
+        this._positionScrubLens(this._index, { animate: false });
+        carouselGlass.scheduleSync();
+      });
+    } else if (name === 'autoplay' || name === 'interval') {
+      this._syncAutoplay();
+    } else if (name === 'loop') {
+      this._layoutSlides({ animate: true });
+      this._syncUI();
+    }
+  }
+
+  _rebuildSlides() {
+    this._slides = Array.from(this.querySelectorAll(':scope > ui-carousel-slide'));
+    this._slidesMount.innerHTML = '';
+    this._scrubRail.querySelectorAll('.scrub-stop').forEach((n) => n.remove());
+    this._cards = [];
+    this._stops = [];
+
+    this._slides.forEach((slide, i) => {
+      const slotName = `slide-${i}`;
+      slide.setAttribute('slot', slotName);
+
+      const card = document.createElement('div');
+      card.className = 'slide-card';
+      card.setAttribute('part', 'slide');
+      const slot = document.createElement('slot');
+      slot.name = slotName;
+      card.appendChild(slot);
+
+      // Clicking an inactive peeking background card brings it into focus
+      card.addEventListener('click', () => {
+        if (Math.abs(this._stageDeltaX) > 8) return;
+        if (i !== this._index) this.goTo(i);
+      });
+
+      this._slidesMount.appendChild(card);
+      this._cards.push(card);
+
+      // Pure geometric dot stop — zero text labels in scrub bar
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'scrub-stop';
+      stop.setAttribute('role', 'tab');
+      stop.setAttribute('aria-label', `Slide ${i + 1} of ${this._slides.length}`);
+      stop.setAttribute('aria-selected', 'false');
+
+      const dot = document.createElement('span');
+      dot.className = 'scrub-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      stop.appendChild(dot);
+
+      stop.addEventListener('click', () => this.goTo(i));
+      this._scrubRail.appendChild(stop);
+      this._stops.push(stop);
+    });
+
+    const initIdx = parseInt(this.getAttribute('index') || '0', 10) || 0;
+    this._index = Math.max(0, Math.min(Math.max(0, this._slides.length - 1), initIdx));
+
+    this._syncUI();
+    requestAnimationFrame(() => {
+      this._layoutSlides({ animate: false });
+      this._positionScrubLens(this._index, { animate: false });
+      carouselGlass.schedule();
+    });
+    this._syncAutoplay();
+  }
+
+  _getRelativeOffset(slideIdx, activeIdx) {
+    const total = this._cards.length;
+    let diff = slideIdx - activeIdx;
+    if (this.loop && total > 2) {
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+    }
+    return diff;
+  }
+
+  _layoutSlides({ animate = true, dragOffsetPx = 0 } = {}) {
+    if (!this._cards.length) return;
+    const speed = getMotionSpeed(this);
+    const dur = animate && !prefersReducedMotion() ? 0.28 / speed : 0;
+
+    this._cards.forEach((card, i) => {
+      const isActive = i === this._index;
+      card.classList.toggle('is-active', isActive);
+      card.style.zIndex = isActive ? '2' : '1';
+      card.style.pointerEvents = isActive ? 'auto' : 'none';
+
+      const targetProps = {
+        x: isActive ? dragOffsetPx : 0,
+        scale: 1,
+        rotateY: 0,
+        opacity: isActive ? 1 : 0,
+        filter: 'none',
+        force3D: true
+      };
+
+      if (dur > 0) {
+        gsap.to(card, {
+          ...targetProps,
+          duration: dur,
+          ease: 'power2.out',
+          overwrite: 'auto',
+          onUpdate: carouselGlass.scheduleSync
+        });
+      } else {
+        gsap.set(card, targetProps);
+      }
+    });
+  }
+
+  _bindEvents() {
+    this._btnPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.prev();
+    });
+    this._btnNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.next();
+    });
+
+    this._root.addEventListener('keydown', (e) => {
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        rtl ? this.prev() : this.next();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        rtl ? this.next() : this.prev();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        this.goTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        this.goTo(this._slides.length - 1);
+      }
+    });
+
+    this._root.addEventListener('focusin', () => {
+      this._paused = true;
+      if (this._autoplayTween) this._autoplayTween.pause();
+    });
+
+    this._root.addEventListener('focusout', () => {
+      if (!this.shadowRoot.activeElement && !this.matches(':focus-within')) {
+        this._paused = false;
+        if (this._autoplayTween) this._autoplayTween.resume();
+      }
+    });
+
+    // Active Glass Frame Pointer Fresnel Tracking + Autoplay Pause
+    this._stage.addEventListener('pointerenter', () => {
+      this._paused = true;
+      if (this._autoplayTween) this._autoplayTween.pause();
+      carouselGlass.setHover(this._stageEntry, true);
+    });
+
+    this._stage.addEventListener('pointerleave', () => {
+      this._paused = false;
+      if (this._autoplayTween) this._autoplayTween.resume();
+      carouselGlass.setHover(this._stageEntry, false);
+      carouselGlass.setPointer(this._stageEntry, 0.5, 0.75);
+    });
+
+    this._stage.addEventListener('pointermove', (e) => {
+      const rect = this._activeFrame.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
+        carouselGlass.setPointer(this._stageEntry, nx, ny);
+      }
+
+      if (!this._stageDragging) return;
+      this._stageDeltaX = e.clientX - this._stageStartX;
+      if (!prefersReducedMotion()) {
+        this._layoutSlides({ animate: false, dragOffsetPx: this._stageDeltaX * 0.72 });
+        carouselGlass.scheduleSync();
+      }
+    });
+
+    // Stage Swipe / Drag
+    this._stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || (e.button !== 0 && e.pointerType === 'mouse')) return;
+      this._stageDragging = true;
+      this._stageStartX = e.clientX;
+      this._stageDeltaX = 0;
+      this._stage.classList.add('is-dragging');
+      if (this._internals?.states) this._internals.states.add('dragging');
+      this._stage.setPointerCapture(e.pointerId);
+    });
+
+    const endStageDrag = () => {
+      if (!this._stageDragging) return;
+      this._stageDragging = false;
+      this._stage.classList.remove('is-dragging');
+      if (this._internals?.states) this._internals.states.delete('dragging');
+      const threshold = 58;
+      const dx = this._stageDeltaX;
+      if (dx < -threshold) {
+        this.next();
+      } else if (dx > threshold) {
+        this.prev();
+      } else {
+        this._layoutSlides({ animate: true, dragOffsetPx: 0 });
+      }
+      setTimeout(() => {
+        this._stageDeltaX = 0;
+      }, 40);
+    };
+
+    this._stage.addEventListener('pointerup', endStageDrag);
+    this._stage.addEventListener('pointercancel', endStageDrag);
+
+    // Scrub Bar Direct Drag-to-Scrub & Glass Hover Tracking
+    this._scrubRail.addEventListener('pointerenter', () => {
+      carouselGlass.setHover(this._lensEntry, true);
+    });
+
+    this._scrubRail.addEventListener('pointerleave', () => {
+      carouselGlass.setHover(this._lensEntry, false);
+      carouselGlass.setPointer(this._lensEntry, 0.5, 0.75);
+    });
+
+    const scrubToPointer = (clientX) => {
+      const rect = this._scrubRail.getBoundingClientRect();
+      if (rect.width <= 0 || !this._stops.length) return;
+      const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+      const targetIdx = Math.floor(ratio * this._stops.length);
+      if (targetIdx !== this._index) {
+        this.goTo(targetIdx);
+      }
+    };
+
+    this._scrubRail.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      this._scrubDragging = true;
+      this._scrubRail.setPointerCapture(e.pointerId);
+      scrubToPointer(e.clientX);
+    });
+
+    this._scrubRail.addEventListener('pointermove', (e) => {
+      const lensRect = this._scrubLens.getBoundingClientRect();
+      if (lensRect.width > 0 && lensRect.height > 0) {
+        const nx = Math.max(0, Math.min(1, (e.clientX - lensRect.left) / lensRect.width));
+        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - lensRect.top) / lensRect.height));
+        carouselGlass.setPointer(this._lensEntry, nx, ny);
+      }
+      if (!this._scrubDragging) return;
+      scrubToPointer(e.clientX);
+    });
+
+    const endScrub = () => {
+      this._scrubDragging = false;
+    };
+    this._scrubRail.addEventListener('pointerup', endScrub);
+    this._scrubRail.addEventListener('pointercancel', endScrub);
+  }
+
+  _positionScrubLens(targetIdx, { animate = true } = {}) {
+    const targetStop = this._stops[targetIdx];
+    if (!targetStop) return;
+
+    const targetX = targetStop.offsetLeft;
+    const targetW = targetStop.offsetWidth;
+    if (targetW <= 0) return;
+
+    if (this._lensTl) this._lensTl.kill();
+    gsap.killTweensOf(this._scrubLens);
+
+    if (!animate || prefersReducedMotion()) {
+      gsap.set(this._scrubLens, {
+        x: targetX,
+        width: targetW,
+        scaleY: 1,
+        opacity: 1
+      });
+      carouselGlass.schedule();
+      return;
+    }
+
+    const speed = getMotionSpeed(this);
+    const curX = parseFloat(gsap.getProperty(this._scrubLens, 'x')) || targetX;
+    const curW = parseFloat(gsap.getProperty(this._scrubLens, 'width')) || targetW;
+    const travelDir = targetX >= curX ? 1 : -1;
+
+    const spanLeft = Math.min(curX, targetX);
+    const spanRight = Math.max(curX + curW, targetX + targetW);
+    const fullSpan = spanRight - spanLeft;
+
+    const bridgeW = Math.min(fullSpan, targetW + (fullSpan - targetW) * 0.72);
+    const bridgeX = travelDir >= 0 ? (targetX + targetW) - bridgeW : targetX;
+
+    const stretchDur = 0.16 / speed;
+    const settleDur = 0.34 / speed;
+
+    carouselGlass.pulseSweep(this._lensEntry, travelDir, stretchDur + settleDur);
+
+    const tl = gsap.timeline({ onUpdate: carouselGlass.scheduleSync });
+    this._lensTl = tl;
+
+    tl.to(
+      this._scrubLens,
+      {
+        x: bridgeX,
+        width: bridgeW,
+        scaleY: 0.84,
+        opacity: 1,
+        duration: stretchDur,
+        ease: 'power3.out',
+        force3D: true
+      },
+      0
+    );
+
+    tl.to(
+      this._scrubLens,
+      {
+        x: targetX,
+        width: targetW,
+        scaleY: 1,
+        duration: settleDur,
+        ease: 'expo.out',
+        force3D: true
+      },
+      stretchDur
+    );
+  }
+
+  _syncUI() {
+    const total = this._slides.length;
+    const loop = this.loop;
+
+    this._btnPrev.disabled = !loop && this._index <= 0;
+    this._btnNext.disabled = !loop && this._index >= total - 1;
+
+    this._stops.forEach((stop, i) => {
+      stop.setAttribute('aria-selected', String(i === this._index));
+    });
+
+    this._slides.forEach((slide, i) => {
+      slide.setAttribute('aria-hidden', String(i !== this._index));
+    });
+
+    if (this._internals?.states) {
+      if (this.autoplay) {
+        this._internals.states.add('autoplay');
+      } else {
+        this._internals.states.delete('autoplay');
+      }
+    }
+  }
+
+  _stopAutoplay() {
+    if (this._autoplayTween) {
+      this._autoplayTween.kill();
+      this._autoplayTween = null;
+    }
+    if (this._scrubProgress) {
+      gsap.set(this._scrubProgress, { scaleX: 0 });
+    }
+  }
+
+  _syncAutoplay() {
+    this._stopAutoplay();
+    if (!this.autoplay || this._slides.length <= 1 || prefersReducedMotion()) {
+      this._syncUI();
+      return;
+    }
+
+    const intervalSec = this.interval / 1000;
+    gsap.set(this._scrubProgress, { scaleX: 0 });
+    this._autoplayTween = gsap.to(this._scrubProgress, {
+      scaleX: 1,
+      duration: intervalSec,
+      ease: 'none',
+      paused: this._paused,
+      onComplete: () => this.next()
+    });
+    this._syncUI();
+  }
+
+  /** Navigate to a specific zero-based slide index. */
+  goTo(targetIdx, { emit = true } = {}) {
+    const total = this._slides.length;
+    if (!total) return;
+
+    let nextIdx = targetIdx;
+    if (this.loop) {
+      nextIdx = ((targetIdx % total) + total) % total;
+    } else {
+      nextIdx = Math.max(0, Math.min(total - 1, targetIdx));
+    }
+
+    const prevIdx = this._index;
+    if (prevIdx === nextIdx) {
+      this._layoutSlides({ animate: true });
+      return;
+    }
+
+    const dir = this._getRelativeOffset(nextIdx, prevIdx) >= 0 ? 1 : -1;
+    this._index = nextIdx;
+    this.setAttribute('index', String(nextIdx));
+
+    const speed = getMotionSpeed(this);
+    this._layoutSlides({ animate: true });
+
+    if (!prefersReducedMotion()) {
+      carouselGlass.pulseSweep(this._stageEntry, dir, 0.56 / speed);
+    }
+
+    this._positionScrubLens(nextIdx, { animate: true });
+    this._syncUI();
+    this._syncAutoplay();
+
+    if (emit) {
+      this.dispatchEvent(
+        new CustomEvent('ui-carousel-change', {
+          bubbles: true,
+          composed: true,
+          detail: { index: nextIdx, previousIndex: prevIdx, total }
+        })
+      );
+    }
+  }
+
+  /** Advance to the next slide. */
+  next() {
+    this.goTo(this._index + 1);
+  }
+
+  /** Return to the previous slide. */
+  prev() {
+    this.goTo(this._index - 1);
+  }
+}
+
+// ============================================================================
+// 5. SAFE CUSTOM ELEMENT REGISTRATION
+// ============================================================================
+
+export function defineCarousel() {
+  if (isBrowser && 'customElements' in window) {
+    if (!customElements.get('ui-carousel-slide')) {
+      customElements.define('ui-carousel-slide', UiCarouselSlide);
+    }
+    if (!customElements.get('ui-carousel')) {
+      customElements.define('ui-carousel', UiCarousel);
+    }
+  }
+}
+
+defineCarousel();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · carousel</span></a>
+        <h1>Quiet matte frames with loop scrub.</h1>
+        <p>Swipe gestures, peeking background slides, and ArrowLeft/ArrowRight navigation.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-CAROUSEL</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} carousel specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">07</span><h3>Slide deck</h3><span class="spec-code">ui-carousel</span></div>
+          <ui-carousel ${t === 'light' ? 'id="playground"' : ''} loop label="${t} surface principles">
+            <ui-carousel-slide>
+              <div class="slide-box"><span class="slide-index">01 / SURFACE</span><h4>Make room for the work.</h4><p>Matte surfaces support readable content without visual noise.</p></div>
+            </ui-carousel-slide>
+            <ui-carousel-slide>
+              <div class="slide-box"><span class="slide-index">02 / SHAPE</span><h4>A familiar silhouette.</h4><p>Asymmetric corners connect every component in the family.</p></div>
+            </ui-carousel-slide>
+            <ui-carousel-slide>
+              <div class="slide-box"><span class="slide-index">03 / ELEVATION</span><h4>A trace of light.</h4><p>Temporary layers reveal their lift through a restrained contour.</p></div>
+            </ui-carousel-slide>
+          </ui-carousel>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accordion · Silica UI</title>
+  <link rel="stylesheet" href="./board.css">
+  <!-- accordion-module -->
+  <script type="module">import { defineAccordion } from '../src/patterns/ui-accordion.js'; defineAccordion();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · accordion</span></a>
+        <h1>Disclosures on matte surfaces.</h1>
+        <p>ArrowUp, ArrowDown, Home, and End navigation skipping disabled plates with shared 36 / 44 / 52 px trigger height.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-ACCORDION</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} accordion specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">06</span><h3>Disclosure items</h3><span class="spec-code">ui-accordion</span></div>
+          <ui-accordion ${t === 'light' ? 'id="playground"' : ''} variant="separated" size="md">
+            <ui-accordion-item value="access" heading="Who can access this workspace?" meta="01" open>
+              <p>Invited members can view shared projects. Owners manage permissions and billing.</p>
+            </ui-accordion-item>
+            <ui-accordion-item value="plan" heading="Can I change my plan later?" meta="02">
+              <p>Yes. You can change the plan from workspace settings whenever your team needs to.</p>
+            </ui-accordion-item>
+            <ui-accordion-item value="storage" heading="Where is my data stored?" meta="03">
+              <p>This is a local specimen preview. Changes remain in your current tab.</p>
+            </ui-accordion-item>
+            <ui-accordion-item value="archive" heading="Locked compliance archive" meta="04" disabled>
+              <p>Managed by organization policy.</p>
+            </ui-accordion-item>
+          </ui-accordion>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  </script>
+</body>
+</html>

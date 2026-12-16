@@ -1,0 +1,3023 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modal · Silica UI</title>
+  <style>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #eeecf1;
+  color: #252936;
+  -webkit-font-smoothing: antialiased;
+}
+
+.silica-board {
+  min-height: 100vh;
+  background: #eeecf1;
+  color: #252936;
+}
+
+.silica-board h1,
+.silica-board h2,
+.silica-board h3,
+.silica-board h4,
+.silica-board p {
+  margin: 0;
+}
+
+/* Header & Toolbar */
+.board-head {
+  padding: 36px 40px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.board-brand {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.board-brand:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.board-brand i {
+  font-size: 30px;
+  font-style: italic;
+  font-family: Georgia, serif;
+  border: 1px solid #8991a3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 12px 3px 12px 3px;
+}
+
+.board-head h1 {
+  font-size: 32px;
+  letter-spacing: -1.5px;
+  font-weight: 500;
+  margin: 10px 0 6px;
+}
+
+.board-head p {
+  font-size: 12px;
+  color: #555e70;
+}
+
+.board-id {
+  font: 10px/1.7 ui-monospace, monospace;
+  letter-spacing: 1px;
+  text-align: right;
+  color: #555e70;
+}
+
+.board-tools {
+  display: flex;
+  gap: 8px;
+  padding: 0 40px 24px;
+  flex-wrap: wrap;
+}
+
+.board-tools button {
+  border: 1px solid #bbc1cc;
+  background: #f6f7f9;
+  color: #252936;
+  border-radius: 9px 3px 9px 3px;
+  padding: 8px 13px;
+  font: 11px/1.2 inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.board-tools button:hover {
+  border-color: #828b9e;
+}
+
+.board-tools button[aria-pressed="true"] {
+  background: #252936;
+  color: #ffffff;
+  border-color: #252936;
+}
+
+.board-tools button:focus-visible {
+  outline: 2px solid #5854b4;
+  outline-offset: 2px;
+}
+
+/* Dual-Theme Board Columns */
+.board-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #bfc5d0;
+}
+
+.board-columns.only-light {
+  grid-template-columns: 1fr;
+  background: #f2f3f5;
+}
+
+.board-columns.only-light > .dark-board {
+  display: none;
+}
+
+.board-columns.only-dark {
+  grid-template-columns: 1fr;
+  background: #19191e;
+}
+
+.board-columns.only-dark > .light-board {
+  display: none;
+}
+
+.board-columns.only-light > .sb,
+.board-columns.only-dark > .sb {
+  max-width: 840px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Scoped Light (Chalk) & Dark (Graphite) Panels */
+.sb {
+  --canvas: #f2f3f5;
+  --surface: #fcfcfd;
+  --raised: #ffffff;
+  --paper: #e9e6ef;
+  --line: #cdd1d9;
+  --edge-solid: #c8cdd9;
+  --text: #252936;
+  --muted: #646c7d;
+  --accent: #5854b4;
+  --accent-hover: #474395;
+  --accent-soft: #eeecf8;
+  --on-accent: #ffffff;
+  --focus: #6469df;
+  --index: #827bbd;
+  --sleeve: rgba(193, 198, 213, 0.45);
+  --membrane: rgba(152, 145, 182, 0.22);
+  --scrim: rgba(31, 36, 55, 0.18);
+  --contour-a: rgba(133, 117, 196, 0.72);
+  --contour-b: rgba(103, 143, 163, 0.52);
+  --contour-soft: rgba(142, 128, 194, 0.36);
+  --success: #26745a;
+  --warning: #886418;
+  --danger: #9e3446;
+  --shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+  min-width: 0;
+  padding: 28px 32px 44px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.sb[data-theme="dark"] {
+  --canvas: #19191e;
+  --surface: #24242b;
+  --raised: #2d2c35;
+  --paper: #34303e;
+  --line: #4b4857;
+  --edge-solid: #596176;
+  --text: #eef0f6;
+  --muted: #a4acbd;
+  --accent: #c7bdf2;
+  --accent-hover: #dacffb;
+  --accent-soft: #373140;
+  --on-accent: #242143;
+  --focus: #b8b7ff;
+  --index: #b6a7cf;
+  --sleeve: rgba(162, 174, 206, 0.23);
+  --membrane: rgba(180, 162, 207, 0.18);
+  --scrim: rgba(0, 0, 0, 0.23);
+  --contour-a: rgba(207, 187, 255, 0.75);
+  --contour-b: rgba(158, 205, 213, 0.52);
+  --contour-soft: rgba(179, 153, 229, 0.38);
+  --success: #8cd1b3;
+  --warning: #e7c77f;
+  --danger: #f3a4b1;
+  --shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+  color-scheme: dark;
+}
+
+.solid-edges .sb {
+  --membrane: var(--edge-solid);
+  --sleeve: var(--edge-solid);
+  --glass-backdrop-filter: none;
+}
+
+.contour-off .sb {
+  --contour-a: transparent;
+  --contour-b: transparent;
+  --contour-soft: transparent;
+  --ui-contour-a: transparent;
+  --ui-contour-b: transparent;
+}
+
+.theme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+.theme-heading h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.theme-heading span,
+.spec-code {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* Signature Section */
+.signature {
+  padding: 28px 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.signature-kicker {
+  font: 9px ui-monospace, monospace;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signature-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--index);
+}
+
+.signature h3 {
+  font-weight: 450;
+  font-size: 29px;
+  letter-spacing: -1.1px;
+  line-height: 1.16;
+  margin: 13px 0 10px;
+}
+
+.signature > p {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 410px;
+  line-height: 1.8;
+}
+
+.signature-demo {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.signature-action {
+  min-height: 52px;
+  min-width: 214px;
+  border: 1px solid var(--line);
+  border-radius: 15px 5px 15px 5px;
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  padding: 7px 8px 7px 15px;
+  position: relative;
+  font: 550 13px/1.2 inherit;
+  cursor: pointer;
+}
+
+.signature-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.signature-action .word {
+  flex: 1;
+  text-align: left;
+}
+
+.status-window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.status-window svg,
+.sb svg.spec-svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.signature-action:hover .status-window svg {
+  transform: translateX(2px);
+}
+
+.signature-action[aria-busy="true"] .status-window svg {
+  display: none;
+}
+
+.signature-action[aria-busy="true"] .status-window::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--accent);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sbspin 0.7s linear infinite;
+}
+
+@keyframes sbspin {
+  to { transform: rotate(360deg); }
+}
+
+.signature-action[data-state="saved"] .status-window {
+  background: var(--success);
+  color: var(--surface);
+  border-color: var(--success);
+}
+
+.signature-action[data-state="saved"] {
+  border-color: var(--success);
+}
+
+.signature-demo > small {
+  font: 9px/1.7 ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.signature-note {
+  display: flex;
+  gap: 16px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.signature-note span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signature-note i {
+  display: inline-block;
+  width: 16px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px 1px;
+}
+
+.signature-note span:nth-child(2) i {
+  border-bottom: 1.5px solid var(--index);
+}
+
+/* Numbered Component Specimen Sections */
+.spec {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.spec-heading .num {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.spec-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.spec-code {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+/* 01 Button Specimens */
+.variants {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.btn-icon::part(button) {
+  padding: 0;
+  width: 44px;
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+
+.state {
+  min-width: 0;
+}
+
+.state ui-button {
+  width: 100%;
+}
+
+.state ui-button::part(button) {
+  width: 100%;
+}
+
+ui-button.spec-hover::part(button) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-pressed::part(button) {
+  transform: translateY(1px);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+ui-button.spec-focus::part(button) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.state-tag {
+  display: block;
+  margin-top: 9px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.sizing {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.sizes-note {
+  font: 10px ui-monospace, monospace;
+  color: var(--muted);
+  margin-top: 14px !important;
+}
+
+/* 02 Input Specimens */
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+}
+
+.fields ui-input {
+  min-width: 0;
+  width: 100%;
+}
+
+ui-input.spec-focus::part(shell) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
+}
+
+/* 03 Card Specimens */
+.card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card-pair ui-card {
+  min-width: 0;
+  --ui-card-padding: 22px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px 3px 10px 3px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+.selection-mark {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-body-copy h4 {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.3px;
+}
+
+.card-body-copy p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.spec-note {
+  font-size: 10px !important;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 16px !important;
+  max-width: 480px;
+}
+
+/* Elevation Stages (04 Dropdown & 05 Modal) */
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stage-controls > span {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.sb .stage-controls button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 5px 9px;
+  border-radius: 6px 2px 6px 2px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sb .stage-controls button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.sb .stage-controls button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.elevation-stage {
+  position: relative;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 290px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 24px 52px;
+  overflow: visible;
+}
+
+.elevation-stage.tinted {
+  background: var(--accent-soft);
+}
+
+.elevation-stage.split {
+  background: linear-gradient(90deg, var(--canvas) 50%, var(--accent-soft) 50%);
+}
+
+.popover-layout {
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popover-layout ui-dropdown {
+  width: 100%;
+}
+
+.edge-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.dialog-stage {
+  align-items: center;
+  min-height: 320px;
+  padding: 28px;
+  background: var(--scrim);
+}
+
+/* Raised Dialog Specimen Preview matching RAISED_CONTOUR_CSS */
+.raised {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 17px 7px 17px 7px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  --contour-paint: conic-gradient(from 0deg, transparent 0deg 96deg, var(--contour-b) 126deg, transparent 158deg 268deg, var(--contour-a) 307deg, transparent 342deg);
+}
+
+.raised::before {
+  content: "";
+  position: absolute;
+  inset: -3px -4px -7px -3px;
+  border-radius: 20px 10px 21px 10px;
+  padding: 3px 4px 7px 3px;
+  background: var(--membrane);
+  backdrop-filter: blur(8px);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.raised::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 19px 9px 19px 9px;
+  padding: 1px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.95;
+}
+
+.contour-light {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  border-radius: 20px 10px 20px 10px;
+  z-index: 1;
+  filter: blur(1.2px);
+  opacity: 0.32;
+}
+
+.contour-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--contour-paint);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.solid-edges .contour-light,
+.contour-off .contour-light {
+  display: none;
+}
+
+.solid-edges .raised::before {
+  background: var(--edge-solid);
+  backdrop-filter: none;
+}
+
+.solid-edges .raised::after {
+  background: none;
+  border: 1px solid var(--edge-solid);
+  padding: 0;
+  -webkit-mask: none;
+  mask: none;
+  opacity: 1;
+}
+
+.contour-off .raised::after {
+  opacity: 0;
+}
+
+.dialog-sample {
+  width: 100%;
+  max-width: 356px;
+}
+
+.dialog-inner {
+  padding: 26px;
+}
+
+.dialog-symbol {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px 3px 11px 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.dialog-sample h4 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+  font-weight: 550;
+}
+
+.dialog-sample p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+.dialog-foot {
+  padding: 16px 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.live-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.modal-copy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Choices & Toggles */
+.choice-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.choice-group legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.toggle-stack {
+  display: grid;
+  gap: 6px;
+  max-width: 390px;
+}
+
+/* Carousel Slide Copy matching Silica-Component-System.html */
+.slide-box {
+  padding: 26px;
+  min-height: 190px;
+}
+
+.slide-index {
+  font: 10px ui-monospace, monospace;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 24px;
+}
+
+.slide-box h4 {
+  font-size: 22px;
+  font-weight: 450;
+  letter-spacing: -0.7px;
+}
+
+.slide-box p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 310px;
+  margin-top: 10px;
+}
+
+/* Stepper & Actions */
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+/* Snackbar / Toast Notice Stages */
+.notice-stage {
+  padding: 28px 16px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  border-radius: 12px 5px 12px 5px;
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notice-stage ui-snackbar,
+.notice-stage ui-toast {
+  width: 100%;
+  max-width: 430px;
+}
+
+.notice-demo-actions {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-result {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 18px;
+  margin-top: 10px !important;
+}
+
+/* Foundation / Shared Roles */
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.token {
+  font: 9px ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.swatch {
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px 2px 6px 2px;
+  display: block;
+  margin-bottom: 7px;
+}
+
+.rule-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rule-strip b {
+  color: var(--text);
+  font-weight: 550;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.board-status {
+  font-size: 11px;
+  color: var(--success);
+  min-height: 18px;
+  margin-top: 16px !important;
+}
+
+.board-bottom {
+  padding: 24px 40px 36px;
+  color: #555e70;
+  font: 10px/1.7 ui-monospace, monospace;
+}
+
+.board-bottom strong {
+  color: #252936;
+}
+
+@media (max-width: 1050px) {
+  .board-columns > .sb {
+    padding: 24px 20px;
+  }
+  .states {
+    gap: 14px 8px;
+  }
+  .card-pair {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 820px) {
+  .board-head {
+    padding: 24px;
+    align-items: flex-start;
+  }
+  .board-head h1 {
+    font-size: 25px;
+  }
+  .board-id {
+    display: none;
+  }
+  .board-tools {
+    padding: 0 24px 20px;
+  }
+  .board-columns {
+    grid-template-columns: 1fr;
+  }
+  .board-columns > .sb {
+    padding: 24px;
+  }
+  .board-columns > .dark-board {
+    border-top: 1px solid var(--line);
+  }
+  .board-bottom {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 500px) {
+  .board-columns > .sb {
+    padding: 22px 18px;
+  }
+  .signature h3 {
+    font-size: 25px;
+  }
+  .fields,
+  .card-pair {
+    grid-template-columns: 1fr;
+  }
+  .elevation-stage {
+    padding: 22px 16px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-action *,
+  .signature-action .status-window::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+  <!-- component-module -->
+  <script type="module">// Canonical Two-Tier Design Token Definitions (Silica / Contour System)
+// Default Theme: 01 / Chalk (Light) · Secondary Theme: 02 / Graphite (Dark)
+// Works natively in Node SSR, browser ESM, Vite, and standalone showcase bundles.
+
+export const PRIMITIVES_TOKEN_BODY = `
+  /* 01 / Chalk (Light) Surface & Chromatic Scale */
+  --raw-chalk-canvas: #f2f3f5;
+  --raw-chalk-surface: #fcfcfd;
+  --raw-chalk-raised: #ffffff;
+  --raw-chalk-paper: #e9e6ef;
+  --raw-chalk-line: #cdd1d9;
+  --raw-chalk-edge-solid: #c8cdd9;
+  --raw-chalk-text: #252936;
+  --raw-chalk-muted: #646c7d;
+  --raw-chalk-accent: #5854b4;
+  --raw-chalk-accent-hover: #474395;
+  --raw-chalk-accent-soft: #eeecf8;
+  --raw-chalk-on-accent: #ffffff;
+  --raw-chalk-focus: #6469df;
+  --raw-chalk-index: #827bbd;
+
+  --raw-chalk-sleeve: rgba(193, 198, 213, 0.45);
+  --raw-chalk-membrane: rgba(152, 145, 182, 0.22);
+  --raw-chalk-scrim: rgba(31, 36, 55, 0.18);
+  --raw-chalk-backdrop: rgba(15, 19, 30, 0.48);
+
+  --raw-chalk-contour-a: rgba(133, 117, 196, 0.72);
+  --raw-chalk-contour-b: rgba(103, 143, 163, 0.52);
+  --raw-chalk-contour-soft: rgba(142, 128, 194, 0.36);
+  --raw-chalk-shadow: 0 9px 18px rgba(31, 25, 51, 0.07);
+
+  --raw-chalk-success: #26745a;
+  --raw-chalk-success-soft: rgba(38, 116, 90, 0.12);
+  --raw-chalk-success-ring: rgba(38, 116, 90, 0.38);
+  --raw-chalk-warning: #886418;
+  --raw-chalk-warning-soft: rgba(136, 100, 24, 0.12);
+  --raw-chalk-warning-ring: rgba(136, 100, 24, 0.38);
+  --raw-chalk-danger: #9e3446;
+  --raw-chalk-danger-soft: rgba(158, 52, 70, 0.10);
+  --raw-chalk-danger-ring: rgba(158, 52, 70, 0.42);
+
+  /* 02 / Graphite (Dark) Surface & Chromatic Scale */
+  --raw-graphite-canvas: #19191e;
+  --raw-graphite-surface: #24242b;
+  --raw-graphite-raised: #2d2c35;
+  --raw-graphite-paper: #34303e;
+  --raw-graphite-line: #4b4857;
+  --raw-graphite-edge-solid: #596176;
+  --raw-graphite-text: #eef0f6;
+  --raw-graphite-muted: #a4acbd;
+  --raw-graphite-accent: #c7bdf2;
+  --raw-graphite-accent-hover: #dacffb;
+  --raw-graphite-accent-soft: #373140;
+  --raw-graphite-on-accent: #242143;
+  --raw-graphite-focus: #b8b7ff;
+  --raw-graphite-index: #b6a7cf;
+
+  --raw-graphite-sleeve: rgba(162, 174, 206, 0.23);
+  --raw-graphite-membrane: rgba(180, 162, 207, 0.18);
+  --raw-graphite-scrim: rgba(0, 0, 0, 0.23);
+  --raw-graphite-backdrop: rgba(10, 12, 18, 0.56);
+
+  --raw-graphite-contour-a: rgba(207, 187, 255, 0.75);
+  --raw-graphite-contour-b: rgba(158, 205, 213, 0.52);
+  --raw-graphite-contour-soft: rgba(179, 153, 229, 0.38);
+  --raw-graphite-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+
+  --raw-graphite-success: #8cd1b3;
+  --raw-graphite-success-soft: rgba(140, 209, 179, 0.14);
+  --raw-graphite-success-ring: rgba(140, 209, 179, 0.40);
+  --raw-graphite-warning: #e7c77f;
+  --raw-graphite-warning-soft: rgba(231, 199, 127, 0.14);
+  --raw-graphite-warning-ring: rgba(231, 199, 127, 0.40);
+  --raw-graphite-danger: #f3a4b1;
+  --raw-graphite-danger-soft: rgba(243, 164, 177, 0.14);
+  --raw-graphite-danger-ring: rgba(243, 164, 177, 0.42);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --raw-space-0: 0px;
+  --raw-space-1: 4px;
+  --raw-space-2: 8px;
+  --raw-space-3: 12px;
+  --raw-space-4: 16px;
+  --raw-space-6: 24px;
+  --raw-space-8: 32px;
+  --raw-space-10: 40px;
+  --raw-space-12: 48px;
+  --raw-space-16: 64px;
+
+  /* Asymmetric Corner Geometry & Control Heights (36 / 44 / 52) */
+  --raw-radius-sm: 10px 4px 10px 4px;
+  --raw-radius-md: 12px 5px 12px 5px;
+  --raw-radius-lg: 15px 6px 15px 6px;
+  --raw-radius-card: 18px 6px 18px 6px;
+  --raw-radius-raised: 17px 7px 17px 7px;
+  --raw-radius-raised-outer: 20px 10px 21px 10px;
+  --raw-radius-contour: 19px 9px 19px 9px;
+  --raw-radius-item: 9px 3px 9px 3px;
+  --raw-radius-icon: 10px 3px 10px 3px;
+  --raw-radius-xl: 17px 7px 17px 7px;
+  --raw-radius-pill: 9999px;
+
+  --raw-height-sm: 36px;
+  --raw-height-md: 44px;
+  --raw-height-lg: 52px;
+
+  /* Icon Scale */
+  --raw-icon-sm: 14px;
+  --raw-icon-md: 16px;
+  --raw-icon-lg: 18px;
+
+  /* Typography */
+  --raw-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --raw-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --raw-font-size-xs: 0.6875rem;   /* 11px */
+  --raw-font-size-sm: 0.6875rem;   /* 11px small control */
+  --raw-font-size-md: 0.75rem;     /* 12px default control */
+  --raw-font-size-lg: 0.875rem;    /* 14px large control & body */
+  --raw-font-size-body: 0.875rem;  /* 14px body */
+  --raw-font-size-dialog: 1.1875rem; /* 19px dialog heading */
+  --raw-font-weight-regular: 400;
+  --raw-font-weight-medium: 550;
+  --raw-font-weight-semibold: 600;
+`;
+
+export const LIGHT_THEME_VARS_CSS = `
+  color-scheme: light;
+
+  --_sc-color-scheme: light;
+  --_sc-canvas: var(--raw-chalk-canvas);
+  --_sc-surface: var(--raw-chalk-surface);
+  --_sc-raised: var(--raw-chalk-raised);
+  --_sc-paper: var(--raw-chalk-paper);
+  --_sc-line: var(--raw-chalk-line);
+  --_sc-edge-solid: var(--raw-chalk-edge-solid);
+
+  --_sc-text: var(--raw-chalk-text);
+  --_sc-muted: var(--raw-chalk-muted);
+  --_sc-accent: var(--raw-chalk-accent);
+  --_sc-accent-hover: var(--raw-chalk-accent-hover);
+  --_sc-accent-soft: var(--raw-chalk-accent-soft);
+  --_sc-on-accent: var(--raw-chalk-on-accent);
+  --_sc-focus: var(--raw-chalk-focus);
+  --_sc-index: var(--raw-chalk-index);
+
+  --_sc-sleeve: var(--raw-chalk-sleeve);
+  --_sc-membrane: var(--raw-chalk-membrane);
+  --_sc-scrim: var(--raw-chalk-scrim);
+  --_sc-backdrop: var(--raw-chalk-backdrop);
+  --_sc-shadow: var(--raw-chalk-shadow);
+
+  --_sc-contour-a: var(--raw-chalk-contour-a);
+  --_sc-contour-b: var(--raw-chalk-contour-b);
+  --_sc-contour-soft: var(--raw-chalk-contour-soft);
+
+  --_sc-success: var(--raw-chalk-success);
+  --_sc-success-soft: var(--raw-chalk-success-soft);
+  --_sc-success-ring: var(--raw-chalk-success-ring);
+  --_sc-warning: var(--raw-chalk-warning);
+  --_sc-warning-soft: var(--raw-chalk-warning-soft);
+  --_sc-warning-ring: var(--raw-chalk-warning-ring);
+  --_sc-danger: var(--raw-chalk-danger);
+  --_sc-danger-soft: var(--raw-chalk-danger-soft);
+  --_sc-danger-ring: var(--raw-chalk-danger-ring);
+`;
+
+export const DARK_THEME_VARS_CSS = `
+  color-scheme: dark;
+
+  --_sc-color-scheme: dark;
+  --_sc-canvas: var(--raw-graphite-canvas);
+  --_sc-surface: var(--raw-graphite-surface);
+  --_sc-raised: var(--raw-graphite-raised);
+  --_sc-paper: var(--raw-graphite-paper);
+  --_sc-line: var(--raw-graphite-line);
+  --_sc-edge-solid: var(--raw-graphite-edge-solid);
+
+  --_sc-text: var(--raw-graphite-text);
+  --_sc-muted: var(--raw-graphite-muted);
+  --_sc-accent: var(--raw-graphite-accent);
+  --_sc-accent-hover: var(--raw-graphite-accent-hover);
+  --_sc-accent-soft: var(--raw-graphite-accent-soft);
+  --_sc-on-accent: var(--raw-graphite-on-accent);
+  --_sc-focus: var(--raw-graphite-focus);
+  --_sc-index: var(--raw-graphite-index);
+
+  --_sc-sleeve: var(--raw-graphite-sleeve);
+  --_sc-membrane: var(--raw-graphite-membrane);
+  --_sc-scrim: var(--raw-graphite-scrim);
+  --_sc-backdrop: var(--raw-graphite-backdrop);
+  --_sc-shadow: var(--raw-graphite-shadow);
+
+  --_sc-contour-a: var(--raw-graphite-contour-a);
+  --_sc-contour-b: var(--raw-graphite-contour-b);
+  --_sc-contour-soft: var(--raw-graphite-contour-soft);
+
+  --_sc-success: var(--raw-graphite-success);
+  --_sc-success-soft: var(--raw-graphite-success-soft);
+  --_sc-success-ring: var(--raw-graphite-success-ring);
+  --_sc-warning: var(--raw-graphite-warning);
+  --_sc-warning-soft: var(--raw-graphite-warning-soft);
+  --_sc-warning-ring: var(--raw-graphite-warning-ring);
+  --_sc-danger: var(--raw-graphite-danger);
+  --_sc-danger-soft: var(--raw-graphite-danger-soft);
+  --_sc-danger-ring: var(--raw-graphite-danger-ring);
+`;
+
+export const SEMANTIC_TOKEN_BODY = `
+  color-scheme: var(--_sc-color-scheme, light);
+
+  /* Typography */
+  --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
+  --font-size-xs: var(--raw-font-size-xs);
+  --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));
+  --font-size-md: var(--ui-control-font-size-md, var(--raw-font-size-md));
+  --font-size-lg: var(--ui-control-font-size-lg, var(--raw-font-size-lg));
+  --font-size-body: var(--raw-font-size-body);
+  --font-size-dialog: var(--raw-font-size-dialog);
+
+  /* Spacing Scale (4 · 8 · 12 · 16 · 24 · 32) */
+  --space-none: var(--raw-space-0);
+  --space-micro: var(--raw-space-1);  /* 4px */
+  --space-xs: var(--raw-space-2);     /* 8px */
+  --space-3: var(--raw-space-3);      /* 12px */
+  --space-sm: var(--raw-space-4);     /* 16px */
+  --space-md: var(--raw-space-6);     /* 24px */
+  --space-lg: var(--raw-space-8);     /* 32px */
+  --space-xl: var(--raw-space-12);    /* 48px */
+
+  /* Radii & Control Dimensions */
+  --radius-sm: var(--ui-control-radius-sm, var(--raw-radius-sm));
+  --radius-md: var(--ui-control-radius-md, var(--raw-radius-md));
+  --radius-lg: var(--ui-control-radius-lg, var(--raw-radius-lg));
+  --radius-card: var(--ui-card-radius, var(--raw-radius-card));
+  --radius-raised: var(--raw-radius-raised);
+  --radius-raised-outer: var(--raw-radius-raised-outer);
+  --radius-contour: var(--raw-radius-contour);
+  --radius-item: var(--raw-radius-item);
+  --radius-icon: var(--raw-radius-icon);
+  --radius-xl: var(--raw-radius-xl);
+  --radius-pill: var(--raw-radius-pill);
+
+  --control-height-sm: var(--ui-control-height-sm, var(--raw-height-sm));
+  --control-height-md: var(--ui-control-height-md, var(--raw-height-md));
+  --control-height-lg: var(--ui-control-height-lg, var(--raw-height-lg));
+  --icon-size-sm: var(--raw-icon-sm);
+  --icon-size-md: var(--raw-icon-md);
+  --icon-size-lg: var(--raw-icon-lg);
+  --touch-target-min: 44px;
+
+  /* Silica Core Roles (Canvas / Surface / Raised) */
+  --canvas: var(--ui-canvas-bg, var(--_sc-canvas, var(--raw-chalk-canvas)));
+  --surface: var(--_sc-surface, var(--raw-chalk-surface));
+  --raised: var(--_sc-raised, var(--raw-chalk-raised));
+  --paper: var(--_sc-paper, var(--raw-chalk-paper));
+  --line: var(--ui-border, var(--_sc-line, var(--raw-chalk-line)));
+  --edge-solid: var(--_sc-edge-solid, var(--raw-chalk-edge-solid));
+
+  --text: var(--ui-text, var(--_sc-text, var(--raw-chalk-text)));
+  --muted: var(--ui-text-muted, var(--_sc-muted, var(--raw-chalk-muted)));
+  --accent: var(--ui-primary, var(--_sc-accent, var(--raw-chalk-accent)));
+  --accent-hover: var(--_sc-accent-hover, var(--raw-chalk-accent-hover));
+  --accent-soft: var(--ui-primary-soft, var(--_sc-accent-soft, var(--raw-chalk-accent-soft)));
+  --on-accent: var(--_sc-on-accent, var(--raw-chalk-on-accent));
+  --focus: var(--ui-focus-ring, var(--_sc-focus, var(--raw-chalk-focus)));
+  --index: var(--_sc-index, var(--raw-chalk-index));
+
+  --sleeve: var(--_sc-sleeve, var(--raw-chalk-sleeve));
+  --membrane: var(--_sc-membrane, var(--raw-chalk-membrane));
+  --scrim: var(--_sc-scrim, var(--raw-chalk-scrim));
+
+  --contour-a: var(--_sc-contour-a, var(--raw-chalk-contour-a));
+  --contour-b: var(--_sc-contour-b, var(--raw-chalk-contour-b));
+  --contour-soft: var(--_sc-contour-soft, var(--raw-chalk-contour-soft));
+
+  /* Semantic Mapped Surface Tokens */
+  --color-surface-canvas: var(--canvas);
+  --color-surface-solid: var(--surface);
+  --color-surface-glass: var(--surface);
+  --color-surface-elevated: var(--raised);
+  --color-surface-recessed: var(--canvas);
+  --color-surface-overlay: var(--raised);
+  --color-surface-rail: var(--canvas);
+  --color-surface-lens: var(--surface);
+  --color-surface-control: var(--surface);
+  --color-surface-control-hover: var(--accent-soft);
+  --color-surface-overlay-control: var(--raised);
+  --color-backdrop: var(--_sc-backdrop, var(--raw-chalk-backdrop));
+
+  /* Colors — Text & Foreground */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--ui-text-secondary, var(--muted));
+  --color-text-muted: var(--muted);
+  --color-text-on-primary: var(--on-accent);
+
+  /* Colors — Actions */
+  --color-action-primary: var(--accent);
+  --color-action-primary-hover: var(--accent-hover);
+  --color-action-primary-soft: var(--accent-soft);
+  --color-action-primary-ring: var(--ui-primary-ring, var(--accent));
+  --color-action-primary-text: var(--on-accent);
+  --color-action-primary-fill: var(--accent);
+  --color-action-primary-bg: var(--accent);
+  --color-action-secondary-bg: var(--surface);
+  --color-action-ghost-bg: transparent;
+  --color-action-hover: var(--accent-soft);
+
+  /* Colors — Borders, Dividers & Focus */
+  --color-border-subtle: var(--line);
+  --color-border-strong: var(--ui-border-strong, var(--muted));
+  --color-divider: var(--line);
+  --color-focus-ring: var(--focus);
+
+  /* Colors — Semantic Feedback */
+  --color-status-success: var(--ui-success, var(--_sc-success, var(--raw-chalk-success)));
+  --color-status-success-soft: var(--ui-success-soft, var(--_sc-success-soft, var(--raw-chalk-success-soft)));
+  --color-status-success-ring: var(--ui-success-ring, var(--_sc-success-ring, var(--raw-chalk-success-ring)));
+
+  --color-status-warning: var(--ui-warning, var(--_sc-warning, var(--raw-chalk-warning)));
+  --color-status-warning-soft: var(--ui-warning-soft, var(--_sc-warning-soft, var(--raw-chalk-warning-soft)));
+  --color-status-warning-ring: var(--ui-warning-ring, var(--_sc-warning-ring, var(--raw-chalk-warning-ring)));
+
+  --color-status-danger: var(--ui-danger, var(--_sc-danger, var(--raw-chalk-danger)));
+  --color-status-danger-soft: var(--ui-danger-soft, var(--_sc-danger-soft, var(--raw-chalk-danger-soft)));
+  --color-status-danger-ring: var(--ui-danger-ring, var(--_sc-danger-ring, var(--raw-chalk-danger-ring)));
+
+  /* Elevation: Flat matte rest surfaces; single restrained shadow on raised overlays */
+  --glass-backdrop-filter: blur(8px);
+  --shadow-raised: var(--_sc-shadow, var(--raw-chalk-shadow));
+  --shadow-glass: none;
+  --shadow-glass-hover: none;
+  --shadow-glass-recessed: none;
+  --shadow-glass-overlay: var(--shadow-raised);
+
+  /* Motion */
+  --motion-speed: var(--ui-motion-speed, 0.8);
+`;
+
+export const SHADOW_TOKENS_CSS = /* css */ `
+  :host {
+    ${PRIMITIVES_TOKEN_BODY}
+    ${SEMANTIC_TOKEN_BODY}
+  }
+  :host([data-theme="light"]) {
+    ${LIGHT_THEME_VARS_CSS}
+  }
+  :host([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+  :host-context([data-theme="dark"]) {
+    ${DARK_THEME_VARS_CSS}
+  }
+`;
+
+export const ROOT_TOKENS_CSS = /* css */ `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n${SEMANTIC_TOKEN_BODY}\n}\n\nhtml[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}\n\nhtml[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}\n`;
+
+/**
+ * @file spatial-glass.js
+ * @description Core Silica / Contour design system utilities, CSS tokens,
+ * raised-layer translucent perimeter membrane & contour-light primitives,
+ * SSR-safe DOM/CSSOM helpers, and non-breaking SpatialGlassEngine adapter.
+ */
+
+import gsap from 'https://esm.sh/gsap@3.12.5';
+// ============================================================================
+// 1. SHARED SSR, MOTION, STYLESHEET & COLOR UTILITIES
+// ============================================================================
+
+export const vec2 = (x = 0, y = 0) => ({
+  x,
+  y,
+  set(nx, ny) { this.x = nx; this.y = ny; return this; }
+});
+
+export const vec4 = (x = 0, y = 0, z = 0, w = 0) => ({
+  x,
+  y,
+  z,
+  w,
+  set(nx, ny, nz, nw) { this.x = nx; this.y = ny; this.z = nz; this.w = nw; return this; }
+});
+
+export const HTMLElementBase = globalThis.HTMLElement ?? class { };
+export const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+export const prefersReducedMotion = () =>
+  isBrowser &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches;
+
+export const getMotionSpeed = (hostEl, defaultSpeed = 0.8) => {
+  if (!isBrowser) return defaultSpeed;
+  const attr = hostEl ? hostEl.getAttribute('speed') : '';
+  if (attr) {
+    if (attr === 'slow') return 0.4;
+    if (attr === 'normal') return 0.8;
+    if (attr === 'fast') return 1.2;
+    const parsed = parseFloat(attr);
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+  }
+  const hostVal = hostEl ? getComputedStyle(hostEl).getPropertyValue('--ui-motion-speed') : '';
+  const rootVal = getComputedStyle(document.documentElement).getPropertyValue('--ui-motion-speed');
+  const parsed = parseFloat(hostVal || rootVal);
+  return !Number.isNaN(parsed) && parsed > 0 ? parsed : defaultSpeed;
+};
+
+export const upgradeProperty = (el, prop) => {
+  if (Object.prototype.hasOwnProperty.call(el, prop)) {
+    const value = el[prop];
+    delete el[prop];
+    el[prop] = value;
+  }
+};
+
+const themedDocs = new WeakSet();
+export const ensureThemeTokens = (doc) => {
+  if (!isBrowser || !doc || themedDocs.has(doc)) return;
+  if (doc.querySelector?.('style[data-spatial-glass-theme]')) {
+    themedDocs.add(doc);
+    return;
+  }
+  const style = doc.createElement('style');
+  style.setAttribute('data-spatial-glass-theme', '');
+  style.textContent = [
+    `:root {\n${PRIMITIVES_TOKEN_BODY}\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="light"], [data-theme="light"] {\n${LIGHT_THEME_VARS_CSS}\n}`,
+    `html[data-theme="dark"], [data-theme="dark"] {\n${DARK_THEME_VARS_CSS}\n}`
+  ].join('\n');
+  (doc.head || doc.documentElement)?.appendChild(style);
+  themedDocs.add(doc);
+};
+
+export const createSheet = (cssText) => ({ cssText, documents: new WeakMap() });
+
+export const applyStyles = (root, descriptor, cssText) => {
+  const doc = root.host.ownerDocument;
+  ensureThemeTokens(doc);
+  if (root.querySelector('style[data-spatial-glass]') || root.adoptedStyleSheets?.length) return;
+  try {
+    if (!descriptor.documents.has(doc)) {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(cssText);
+      descriptor.documents.set(doc, sheet);
+    }
+    root.adoptedStyleSheets = [descriptor.documents.get(doc)];
+  } catch {
+    const style = doc.createElement('style');
+    style.setAttribute('data-spatial-glass', '');
+    style.textContent = cssText;
+    root.prepend(style);
+  }
+};
+
+export const parseCssColorToRGB = (cssColor, fallback = [0.345, 0.329, 0.706]) => {
+  if (!isBrowser || !cssColor) return fallback;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r / 255, g / 255, b / 255];
+  } catch {
+    return fallback;
+  }
+};
+
+// ============================================================================
+// 2. SHARED SILICA DESIGN TOKENS, RAISED CONTOUR CSS & LEGACY GLSL EXPORTS
+// ============================================================================
+
+export const SPATIAL_GLASS_TOKENS = /* css */ `
+  ${SHADOW_TOKENS_CSS}
+  :host {
+    --_ui-font: var(--font-family-sans);
+    --_glass-blur: var(--glass-backdrop-filter);
+
+    --c-primary: var(--color-action-primary);
+    --c-primary-soft: var(--color-action-primary-soft);
+    --c-primary-ring: var(--color-action-primary-ring);
+
+    --g-text: var(--color-text-primary);
+    --g-muted: var(--color-text-muted);
+    --g-bg: var(--color-surface-glass);
+    --g-border: var(--color-border-subtle);
+    --g-divider: var(--color-divider);
+    --g-recess: var(--color-surface-recessed);
+    --g-shadow: var(--shadow-glass);
+    --g-shadow-hover: var(--shadow-glass-hover);
+    --g-hover: var(--color-action-hover);
+  }
+`;
+
+/**
+ * Raised-layer perimeter membrane + stationary 1px interrupted contour light.
+ * Applied strictly to floating/temporary layers (Dropdown menus, Modals, Toasts, Snackbars).
+ * Matte controls on the workspace plane stay flat without glow or shine tracking.
+ */
+export const RAISED_CONTOUR_CSS = /* css */ `
+  .raised-layer {
+    position: relative;
+    isolation: isolate;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-raised);
+    box-shadow: var(--shadow-raised);
+    overflow: visible;
+    --contour-paint: conic-gradient(
+      from 0deg,
+      transparent 0deg 96deg,
+      var(--contour-b) 126deg,
+      transparent 158deg 268deg,
+      var(--contour-a) 307deg,
+      transparent 342deg
+    );
+  }
+
+  .raised-layer::before {
+    content: "";
+    position: absolute;
+    inset: -3px -4px -7px -3px;
+    border-radius: var(--radius-raised-outer);
+    padding: 3px 4px 7px 3px;
+    background: var(--edge-solid);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .raised-layer::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 1px;
+    border-radius: var(--radius-contour);
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.95;
+  }
+
+  .contour-light {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    border-radius: var(--radius-raised-outer);
+    z-index: 1;
+    filter: blur(1.2px);
+    opacity: 0.32;
+  }
+
+  .contour-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--contour-paint);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  @supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .raised-layer::before {
+      background: var(--membrane);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::after {
+      background: none;
+      border: 1px solid var(--edge-solid);
+      padding: 0;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+
+  :host([solid-edges]) .contour-light,
+  :host-context(.solid-edges) .contour-light {
+    display: none;
+  }
+
+  :host([solid-edges]) .raised-layer::before,
+  :host-context(.solid-edges) .raised-layer::before {
+    background: var(--edge-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :host([solid-edges]) .raised-layer::after,
+  :host-context(.solid-edges) .raised-layer::after {
+    background: none;
+    border: 1px solid var(--edge-solid);
+    padding: 0;
+    -webkit-mask: none;
+    mask: none;
+    opacity: 1;
+  }
+
+  :host([contour="off"]) .contour-light,
+  :host-context(.contour-off) .contour-light {
+    display: none;
+  }
+
+  :host([contour="off"]) .raised-layer::after,
+  :host-context(.contour-off) .raised-layer::after {
+    opacity: 0;
+  }
+
+  @media (forced-colors: active) {
+    .contour-light {
+      display: none;
+    }
+    .raised-layer::before,
+    .raised-layer::after {
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+    .raised-layer {
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+export const SPATIAL_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const SPATIAL_GLSL_SDF = /* glsl */ `
+  float sdRoundedBox(vec2 p, vec2 b, float r) {
+    float cr = min(r, min(b.x, b.y));
+    vec2 q = abs(p) - b + vec2(cr);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - cr;
+  }
+
+  vec4 spatialContourGlow(
+    vec2 px,
+    vec2 resolution,
+    float radius,
+    float isDark,
+    float hover,
+    vec3 accent
+  ) {
+    return vec4(0.0);
+  }
+`;
+
+export const SPATIAL_CONTOUR_FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+  varying vec2 vUv;
+  void main() {
+    discard;
+  }
+`;
+
+// ============================================================================
+// 3. NON-BREAKING ENGINE ADAPTER (MATTE CSS ARCHITECTURE — NO SHINE OVERLAYS)
+// ============================================================================
+
+export class SpatialGlassEngine {
+  constructor({ id = 'ui-spatial-glass-surface', layer = 'surface', zIndex = '60', canvas = null, ownsCanvas = !canvas } = {}) {
+    this.canvasId = id;
+    this.layer = layer;
+    this.zIndex = zIndex;
+    this._customCanvas = canvas;
+    this.ownsCanvas = ownsCanvas;
+    this.canvas = null;
+    this.renderer = null;
+    this.camera = null;
+    this.geometry = null;
+    this.entries = new Set();
+    this.available = false;
+    this.isDark = false;
+    this.themeObserver = null;
+
+    this.schedule = () => {};
+    this.scheduleSync = () => {};
+  }
+
+  init() {
+    if (!isBrowser) return false;
+    ensureThemeTokens(document);
+    this._syncTheme();
+    if (!this.themeObserver) {
+      this.themeObserver = new MutationObserver(() => this._syncTheme());
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+      if (document.body) {
+        this.themeObserver.observe(document.body, {
+          attributes: true,
+          attributeFilter: ['data-theme']
+        });
+      }
+    }
+    this.available = false;
+    return false;
+  }
+
+  _syncTheme() {
+    if (!isBrowser) return;
+    this.isDark =
+      document.documentElement.getAttribute('data-theme') === 'dark' ||
+      document.body?.getAttribute('data-theme') === 'dark';
+  }
+
+  register() {
+    this.init();
+    return null;
+  }
+
+  unregister(entry, extraKillTargets = []) {
+    if (entry) {
+      for (const target of extraKillTargets) {
+        if (target) gsap.killTweensOf(target);
+      }
+      this.entries.delete(entry);
+    }
+  }
+
+  animate(entry, target, vars) {
+    if (!target) return null;
+    return gsap.to(target, vars);
+  }
+
+  fromTo(entry, target, fromVars, toVars) {
+    if (!target) return null;
+    return gsap.fromTo(target, fromVars, toVars);
+  }
+
+  invalidateAccent() {}
+
+  destroy() {
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+    this.entries.clear();
+    this.available = false;
+  }
+
+  _render() {}
+}
+
+const LAYERS = {
+  surface: { id: 'ui-spatial-glass-surface', layer: 'surface', zIndex: '60' },
+  overlay: { id: 'ui-spatial-glass-overlay', layer: 'overlay', zIndex: '1200' }
+};
+
+const engines = new Map();
+
+export function getSpatialGlassEngine(layer = 'surface') {
+  if (!isBrowser) return null;
+  const key = LAYERS[layer] ? layer : 'surface';
+  if (!engines.has(key)) {
+    engines.set(key, new SpatialGlassEngine(LAYERS[key]));
+  }
+  return engines.get(key);
+}
+
+function irisColor(hex) {
+  const channels = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return {
+    hex,
+    rgb: channels.join(', '),
+    glsl: `vec3(${channels.map(channel => (channel / 255).toFixed(6)).join(', ')})`
+  };
+}
+
+export const irisLight = irisColor('#5854B4');
+export const irisDark = irisColor('#C7BDF2');
+
+// Shared sizing contract consuming Tier 2 semantic tokens (Silica / Contour scale: 36 / 44 / 52 px).
+export const controlSizes = /* css */ `
+  :host {
+    --_ui-height: var(--control-height-md);
+    --_ui-font-size: var(--font-size-md);
+    --_ui-radius: var(--radius-md);
+    --_ui-pad-x: var(--space-sm);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-md);
+  }
+  :host([size="sm"]) {
+    --_ui-height: var(--control-height-sm);
+    --_ui-font-size: var(--font-size-sm);
+    --_ui-radius: var(--radius-sm);
+    --_ui-pad-x: var(--space-3);
+    --_ui-field-pad-x: var(--space-3);
+    --_ui-icon-size: var(--icon-size-sm);
+  }
+  :host([size="lg"]) {
+    --_ui-height: var(--control-height-lg);
+    --_ui-font-size: var(--font-size-lg);
+    --_ui-radius: var(--radius-lg);
+    --_ui-pad-x: 20px;
+    --_ui-field-pad-x: var(--space-sm);
+    --_ui-icon-size: var(--icon-size-lg);
+  }
+`;
+
+/**
+ * @file ui-modal.js
+ * @description Standalone, repo-ready ES module for the Morphing Optical Glass
+ * Modal (<ui-modal> and <ui-modal-view>).
+ *
+ * Signature Interactions:
+ * - Geometry-Clipped Trigger-to-Modal Morph (1:1 rect morph with zero text stretch)
+ * - Multi-View Fluid Height Morphing (<ui-modal-view name="...">)
+ * - Interactive Pull-to-Rewind Handle (with rubber-band resistance on persistent modals)
+ * - Native Top-Layer <dialog> + In-Layer Three.js Fresnel Glass via SpatialGlassEngine
+ *
+ * Dependencies: three, gsap (`npm i three gsap`)
+ * Font: 'Liter' (load via Google Fonts or self-host in your app)
+ *
+ * Standards:
+ * - W3C Custom Elements v1 + Open Shadow DOM (`delegatesFocus: true`) + lazy per-document adoptedStyleSheets
+ * - ElementInternals & CustomStateSet (:state(open), :state(persistent), :state(dragging))
+ * - Public ::part() & --ui-* Iris/Sapphire OKLCH Design Token Surface
+ * - SSR-safe lifecycle (zero top-level DOM/CSSStyleSheet/WebGL access)
+ * - Lazy property upgrade guards (React 19, Angular 21, Vue 3 interop)
+ */
+
+// ============================================================================
+// 1. NON-BREAKING MODAL LIFECYCLE STUB (CONTOUR LIGHT VIA CSS RAISED_CONTOUR_CSS)
+// ============================================================================
+
+class ModalGlassController {
+  constructor(canvas, surfaceEl, hostEl) {
+    this.canvas = canvas;
+    this.surface = surfaceEl;
+    this.host = hostEl;
+    this.entry = null;
+  }
+  start() {}
+  stop() {}
+  dispose() {}
+  schedule() {}
+  scheduleSync() {}
+  invalidateAccent() {}
+  setHover() {}
+  setPointer() {}
+  pulseSweep() {}
+}
+
+// ============================================================================
+// 2. <ui-modal-view> SUB-VIEW ELEMENT (MULTI-VIEW HEIGHT MORPHING)
+// ============================================================================
+
+/**
+ * @tag ui-modal-view
+ * @summary Declarative sub-view panel inside <ui-modal> for fluid height morphing.
+ *
+ * @attr {string} name - Unique view identifier referenced by <ui-modal view="..."> or `data-modal-view`.
+ * @attr {boolean} active - Managed automatically by the parent <ui-modal>.
+ */
+export class UiModalView extends HTMLElementBase {
+  connectedCallback() {
+    this.style.display = this.hasAttribute('active') ? 'block' : 'none';
+  }
+}
+
+// ============================================================================
+// 3. <ui-modal> STYLESHEET (LAZY PER-DOCUMENT adoptedStyleSheets)
+// ============================================================================
+
+const MODAL_CSS = /* css */ `
+  ${SPATIAL_GLASS_TOKENS}
+  ${RAISED_CONTOUR_CSS}
+  :host {
+    display: contents;
+    --m-font: var(--font-family-sans);
+    --m-radius: var(--ui-modal-radius, var(--radius-raised));
+    --m-w: 480px;
+
+    --m-primary: var(--accent);
+    --m-primary-soft: var(--accent-soft);
+    --m-primary-ring: var(--accent);
+
+    --g-handle: var(--muted);
+    --g-backdrop: var(--color-backdrop);
+    --g-bg: var(--raised);
+    --g-shadow: var(--shadow-raised);
+  }
+
+  :host([size="sm"]) { --m-w: 390px; --m-radius: var(--radius-raised); }
+  :host([size="md"]) { --m-w: 480px; --m-radius: var(--radius-raised); }
+  :host([size="lg"]) { --m-w: 660px; --m-radius: var(--radius-raised); }
+
+  :host([tone="danger"]) {
+    --m-tone: var(--color-status-danger);
+    --m-tone-ring: var(--color-status-danger-ring);
+  }
+
+  :host([tone="warning"]) {
+    --m-tone: var(--color-status-warning);
+    --m-tone-ring: var(--color-status-warning-ring);
+  }
+
+  :host([tone="success"]) {
+    --m-tone: var(--color-status-success);
+    --m-tone-ring: var(--color-status-success-ring);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  dialog.native-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: hidden;
+    display: none;
+  }
+
+  dialog.native-dialog[open] {
+    display: block;
+  }
+
+  dialog.native-dialog::backdrop {
+    background: transparent;
+  }
+
+  .backdrop-layer {
+    position: fixed;
+    inset: 0;
+    background: var(--g-backdrop);
+    opacity: 0;
+    z-index: 0;
+  }
+
+  .modal-webgl {
+    display: none;
+  }
+
+  .morph-shell {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    border-radius: var(--m-radius);
+    background: var(--g-bg);
+    border: 1px solid var(--m-tone-ring, var(--line));
+    box-shadow: var(--g-shadow);
+    color: var(--text);
+    font-family: var(--m-font);
+    overflow: visible;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .content-stage {
+    width: var(--stage-w, 480px);
+    max-width: calc(100vw - 24px);
+    display: flex;
+    flex-direction: column;
+    border-radius: inherit;
+    overflow: hidden;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+
+  .grab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 36px;
+    padding: 0 var(--space-sm);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+
+  .grab-bar:active {
+    cursor: grabbing;
+  }
+
+  .grab-pill {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--g-handle);
+    transform-origin: center center;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .grab-bar:hover .grab-pill {
+    transform: scaleX(1.28);
+    background: var(--m-primary);
+  }
+
+  .close-btn {
+    position: absolute;
+    inset-inline-end: var(--space-sm);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--g-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .close-btn::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+
+  .close-btn:hover {
+    background: var(--g-hover);
+    color: var(--g-text);
+  }
+
+  .close-btn:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+
+  .close-btn:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .body-viewport {
+    padding: var(--space-micro) var(--space-md) var(--space-md);
+    max-height: calc(100vh - 84px);
+    max-height: calc(100dvh - 84px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  :host([placement="sheet"]) .body-viewport {
+    max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .backdrop-layer, .morph-shell {
+      background: var(--color-surface-solid);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grab-pill, .close-btn {
+      transition: none;
+    }
+    .close-btn:active {
+      transform: translateY(-50%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .backdrop-layer,
+    .morph-shell {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .morph-shell {
+      border: 1px solid CanvasText;
+    }
+  }
+`;
+
+const modalSheet = createSheet(MODAL_CSS);
+
+// ============================================================================
+// 4. <ui-modal> CUSTOM ELEMENT
+// ============================================================================
+
+/**
+ * @tag ui-modal
+ * @summary Native Top-Layer <dialog> modal featuring 1:1 geometry-clipped trigger morphing,
+ * multi-view fluid height morphing (<ui-modal-view>), interactive pull-to-rewind dismissal,
+ * and an in-layer Three.js Fresnel optical bevel shader powered by SpatialGlassEngine.
+ *
+ * @slot - Modal content or multiple <ui-modal-view name="..."> sub-views.
+ *         Any descendant with `data-modal-view="target"` switches views smoothly;
+ *         any descendant with `data-modal-close="reason"` closes the modal.
+ *
+ * @attr {boolean} open - Reflects whether the modal is currently open.
+ * @attr {'sm'|'md'|'lg'} size - Width tier: sm (390px), md (480px), lg (660px) (default: 'md').
+ * @attr {'center'|'sheet'} placement - Modal position: centered dialog or right floating sheet (default: 'center').
+ * @attr {'warning'|'danger'|'success'} tone - Optional semantic border & Fresnel highlight tone.
+ * @attr {string} view - Active <ui-modal-view> name for multi-view height morphing.
+ * @attr {boolean} persistent - Prevents dismissal via backdrop click, Escape key, or pull-to-rewind.
+ * @attr {number|string} speed - GSAP animation speed multiplier (default: inherits `--ui-motion-speed` or 0.8).
+ *
+ * @prop {boolean} open - Gets or sets open state.
+ * @prop {'sm'|'md'|'lg'} size - Gets or sets size tier.
+ * @prop {'center'|'sheet'} placement - Gets or sets placement mode.
+ * @prop {string} tone - Gets or sets semantic tone.
+ * @prop {string} view - Gets or sets active view name.
+ * @prop {boolean} persistent - Gets or sets persistent mode.
+ * @prop {string} speed - Gets or sets speed attribute override.
+ *
+ * @fires {CustomEvent<{id: string, placement: string}>} ui-modal-open - Fired when the modal opens.
+ * @fires {CustomEvent<{id: string, view: string}>} ui-modal-view - Fired when switching between <ui-modal-view> panels.
+ * @fires {CustomEvent<{id: string, reason: string}>} ui-modal-close - Fired when the modal finishes closing.
+ * @fires {CustomEvent<{id: string, trigger: string}>} ui-modal-blocked - Fired when persistent mode blocks dismissal.
+ *
+ * @csspart dialog - Native top-layer <dialog> container.
+ * @csspart backdrop - Blurred ambient backdrop layer.
+ * @csspart surface - Morphing optical glass shell.
+ * @csspart content - Crisp fixed-width inner content stage.
+ * @csspart handle - Top pull-to-rewind grab bar.
+ * @csspart close - Minimalist close (x) icon button.
+ * @csspart body - Scrollable modal body viewport.
+ *
+ * @cssprop [--ui-primary=oklch(0.479254 0.201039 271.0724)] - Primary Iris/Sapphire OKLCH accent token.
+ * @cssprop [--ui-modal-radius=20px] - Modal outer corner radius.
+ * @cssprop [--ui-motion-speed=0.8] - GSAP animation speed multiplier.
+ */
+export class UiModal extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['open', 'view', 'size', 'placement', 'tone', 'persistent', 'speed'];
+  }
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
+    this._internals = typeof this.attachInternals === 'function' ? this.attachInternals() : null;
+
+    this._domBuilt = false;
+    this._bound = false;
+    this._glass = null;
+    this._isOpen = false;
+    this._isClosing = false;
+    this._sourceEl = null;
+    this._fallbackFocusEl = null;
+    this._sourcePrevStyle = null;
+    this._targetRect = null;
+    this._initialView = null;
+
+    // Pull-to-rewind drag state
+    this._dragging = false;
+    this._dragStartX = 0;
+    this._dragStartY = 0;
+
+    this._onWindowResize = () => {
+      if (this._isOpen && !this._isClosing) this._recenterImmediate();
+    };
+  }
+
+  get open() {
+    return this._isOpen;
+  }
+  set open(val) {
+    if (val) this.show();
+    else this.close('property');
+  }
+
+  get size() {
+    const s = this.getAttribute('size');
+    return s === 'sm' || s === 'lg' ? s : 'md';
+  }
+  set size(val) {
+    this.setAttribute('size', val === 'sm' || val === 'lg' ? val : 'md');
+  }
+
+  get placement() {
+    return this.getAttribute('placement') === 'sheet' ? 'sheet' : 'center';
+  }
+  set placement(val) {
+    this.setAttribute('placement', val === 'sheet' ? 'sheet' : 'center');
+  }
+
+  get tone() {
+    return this.getAttribute('tone') || '';
+  }
+  set tone(val) {
+    if (val) this.setAttribute('tone', String(val));
+    else this.removeAttribute('tone');
+  }
+
+  get view() {
+    return this.getAttribute('view') || '';
+  }
+  set view(val) {
+    if (val) this.setView(String(val));
+    else this.removeAttribute('view');
+  }
+
+  get persistent() {
+    return this.hasAttribute('persistent');
+  }
+  set persistent(val) {
+    this.toggleAttribute('persistent', Boolean(val));
+  }
+
+  get speed() {
+    return this.getAttribute('speed') || '';
+  }
+  set speed(val) {
+    if (val !== null && val !== undefined && val !== '') this.setAttribute('speed', String(val));
+    else this.removeAttribute('speed');
+  }
+
+  _buildDom() {
+    if (this._domBuilt) return;
+    applyStyles(this.shadowRoot, modalSheet, MODAL_CSS);
+
+    const dialog = document.createElement('dialog');
+    dialog.className = 'native-dialog';
+    dialog.setAttribute('part', 'dialog');
+    dialog.innerHTML = `
+      <div class="backdrop-layer" part="backdrop" aria-hidden="true"></div>
+      <div class="morph-shell raised-layer" part="surface">
+        <span class="contour-light" aria-hidden="true"></span>
+        <div class="content-stage" part="content">
+          <div class="grab-bar" part="handle" title="Drag to rewind and close">
+            <span class="grab-pill" aria-hidden="true"></span>
+            <button type="button" class="close-btn" part="close" aria-label="Close modal">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="body-viewport" part="body">
+            <slot></slot>
+          </div>
+        </div>
+      </div>
+      <canvas class="modal-webgl" aria-hidden="true"></canvas>
+    `;
+
+    this.shadowRoot.appendChild(dialog);
+
+    this._dialog = dialog;
+    this._backdrop = dialog.querySelector('.backdrop-layer');
+    this._shell = dialog.querySelector('.morph-shell');
+    this._stage = dialog.querySelector('.content-stage');
+    this._grabBar = dialog.querySelector('.grab-bar');
+    this._closeBtn = dialog.querySelector('.close-btn');
+    this._canvas = dialog.querySelector('.modal-webgl');
+    this._glass = new ModalGlassController(this._canvas, this._shell, this);
+    this._domBuilt = true;
+  }
+
+  connectedCallback() {
+    this._buildDom();
+
+    for (const prop of ['size', 'placement', 'tone', 'view', 'persistent', 'speed']) {
+      upgradeProperty(this, prop);
+    }
+
+    this._initialView = this.getAttribute('view') || null;
+    this._syncViews(false);
+    this._syncCustomStates();
+
+    if (!this._bound) {
+      this._bindEvents();
+      this._bound = true;
+    }
+
+    if (isBrowser) {
+      window.addEventListener('resize', this._onWindowResize, { passive: true });
+    }
+
+    if (this.hasAttribute('open') && !this._isOpen) {
+      this.show();
+    }
+  }
+
+  disconnectedCallback() {
+    if (isBrowser) {
+      window.removeEventListener('resize', this._onWindowResize);
+    }
+    this._restoreSourceElement(false);
+    this._glass?.dispose();
+    if (this._dialog?.open) {
+      this._dialog.close();
+    }
+    this._isOpen = false;
+    this._isClosing = false;
+    gsap.killTweensOf([this._backdrop, this._shell, this._stage].filter(Boolean));
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal || !this._domBuilt) return;
+    if (name === 'view') {
+      this._syncViews(this._isOpen);
+    } else if (name === 'tone') {
+      this._glass?.invalidateAccent();
+    } else if (name === 'persistent') {
+      this._syncCustomStates();
+    } else if (name === 'open') {
+      if (newVal !== null && !this._isOpen) this.show();
+      else if (newVal === null && this._isOpen) this.close('attribute');
+    } else if ((name === 'size' || name === 'placement') && this._isOpen) {
+      this._recenterImmediate();
+    }
+  }
+
+  _syncCustomStates() {
+    if (!this._internals?.states) return;
+    const st = this._internals.states;
+    const set = (k, on) => (on ? st.add(k) : st.delete(k));
+    set('open', this._isOpen);
+    set('persistent', this.persistent);
+    set('dragging', this._dragging);
+  }
+
+  _bindEvents() {
+    this._closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.close('close-button');
+    });
+
+    this._backdrop.addEventListener('click', () => {
+      if (this.persistent) this._rebound('backdrop');
+      else this.close('backdrop');
+    });
+
+    this._dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      if (this.persistent) this._rebound('escape');
+      else this.close('escape');
+    });
+
+    // Delegate [data-modal-view] and [data-modal-close] inside slotted light DOM
+    this.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+      const viewBtn = target.closest('[data-modal-view]');
+      if (viewBtn) {
+        this.setView(viewBtn.getAttribute('data-modal-view'));
+        return;
+      }
+      const closeBtn = target.closest('[data-modal-close]');
+      if (closeBtn) {
+        this.close(closeBtn.getAttribute('data-modal-close') || 'action');
+      }
+    });
+
+    // Pointer-tracked Fresnel rim illumination
+    this._shell.addEventListener('pointerenter', () => this._glass.setHover(true));
+    this._shell.addEventListener('pointermove', (e) => {
+      const rect = this._shell.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, 1.0 - (e.clientY - rect.top) / rect.height));
+        this._glass.setPointer(nx, ny);
+      }
+    });
+    this._shell.addEventListener('pointerleave', () => {
+      this._glass.setHover(false);
+      this._glass.setPointer(0.5, 0.75);
+    });
+
+    this._bindPullToRewind();
+  }
+
+  _measureTargetGeometry() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isSheet = this.placement === 'sheet';
+    const sizeMap = { sm: 390, md: 480, lg: 660 };
+    const desiredW = sizeMap[this.size] || 480;
+    const width = Math.min(desiredW, vw - 24);
+
+    this._stage.style.setProperty('--stage-w', `${width}px`);
+    const naturalH = this._stage.offsetHeight || 240;
+    const height = isSheet ? vh - 32 : Math.min(naturalH, vh - 40);
+
+    const x = isSheet ? vw - width - 16 : Math.round((vw - width) * 0.5);
+    const y = isSheet ? 16 : Math.round((vh - height) * 0.5);
+    const radius = parseFloat(getComputedStyle(this).getPropertyValue('--m-radius')) || 20;
+
+    return { x, y, width, height, radius };
+  }
+
+  _recenterImmediate() {
+    const t = this._measureTargetGeometry();
+    this._targetRect = t;
+    gsap.set(this._shell, {
+      x: t.x,
+      y: t.y,
+      width: t.width,
+      height: t.height,
+      borderRadius: t.radius
+    });
+    this._glass?.scheduleSync();
+  }
+
+  /** Switch to a named <ui-modal-view> with fluid optical glass height morphing. */
+  setView(viewName) {
+    if (!viewName || this.getAttribute('view') === viewName) return;
+    this.setAttribute('view', viewName);
+    this.dispatchEvent(
+      new CustomEvent('ui-modal-view', {
+        bubbles: true,
+        composed: true,
+        detail: { id: this.id || '', view: viewName }
+      })
+    );
+  }
+
+  _syncViews(animate = false) {
+    const views = Array.from(this.querySelectorAll(':scope > ui-modal-view'));
+    if (!views.length) return;
+
+    const targetName = this.getAttribute('view') || views[0].getAttribute('name');
+    const prevRect = animate ? this._shell.getBoundingClientRect() : null;
+
+    views.forEach((v) => {
+      const isMatch = v.getAttribute('name') === targetName;
+      v.toggleAttribute('active', isMatch);
+      v.style.display = isMatch ? 'block' : 'none';
+    });
+
+    if (!animate || !this._isOpen || !prevRect) return;
+
+    const nextTarget = this._measureTargetGeometry();
+    this._targetRect = nextTarget;
+    const speed = getMotionSpeed(this);
+    const activeView = views.find((v) => v.getAttribute('name') === targetName);
+
+    if (prefersReducedMotion()) {
+      gsap.set(this._shell, {
+        x: nextTarget.x,
+        y: nextTarget.y,
+        width: nextTarget.width,
+        height: nextTarget.height
+      });
+      this._glass?.scheduleSync();
+      return;
+    }
+
+    gsap.fromTo(
+      this._shell,
+      { height: prevRect.height, y: prevRect.top },
+      {
+        height: nextTarget.height,
+        y: nextTarget.y,
+        duration: 0.42 / speed,
+        ease: 'expo.out',
+        overwrite: 'auto',
+        onUpdate: () => this._glass?.scheduleSync()
+      }
+    );
+
+    if (activeView) {
+      gsap.fromTo(
+        activeView,
+        { opacity: 0, y: 10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.34 / speed,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
+        }
+      );
+    }
+
+    this._glass.pulseSweep(0.48 / speed);
+  }
+
+  _bindPullToRewind() {
+    const onDown = (e) => {
+      if (e.target.closest('button') || !this._isOpen || this._isClosing) return;
+      this._dragging = true;
+      this._dragStartX = e.clientX;
+      this._dragStartY = e.clientY;
+      this._syncCustomStates();
+      this._grabBar.setPointerCapture(e.pointerId);
+    };
+
+    const onMove = (e) => {
+      if (!this._dragging || !this._targetRect) return;
+      const dx = e.clientX - this._dragStartX;
+      const dy = e.clientY - this._dragStartY;
+      const isSheet = this.placement === 'sheet';
+      const isPersistent = this.persistent;
+
+      const resist = isPersistent ? 0.22 : 0.78;
+      const pullDist = isSheet ? Math.max(0, dx) : Math.hypot(dx * 0.5, Math.max(0, dy));
+      const progress = Math.min(1, pullDist / 190);
+
+      const t = this._targetRect;
+      const scale = isPersistent ? 1 - progress * 0.02 : 1 - progress * 0.14;
+
+      gsap.set(this._shell, {
+        x: t.x + dx * resist,
+        y: isSheet ? t.y : t.y + dy * resist,
+        scale
+      });
+      this._glass?.scheduleSync();
+
+      if (!isPersistent) {
+        gsap.set(this._backdrop, { opacity: Math.max(0.22, 1 - progress * 0.72) });
+      }
+    };
+
+    const onUp = (e) => {
+      if (!this._dragging || !this._targetRect) return;
+      this._dragging = false;
+      this._syncCustomStates();
+      const dx = e.clientX - this._dragStartX;
+      const dy = e.clientY - this._dragStartY;
+      const isSheet = this.placement === 'sheet';
+      const dist = isSheet ? dx : Math.hypot(dx * 0.5, Math.max(0, dy));
+
+      if (!this.persistent && dist > 82) {
+        this.close('pull-rewind');
+      } else {
+        const t = this._targetRect;
+        const speed = getMotionSpeed(this);
+        gsap.to(this._shell, {
+          x: t.x,
+          y: t.y,
+          scale: 1,
+          duration: 0.44 / speed,
+          ease: 'expo.out',
+          onUpdate: () => this._glass?.scheduleSync()
+        });
+        gsap.to(this._backdrop, {
+          opacity: 1,
+          duration: 0.28 / speed,
+          ease: 'power2.out'
+        });
+        if (this.persistent && dist > 30) {
+          this._glass.pulseSweep(0.45 / speed);
+        }
+      }
+    };
+
+    this._grabBar.addEventListener('pointerdown', onDown);
+    this._grabBar.addEventListener('pointermove', onMove);
+    this._grabBar.addEventListener('pointerup', onUp);
+    this._grabBar.addEventListener('pointercancel', onUp);
+  }
+
+  _hideSourceElement(el) {
+    if (!el || typeof HTMLElement === 'undefined' || !(el instanceof HTMLElement)) return;
+    this._sourcePrevStyle = {
+      opacity: el.style.opacity,
+      pointerEvents: el.style.pointerEvents
+    };
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+  }
+
+  _restoreSourceElement(restoreFocus = true) {
+    if (this._sourceEl && typeof HTMLElement !== 'undefined' && this._sourceEl instanceof HTMLElement && this._sourcePrevStyle) {
+      this._sourceEl.style.opacity = this._sourcePrevStyle.opacity;
+      this._sourceEl.style.pointerEvents = this._sourcePrevStyle.pointerEvents;
+      if (restoreFocus && typeof this._sourceEl.focus === 'function') {
+        this._sourceEl.focus();
+      }
+    } else if (restoreFocus && this._fallbackFocusEl && typeof this._fallbackFocusEl.focus === 'function' && this._fallbackFocusEl.isConnected) {
+      this._fallbackFocusEl.focus();
+    }
+    this._sourcePrevStyle = null;
+    this._fallbackFocusEl = null;
+  }
+
+  /**
+   * Open the modal. Pass an optional trigger HTMLElement (`sourceEl`) to morph
+   * its exact bounding geometry seamlessly into the optical glass modal.
+   */
+  show(sourceEl = null) {
+    if (!isBrowser) return;
+    this._buildDom();
+    if (this._isOpen) return;
+
+    this._isOpen = true;
+    this._isClosing = false;
+    this._sourceEl = sourceEl || null;
+    this._fallbackFocusEl = !sourceEl ? document.activeElement : null;
+
+    if (this._initialView) {
+      this.setAttribute('view', this._initialView);
+      this._syncViews(false);
+    }
+
+    if (!this.hasAttribute('open')) this.setAttribute('open', '');
+    this._syncCustomStates();
+
+    if (!this._dialog.open) this._dialog.showModal();
+    this._glass.start();
+
+    const t = this._measureTargetGeometry();
+    this._targetRect = t;
+    const speed = getMotionSpeed(this);
+
+    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
+
+    const srcRect =
+      this._sourceEl && typeof this._sourceEl.getBoundingClientRect === 'function'
+        ? this._sourceEl.getBoundingClientRect()
+        : null;
+    const srcRadius = this._sourceEl
+      ? parseFloat(getComputedStyle(this._sourceEl).borderRadius) || 14
+      : 16;
+
+    if (this._sourceEl) {
+      this._hideSourceElement(this._sourceEl);
+    }
+
+    if (prefersReducedMotion()) {
+      gsap.set(this._backdrop, { opacity: 1 });
+      gsap.set(this._shell, {
+        x: t.x,
+        y: t.y,
+        width: t.width,
+        height: t.height,
+        borderRadius: t.radius,
+        scale: 1,
+        opacity: 1
+      });
+      gsap.set(this._stage, { opacity: 1, y: 0 });
+      this._glass.scheduleSync();
+    } else if (srcRect && srcRect.width >= 10) {
+      // 1:1 Geometry-Clipped Trigger-to-Modal Morph
+      gsap.fromTo(
+        this._backdrop,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.38 / speed, ease: 'power3.out' }
+      );
+
+      gsap.fromTo(
+        this._shell,
+        {
+          x: srcRect.left,
+          y: srcRect.top,
+          width: srcRect.width,
+          height: srcRect.height,
+          borderRadius: srcRadius,
+          scale: 1,
+          opacity: 0.92
+        },
+        {
+          x: t.x,
+          y: t.y,
+          width: t.width,
+          height: t.height,
+          borderRadius: t.radius,
+          opacity: 1,
+          duration: 0.48 / speed,
+          ease: 'expo.out',
+          onUpdate: () => this._glass?.scheduleSync()
+        }
+      );
+
+      gsap.fromTo(
+        this._stage,
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.30 / speed,
+          delay: 0.14 / speed,
+          ease: 'power3.out'
+        }
+      );
+
+      this._glass.pulseSweep(0.56 / speed);
+    } else {
+      // Clean fallback entrance when opened programmatically without a trigger element
+      gsap.fromTo(
+        this._backdrop,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.34 / speed, ease: 'power3.out' }
+      );
+
+      gsap.fromTo(
+        this._shell,
+        {
+          x: t.x,
+          y: t.y + 18,
+          width: t.width,
+          height: t.height,
+          borderRadius: t.radius,
+          scale: 0.96,
+          opacity: 0
+        },
+        {
+          x: t.x,
+          y: t.y,
+          scale: 1,
+          opacity: 1,
+          duration: 0.42 / speed,
+          ease: 'expo.out',
+          onUpdate: () => this._glass?.scheduleSync()
+        }
+      );
+
+      gsap.fromTo(
+        this._stage,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.28 / speed, delay: 0.08 / speed, ease: 'power3.out' }
+      );
+
+      this._glass.pulseSweep(0.52 / speed);
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('ui-modal-open', {
+        bubbles: true,
+        composed: true,
+        detail: { id: this.id || '', placement: this.placement }
+      })
+    );
+  }
+
+  /** Close the modal, smoothly rewinding into `sourceEl` if one was provided. */
+  close(reason = 'programmatic') {
+    if (!this._isOpen || this._isClosing) return;
+    this._isClosing = true;
+
+    const finish = () => {
+      this._isOpen = false;
+      this._isClosing = false;
+      if (this._glass) this._glass.stop();
+      if (this._dialog.open) this._dialog.close();
+      if (this.hasAttribute('open')) this.removeAttribute('open');
+      this._syncCustomStates();
+      this._restoreSourceElement(true);
+
+      this.dispatchEvent(
+        new CustomEvent('ui-modal-close', {
+          bubbles: true,
+          composed: true,
+          detail: { id: this.id || '', reason }
+        })
+      );
+    };
+
+    const srcRect =
+      this._sourceEl && typeof this._sourceEl.getBoundingClientRect === 'function'
+        ? this._sourceEl.getBoundingClientRect()
+        : null;
+    const srcRadius = this._sourceEl
+      ? parseFloat(getComputedStyle(this._sourceEl).borderRadius) || 14
+      : 16;
+
+    if (prefersReducedMotion()) {
+      finish();
+      return;
+    }
+
+    const speed = getMotionSpeed(this);
+    gsap.killTweensOf([this._backdrop, this._shell, this._stage]);
+
+    gsap.to(this._stage, {
+      opacity: 0,
+      duration: 0.14 / speed,
+      ease: 'power2.in'
+    });
+
+    gsap.to(this._backdrop, {
+      opacity: 0,
+      duration: 0.30 / speed,
+      ease: 'power2.out'
+    });
+
+    if (srcRect && srcRect.width >= 10) {
+      gsap.to(this._shell, {
+        x: srcRect.left,
+        y: srcRect.top,
+        width: srcRect.width,
+        height: srcRect.height,
+        borderRadius: srcRadius,
+        scale: 1,
+        opacity: 0.85,
+        duration: 0.36 / speed,
+        ease: 'expo.out',
+        onUpdate: () => this._glass?.scheduleSync(),
+        onComplete: finish
+      });
+    } else {
+      const t = this._targetRect || this._measureTargetGeometry();
+      gsap.to(this._shell, {
+        y: t.y + 14,
+        scale: 0.96,
+        opacity: 0,
+        duration: 0.24 / speed,
+        ease: 'power3.in',
+        onUpdate: () => this._glass?.scheduleSync(),
+        onComplete: finish
+      });
+    }
+  }
+
+  _rebound(trigger) {
+    if (!prefersReducedMotion()) {
+      const speed = getMotionSpeed(this);
+      gsap.fromTo(
+        this._shell,
+        { scale: 1.025 },
+        {
+          scale: 1,
+          duration: 0.38 / speed,
+          ease: 'elastic.out(1.2, 0.45)',
+          onUpdate: () => this._glass?.scheduleSync()
+        }
+      );
+      this._glass.pulseSweep(0.46 / speed);
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('ui-modal-blocked', {
+        bubbles: true,
+        composed: true,
+        detail: { id: this.id || '', trigger }
+      })
+    );
+  }
+}
+
+// ============================================================================
+// 5. SAFE CUSTOM ELEMENT REGISTRATION
+// ============================================================================
+
+export function defineModal() {
+  if (isBrowser && 'customElements' in window) {
+    if (!customElements.get('ui-modal-view')) {
+      customElements.define('ui-modal-view', UiModalView);
+    }
+    if (!customElements.get('ui-modal')) {
+      customElements.define('ui-modal', UiModal);
+    }
+  }
+}
+
+defineModal();</script>
+</head>
+<body>
+  <div id="root" class="silica-board">
+    <header class="board-head">
+      <div>
+        <a class="board-brand" href="../index.html"><i aria-hidden="true">s</i><span>silica ui · modal</span></a>
+        <h1>Focus containment &amp; raised contour light.</h1>
+        <p>Stationary diagonal contour light wraps temporary dialog sheets; closing returns focus cleanly to the trigger.</p>
+      </div>
+      <div class="board-id">SILICA UI / CONTOUR<br>UI-MODAL</div>
+    </header>
+    <div class="board-tools" role="toolbar" aria-label="Board controls">
+      <button type="button" data-view="both" aria-pressed="true">Compare themes</button>
+      <button type="button" data-view="light" aria-pressed="false">Light only</button>
+      <button type="button" data-view="dark" aria-pressed="false">Dark only</button>
+      <button type="button" data-fallback aria-pressed="false">Solid edge fallback: off</button>
+      <button type="button" data-contour aria-pressed="true">Contour light: on</button>
+    </div>
+    <main class="board-columns" id="board-columns"></main>
+  </div>
+  <script type="module">
+    const check = '<svg class="spec-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>';
+    const panel = (t, label, sub) => `
+      <section class="sb ${t}-board" data-theme="${t}" aria-label="${t} modal specimens">
+        <div class="theme-heading"><h2>${label}</h2><span>${sub}</span></div>
+        <section class="spec">
+          <div class="spec-heading"><span class="num">05</span><h3>Raised dialog layer</h3><span class="spec-code">ui-modal</span></div>
+          <div class="elevation-stage dialog-stage">
+            <div class="raised dialog-sample">
+              <span class="contour-light" aria-hidden="true"></span>
+              <div class="dialog-inner">
+                <div class="dialog-symbol">${check}</div>
+                <h4>Save workspace changes?</h4>
+                <p>These changes will be visible to everyone in Silica Studio.</p>
+              </div>
+              <div class="dialog-foot">
+                <button type="button" class="stage-btn">Cancel</button>
+                <button type="button" class="stage-btn primary">Save changes</button>
+              </div>
+            </div>
+          </div>
+          <div class="live-row">
+            <button type="button" class="stage-btn" id="${t === 'light' ? 'open-programmatic' : `${t}-open-modal`}" data-open-modal="${t}">Try confirmation</button>
+            <span class="state-tag">Focus containment · Escape · return</span>
+          </div>
+          <ui-modal id="${t === 'light' ? 'playground' : `${t}-modal`}" size="md" placement="center" view="menu" title="Save workspace changes?">
+            <ui-modal-view name="menu">
+              <p class="modal-copy" style="font-size:13px;color:var(--muted)">Review changes before publishing to everyone in Silica Studio.</p>
+              <div slot="footer" style="display:flex;gap:8px;justify-content:flex-end;width:100%">
+                <button type="button" class="stage-btn" data-close-modal>Cancel</button>
+                <button type="button" class="stage-btn" data-modal-view="confirm">Review details</button>
+              </div>
+            </ui-modal-view>
+            <ui-modal-view name="confirm">
+              <p class="modal-copy" style="font-size:13px;color:var(--muted)">Confirm publishing changes to the production workspace.</p>
+              <div slot="footer" style="display:flex;gap:8px;justify-content:flex-end;width:100%">
+                <button type="button" class="stage-btn" data-modal-view="menu">Back</button>
+                <button type="button" class="stage-btn primary" data-close-modal>Save changes</button>
+              </div>
+            </ui-modal-view>
+          </ui-modal>
+        </section>
+      </section>`;
+    const cols = document.getElementById('board-columns');
+    const root = document.getElementById('root');
+    cols.innerHTML = panel('light', '01 / Chalk', 'LIGHT · SAME SYSTEM') + panel('dark', '02 / Graphite', 'DARK · SAME SYSTEM');
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      const isPrimary = btn.classList.contains('primary');
+      Object.assign(btn.style, {
+        minHeight: '36px', padding: '0 14px', borderRadius: '10px 4px 10px 4px', font: '550 12px inherit', cursor: 'pointer',
+        background: isPrimary ? 'var(--accent)' : 'var(--surface)', color: isPrimary ? 'var(--on-accent)' : 'var(--text)',
+        border: `1px solid ${isPrimary ? 'var(--accent)' : 'var(--line)'}`
+      });
+    });
+    cols.addEventListener('click', e => {
+      const openBtn = e.target.closest('[data-open-modal]');
+      if (openBtn) {
+        const t = openBtn.dataset.openModal;
+        const m = document.getElementById(t === 'light' ? 'playground' : `${t}-modal`);
+        if (m) { m._origin = openBtn; m.view = 'menu'; m.open = true; }
+      }
+      if (e.target.closest('[data-close-modal]')) {
+        const m = e.target.closest('ui-modal');
+        if (m) m.open = false;
+      }
+    });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      cols.className = 'board-columns' + (v === 'both' ? '' : ` only-${v}`);
+      document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    document.querySelector('[data-fallback]').addEventListener('click', e => {
+      const on = root.classList.toggle('solid-edges');
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = `Solid edge fallback: ${on ? 'on' : 'off'}`;
+    });
+    document.querySelector('[data-contour]').addEventListener('click', e => {
+      const off = root.classList.toggle('contour-off');
+      e.currentTarget.setAttribute('aria-pressed', String(!off));
+      e.currentTarget.textContent = `Contour light: ${off ? 'off' : 'on'}`;
+    });
+  </script>
+</body>
+</html>
