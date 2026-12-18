@@ -330,7 +330,7 @@ export declare class UiTabs extends HTMLElement {
 }
 
 export declare class UiToast extends HTMLElement {
-  variant: 'info' | 'success' | 'warning' | 'error';
+  variant: 'info' | 'success' | 'warning' | 'error' | 'pending';
   size: SilicaSize;
   title: string;
   description: string;
@@ -350,12 +350,9 @@ export declare class UiToastStack extends HTMLElement {
 }
 
 export declare const Toast: {
-  show(options: { title: string; description?: string; variant?: 'info' | 'success' | 'warning' | 'error'; duration?: number; size?: SilicaSize } | string): UiToast;
-  info(title: string, description?: string): UiToast;
-  success(title: string, description?: string): UiToast;
-  warning(title: string, description?: string): UiToast;
-  error(title: string, description?: string): UiToast;
-  promise<T>(promiseOrFn: Promise<T> | (() => Promise<T>), messages: { pending: string | Record<string, unknown>; resolved: string | ((val: T) => Record<string, unknown>); error: string | ((err: unknown) => Record<string, unknown>) }): Promise<T>;
+  show(options: { title: string; description?: string; variant?: 'info' | 'success' | 'warning' | 'error' | 'pending'; duration?: number; size?: SilicaSize; dismissible?: boolean }): UiToast | null;
+  configure(options: { position?: 'top-right' | 'bottom-right' | 'top-center' | 'bottom-left'; mode?: 'deck' | 'expanded' }): void;
+  promise<T>(promiseOrFn: Promise<T> | (() => Promise<T>), messages: { pending?: { title?: string; description?: string }; resolved?: Record<string, unknown> | ((val: T) => Record<string, unknown>); error?: Record<string, unknown> | ((err: unknown) => Record<string, unknown>) }): UiToast | null;
   dismissAll(): void;
 };
 
@@ -452,9 +449,6 @@ declare global {
 const REACT_DTS = `import type * as React from 'react';
 import type {
   SilicaSize,
-  Snackbar,
-  Toast,
-  registerAll,
   UiAccordion as UiAccordionElement,
   UiAccordionItem as UiAccordionItemElement,
   UiButton as UiButtonElement,
@@ -526,14 +520,16 @@ export declare const UiAccordionItem: SilicaComponent<UiAccordionItemElement, {
 
 export declare const UiButton: SilicaComponent<UiButtonElement, {
   size?: SilicaSize;
-  variant?: 'default' | 'accent';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'default' | 'accent';
   loading?: boolean;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
+  onUiClick?: (e: CustomEvent<{ variant: string; size: string }>) => void;
 }>;
 
 export declare const UiCard: SilicaComponent<UiCardElement, {
   variant?: 'glass' | 'elevated' | 'recessed' | 'accent';
+  size?: SilicaSize;
   tone?: '' | 'primary' | 'success' | 'warning' | 'danger';
   orientation?: 'vertical' | 'horizontal';
   padding?: 'none' | 'sm' | 'md' | 'lg';
@@ -587,9 +583,11 @@ export declare const UiDropdown: SilicaComponent<UiDropdownElement, {
   placeholder?: string;
   value?: string;
   disabled?: boolean;
+  error?: boolean | string;
   speed?: string | number;
   fillDirection?: 'vertical' | 'horizontal';
   stamp?: 'on' | 'off';
+  onUiDropdownChange?: (e: CustomEvent<UiDropdownChangeDetail>) => void;
   onChange?: (e: CustomEvent<UiDropdownChangeDetail>) => void;
 }>;
 
@@ -625,6 +623,8 @@ export declare const UiInput: SilicaComponent<UiInputElement, {
   showCount?: boolean;
   error?: string;
   errorMessages?: Record<string, string>;
+  onUiInput?: (e: CustomEvent<UiInputEventDetail>) => void;
+  onUiInputChange?: (e: CustomEvent<UiInputEventDetail>) => void;
   onInput?: (e: CustomEvent<UiInputEventDetail>) => void;
   onChange?: (e: CustomEvent<UiInputEventDetail>) => void;
 }>;
@@ -721,6 +721,7 @@ export declare const UiTabs: SilicaComponent<UiTabsElement, {
   size?: SilicaSize;
   orientation?: 'horizontal' | 'vertical';
   speed?: string | number;
+  onUiTabsChange?: (e: CustomEvent<UiTabsChangeDetail>) => void;
   onChange?: (e: CustomEvent<UiTabsChangeDetail>) => void;
 }>;
 
@@ -731,12 +732,13 @@ export declare const UiTabPanel: SilicaComponent<UiTabPanelElement, {
 }>;
 
 export declare const UiToast: SilicaComponent<UiToastElement, {
-  variant?: 'info' | 'success' | 'warning' | 'error';
+  variant?: 'info' | 'success' | 'warning' | 'error' | 'pending';
   size?: SilicaSize;
   title?: string;
   description?: string;
   duration?: number;
   dismissible?: boolean;
+  inline?: boolean;
   onUiToastOpen?: (e: CustomEvent<UiToastEventDetail>) => void;
   onUiToastMorph?: (e: CustomEvent<UiToastEventDetail>) => void;
   onUiToastDismiss?: (e: CustomEvent<UiToastEventDetail>) => void;
@@ -751,26 +753,26 @@ export declare const UiToggle: SilicaComponent<UiToggleElement, {
   checked?: boolean;
   disabled?: boolean;
   required?: boolean;
+  error?: boolean | string;
+  description?: string;
   size?: SilicaSize;
   shape?: 'capsule' | 'rail';
   labelPosition?: 'right' | 'left';
   name?: string;
   value?: string;
+  ariaLabel?: string;
   speed?: string | number;
   onUiToggleChange?: (e: CustomEvent<UiToggleChangeDetail>) => void;
   onChange?: (e: Event) => void;
 }>;
 
-export { Snackbar, Toast, registerAll };
+export { Snackbar, Toast, registerAll } from '../core.js';
 `;
 
 const VUE_DTS = `import type { DefineComponent, Plugin } from 'vue';
 import type {
   SilicaSize,
   UiDropdownChangeDetail,
-  Snackbar,
-  Toast,
-  registerAll,
   UiAccordion as UiAccordionElement,
   UiAccordionItem as UiAccordionItemElement,
   UiButton as UiButtonElement,
@@ -871,7 +873,7 @@ declare module 'vue' {
   }
 }
 
-export { registerAll, Snackbar, Toast };
+export { registerAll, Snackbar, Toast } from '../core.js';
 export type {
   UiAccordionElement,
   UiAccordionItemElement,
@@ -895,7 +897,6 @@ export default SilicaUI;
 
 const ANGULAR_DTS = `import type * as i0 from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
-import type { Snackbar, Toast, registerAll } from '../core.js';
 
 export declare class UiInputValueAccessor implements ControlValueAccessor {
   constructor(elementRef: i0.ElementRef<HTMLElement>, renderer: i0.Renderer2);
@@ -1005,7 +1006,7 @@ export declare const SILICA_UI_DIRECTIVES: readonly [
   typeof UiDropdownValueAccessor,
 ];
 
-export { registerAll, Snackbar, Toast };
+export { registerAll, Snackbar, Toast } from '../core.js';
 `;
 
 writeFileSync(resolve(outTypesDir, 'core.d.ts'), CORE_DTS, 'utf8');

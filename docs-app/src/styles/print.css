@@ -1,0 +1,19 @@
+/* Screen prints use a consistent paper, ink and vermilion palette. */
+:is(.bia-case-card, .overview-poster) {
+  --stock: #181919;
+  --ink: #f3efdf;
+  --print: #ff714a;
+}
+:is(.bia-case-card, .overview-poster):is([data-demo="input"],[data-demo="toggle"],[data-demo="card"],[data-demo="toast"],[data-demo="tabs"]) {
+  --stock: #ede9d9;
+  --ink: #191b19;
+  --print: #191b19;
+}
+:is(.bia-case-card, .overview-poster):is([data-demo="checkbox"],[data-demo="dropdown"],[data-demo="stepper"],[data-demo="snackbar"]) {
+  --stock: #ff724b;
+  --ink: #1b1715;
+  --print: #1b1715;
+}
+:is(.bia-case-card, .overview-poster):is([data-demo="radio"],[data-demo="carousel"],[data-demo="modal"]) {
+  --print: #efeada;
+}

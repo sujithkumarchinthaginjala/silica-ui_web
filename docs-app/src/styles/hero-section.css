@@ -1,0 +1,278 @@
+/* ============================================================================
+   SILICA WATER EFFECT HERO — Matched cleanly to #050505 studio obsidian
+   ============================================================================ */
+
+.water-hero-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 580px;
+  overflow: hidden;
+  background-color: #050505;
+  color: #fafafa;
+  font-family: 'Plus Jakarta Sans', var(--font-family-sans), system-ui, sans-serif;
+}
+
+.water-hero-nav {
+  position: relative;
+  z-index: 30;
+  margin: 18px auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 15, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.water-hero-nav a {
+  font-family: 'JetBrains Mono', var(--font-family-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #d4d4d8;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.water-hero-nav a:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* Monumental SILICA UI Wordmark straddling the 50vh horizontal waterline */
+.water-hero-monument {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 50vh;
+  top: 50dvh;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 16px;
+  transform: translateY(-60%);
+}
+
+.water-hero-kicker {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: #a1a1aa;
+}
+
+.water-hero-title {
+  position: relative;
+  margin: 0;
+  font-family: 'Archivo', 'Outfit', var(--font-family-sans), sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.5rem, 16.2vw, 15.25rem);
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  text-align: center;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.water-hero-title-inner {
+  display: inline-block;
+}
+
+.silica-letter-box {
+  position: relative;
+  display: inline-block;
+  margin-right: -0.035em;
+  pointer-events: auto;
+}
+
+.silica-letter-box:last-child {
+  margin-right: 0;
+}
+
+.silica-letter-box.is-space {
+  width: 0.24em;
+  margin-right: 0;
+  pointer-events: none;
+}
+
+.silica-letter-box.is-trigger {
+  cursor: pointer;
+}
+
+.silica-letter-box.is-trigger:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.silica-letter {
+  position: relative;
+  display: inline-block;
+}
+
+.silica-letter-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: -10% -18%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(226, 232, 240, 0.06) 48%, transparent 72%);
+  filter: blur(22px);
+  opacity: 0.8;
+  transition: opacity 200ms ease;
+}
+
+.silica-letter-box.is-trigger:hover .silica-letter-glow {
+  opacity: 1;
+}
+
+.silica-letter-glyph {
+  position: relative;
+  display: inline-block;
+  color: #fafafa;
+  background: linear-gradient(180deg, #ffffff 0%, #fafafa 52%, #d4d4d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.38)) drop-shadow(0 0 28px rgba(226, 232, 240, 0.22));
+  transition: filter 200ms ease;
+}
+
+.silica-letter-box.is-trigger:hover .silica-letter-glyph {
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.72)) drop-shadow(0 0 44px rgba(255, 255, 255, 0.36));
+}
+
+/* Water tank & submerged refraction canvas (45vh -> 100vh with shoreline at 50vh) */
+.water-hero-volume {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 45vh;
+  top: 45dvh;
+  bottom: 0;
+  z-index: 20;
+  width: 100%;
+}
+
+.water-reflection-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.water-runoff-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+}
+
+.water-hero-editorial {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 28px;
+  z-index: 30;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1280px;
+  padding-inline: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.water-hero-copy {
+  pointer-events: auto;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.water-hero-lead {
+  font-size: 14.5px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: #e4e4e7;
+}
+
+.water-hero-hint {
+  font-family: 'JetBrains Mono', var(--font-family-mono), monospace;
+  font-size: 11.5px;
+  color: #9e9ea9;
+}
+
+.water-hero-browse-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 14, 18, 0.78);
+  color: #fafafa;
+  font-family: 'JetBrains Mono', var(--font-family-mono), monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.water-hero-browse-link:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 820px) {
+  .water-hero-nav {
+    display: none;
+  }
+
+  .water-hero-editorial {
+    bottom: 20px;
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .water-hero-kicker {
+    margin-bottom: 12px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .water-hero-lead {
+    font-size: 13.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silica-letter-glow,
+  .silica-letter-glyph,
+  .water-hero-browse-link {
+    transition: none;
+  }
+}

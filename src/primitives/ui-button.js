@@ -392,31 +392,7 @@ const BUTTON_TEMPLATE_HTML = `
       color: var(--on-accent);
       border-color: var(--accent);
       background: var(--accent);
-      gap: 10px;
-    }
-
-    :host([variant="primary"]) button::before,
-    :host([variant="accent"]) button::before {
-      content: "";
-      width: 5px;
-      height: 13px;
-      display: block;
-      flex-shrink: 0;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
-      opacity: 0.6;
-      transition: height 180ms ease, opacity 180ms ease;
-    }
-
-    :host([variant="primary"]) button:hover:not(:disabled)::before,
-    :host([variant="accent"]) button:hover:not(:disabled)::before {
-      height: 7px;
-      opacity: 1;
-    }
-
-    :host([variant="primary"]) button:active:not(:disabled)::before,
-    :host([variant="accent"]) button:active:not(:disabled)::before {
-      height: 3px;
+      gap: 8px;
     }
 
     :host([variant="primary"]) button:hover:not(:disabled),
@@ -496,9 +472,7 @@ const BUTTON_TEMPLATE_HTML = `
     }
 
     @media (prefers-reduced-motion: reduce) {
-      button,
-      :host([variant="primary"]) button::before,
-      :host([variant="accent"]) button::before {
+      button {
         transition: none !important;
       }
       button:active:not(:disabled) {

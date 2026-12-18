@@ -26,6 +26,52 @@ const KEBAB_TO_PROP = {
   'require-number': 'requireNumber',
 };
 
+const PROP_TO_ATTR = {
+  ...Object.fromEntries(Object.entries(KEBAB_TO_PROP).map(([attr, prop]) => [prop, attr])),
+  ariaLabel: 'aria-label',
+};
+
+const DEFERRED_PROPS = new Set(['value', 'open', 'active']);
+
+function hasWritableSetter(el, propKey) {
+  let proto = el;
+  const limit = typeof HTMLElement !== 'undefined' ? HTMLElement.prototype : Object.prototype;
+  while (proto && proto !== limit) {
+    const desc = Object.getOwnPropertyDescriptor(proto, propKey);
+    if (desc) return typeof desc.set === 'function';
+    proto = Object.getPrototypeOf(proto);
+  }
+  return false;
+}
+
+function syncElementProp(el, propKey, propVal) {
+  if (propKey === 'errorMessages' && typeof el.setErrorMessages === 'function') {
+    el.setErrorMessages(propVal || {});
+    return;
+  }
+  if (hasWritableSetter(el, propKey)) {
+    try {
+      if (el[propKey] !== propVal) {
+        el[propKey] = propVal;
+      }
+    } catch {
+      // Ignore read-only properties
+    }
+    return;
+  }
+  const attrName = PROP_TO_ATTR[propKey] || propKey;
+  if (typeof propVal === 'boolean') {
+    el.toggleAttribute(attrName, propVal);
+  } else if (propVal === null || propVal === undefined) {
+    el.removeAttribute(attrName);
+  } else if (typeof propVal === 'string' || typeof propVal === 'number') {
+    const nextAttr = String(propVal);
+    if (el.getAttribute(attrName) !== nextAttr) {
+      el.setAttribute(attrName, nextAttr);
+    }
+  }
+}
+
 const RESERVED_DOM_PROPS = new Set([
   'children',
   'className',
@@ -91,26 +137,50 @@ function createReactWrapper(tagName, { props = [], events = {}, displayName } = 
 
     const latestEventsRef = useRef(eventHandlers);
     latestEventsRef.current = eventHandlers;
+    const prevPropsRef = useRef({});
 
     const eventKeySignature = Object.keys(events).map((k) => events[k]).join('|');
 
     useIsomorphicLayoutEffect(() => {
       const el = innerRef.current;
       if (!el) return;
-      for (const [propKey, propVal] of Object.entries(jsProps)) {
-        if (propVal === undefined) continue;
-        if (propKey === 'errorMessages' && typeof el.setErrorMessages === 'function') {
-          el.setErrorMessages(propVal);
-          continue;
-        }
-        try {
-          if (el[propKey] !== propVal) {
-            el[propKey] = propVal;
+      const entries = Object.entries(jsProps);
+      const deferred = [];
+
+      // Clear previously synced props that were removed or became undefined
+      for (const prevKey of Object.keys(prevPropsRef.current)) {
+        if (jsProps[prevKey] === undefined) {
+          const attrName = PROP_TO_ATTR[prevKey] || prevKey;
+          if (hasWritableSetter(el, prevKey)) {
+            if (typeof prevPropsRef.current[prevKey] === 'boolean') {
+              el[prevKey] = false;
+            } else if (prevKey === 'error' || prevKey === 'tone' || prevKey === 'view' || prevKey === 'value') {
+              el[prevKey] = '';
+            }
+          } else {
+            el.removeAttribute(attrName);
           }
-        } catch {
-          // Ignore read-only properties
         }
       }
+
+      for (const [propKey, propVal] of entries) {
+        if (propVal === undefined) continue;
+        if (DEFERRED_PROPS.has(propKey)) {
+          deferred.push([propKey, propVal]);
+          continue;
+        }
+        syncElementProp(el, propKey, propVal);
+      }
+
+      for (const [propKey, propVal] of deferred) {
+        syncElementProp(el, propKey, propVal);
+      }
+
+      const nextPrev = {};
+      for (const [k, v] of entries) {
+        if (v !== undefined) nextPrev[k] = v;
+      }
+      prevPropsRef.current = nextPrev;
     });
 
     useEffect(() => {
@@ -321,7 +391,7 @@ export const UiTabPanel = createReactWrapper('ui-tab-panel', {
 
 export const UiToast = createReactWrapper('ui-toast', {
   displayName: 'UiToast',
-  props: ['variant', 'size', 'title', 'description', 'duration', 'dismissible'],
+  props: ['variant', 'size', 'title', 'description', 'duration', 'dismissible', 'inline'],
   events: {
     onUiToastOpen: 'ui-toast-open',
     onUiToastMorph: 'ui-toast-morph',
@@ -336,7 +406,7 @@ export const UiToastStack = createReactWrapper('ui-toast-stack', {
 
 export const UiToggle = createReactWrapper('ui-toggle', {
   displayName: 'UiToggle',
-  props: ['checked', 'disabled', 'required', 'error', 'size', 'shape', 'speed', 'name', 'value', 'ariaLabel', 'labelPosition'],
+  props: ['checked', 'disabled', 'required', 'error', 'description', 'size', 'shape', 'speed', 'name', 'value', 'ariaLabel', 'labelPosition'],
   events: {
     onUiToggleChange: 'ui-toggle-change',
     onChange: 'change',

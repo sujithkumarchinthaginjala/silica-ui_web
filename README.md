@@ -2,6 +2,30 @@
 
 Framework-agnostic Spatial Optical Glass custom elements powered by scissor-tested Three.js shaders, GSAP kinematics, and `ElementInternals` native forms — ready for Vanilla JS, React (18 & 19), Vue 3, and Angular (17+).
 
+## Run the component web app
+
+Use Node.js 20+ and run these commands from the repository root on first setup.
+
+```sh
+npm ci
+npm --prefix docs-app ci
+npm run web
+```
+
+Open [the component catalog](http://127.0.0.1:5174/components). Search by name or tag, select a category, and share the filtered URL. Each detail page includes examples and usage guidance. Use Ctrl+K or Cmd+K for site search.
+
+The React app in `docs-app/` consumes the local library build. Restart `npm run web` after editing library code in `src/`. Changes inside `docs-app/src/` reload automatically. The component registry in `docs-app/src/data/componentRegistry.ts` combines the specifications in `data/specs/`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run web:build` | Build the library, type-check the app and produce `docs-app/dist/` |
+| `npm run web:preview` | Serve the built site on port 4174 |
+| `npm run web:test` | Test the built site after running `npx playwright install chromium` or setting `PW_CHANNEL=chrome` for installed Chrome |
+| `npm run app` | Open the standalone workbench under `/app/` |
+| `npm run dev` | Run the demo board and component fixtures |
+
+Deploy `docs-app/dist/` at the site root. Configure the host to serve `index.html` for unknown page routes so direct links such as `/components/button` work on refresh. The root `dist/` contains the distributable library.
+
 ## Installation
 
 ```bash

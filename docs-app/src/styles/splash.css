@@ -1,0 +1,590 @@
+/* ============================================================================
+   SILICA EMBLEM FOLD INTRO + NAVBAR LOGO DOCKING CHOREOGRAPHY
+   Ported faithfully from silica-emblem-motion-studio
+   ============================================================================ */
+
+.petal-squircle {
+  border-radius: 38% 14% 38% 14% / 38% 14% 38% 14%;
+}
+
+.splash-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: auto;
+  --splash-plane-a: #ffffff;
+  --splash-plane-b: #fcfcfe;
+  --splash-plane-border: #e8e9f0;
+  --splash-bg-end: #f2f3f5;
+  --splash-tile-bg: linear-gradient(145deg, #ffffff 0%, #fdfdfe 60%, #f4f5fa 100%);
+  --splash-tile-border: #d4d6e2;
+  --splash-tile-inner: rgba(255, 255, 255, 0.92);
+  --splash-ink: #1e2330;
+  --splash-shadow-1: rgba(26, 30, 41, 0.12);
+  --splash-shadow-2: rgba(26, 30, 41, 0.08);
+}
+
+html[data-theme="dark"] .splash-root {
+  --splash-plane-a: #24242b;
+  --splash-plane-b: #2d2c35;
+  --splash-plane-border: #4b4857;
+  --splash-bg-end: #19191e;
+  --splash-tile-bg: linear-gradient(145deg, #2d2c35 0%, #24242b 65%, #1e1e25 100%);
+  --splash-tile-border: #4b4857;
+  --splash-tile-inner: rgba(199, 189, 242, 0.28);
+  --splash-ink: #eef0f6;
+  --splash-shadow-1: rgba(0, 0, 0, 0.34);
+  --splash-shadow-2: rgba(0, 0, 0, 0.24);
+}
+
+.splash-backdrop {
+  position: absolute;
+  inset: 0;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-backdrop.is-playing {
+  animation: silica-backdrop-reveal var(--fold-duration, 900ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-backdrop.is-docking {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-root.is-docking {
+  pointer-events: none;
+}
+
+@keyframes silica-backdrop-reveal {
+  0%,
+  16% {
+    background-color: var(--splash-plane-a);
+  }
+  100% {
+    background-color: var(--splash-bg-end);
+  }
+}
+
+/* Fold Planes */
+.splash-plane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 240ms ease;
+}
+
+.splash-root.is-docking .splash-plane {
+  opacity: 0;
+}
+
+/* 01: Origami Diagonal Fold */
+@keyframes fold-origami-tl {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(-18%, -18%, 0) rotate(-6deg) scale(0.86);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-110%, -110%, 0) rotate(-14deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-origami-br {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(18%, 18%, 0) rotate(-6deg) scale(0.86);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(110%, 110%, 0) rotate(-14deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-origami-core {
+  0% {
+    transform: scale(4.8) rotate(-16deg);
+    opacity: 0;
+    border-radius: 0%;
+  }
+  28% {
+    opacity: 1;
+    transform: scale(2.2) rotate(-8deg);
+    border-radius: 18% 8% 18% 8%;
+  }
+  82% {
+    transform: scale(0.96) rotate(1deg);
+    border-radius: 38% 14% 38% 14% / 38% 14% 38% 14%;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    border-radius: 38% 14% 38% 14% / 38% 14% 38% 14%;
+  }
+}
+
+.splash-plane-origami-tl {
+  background: var(--splash-plane-a);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  box-shadow: 14px 14px 36px var(--splash-shadow-1);
+  animation: fold-origami-tl var(--fold-duration, 880ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-plane-origami-br {
+  background: var(--splash-plane-b);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  box-shadow: -14px -14px 36px var(--splash-shadow-2);
+  animation: fold-origami-br var(--fold-duration, 880ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-origami-core {
+  animation: fold-origami-core var(--fold-duration, 880ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 02: Seamless Sheet Pinch */
+@keyframes fold-liquid-pinch {
+  0% {
+    transform: scale(14);
+    border-radius: 0%;
+    box-shadow: none;
+  }
+  25% {
+    transform: scale(6.5);
+    border-radius: 12%;
+  }
+  75% {
+    transform: scale(0.94);
+    border-radius: 25%;
+  }
+  100% {
+    transform: scale(1);
+    border-radius: 23.4%;
+  }
+}
+
+.anim-liquid-pinch {
+  animation: fold-liquid-pinch var(--fold-duration, 950ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 03: 3D Bifolio Book-Fold */
+@keyframes fold-bifolio-left {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  65% {
+    transform: perspective(1200px) rotateY(88deg) translate3d(16%, 0, 0);
+    opacity: 0.92;
+  }
+  100% {
+    transform: perspective(1200px) rotateY(105deg) translate3d(30%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-bifolio-right {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  65% {
+    transform: perspective(1200px) rotateY(-88deg) translate3d(-16%, 0, 0);
+    opacity: 0.92;
+  }
+  100% {
+    transform: perspective(1200px) rotateY(-105deg) translate3d(-30%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-bifolio-core {
+  0%,
+  20% {
+    transform: perspective(900px) rotateY(18deg) scale(0.84);
+    opacity: 0;
+  }
+  68% {
+    transform: perspective(900px) rotateY(-4deg) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.splash-plane-bifolio-left {
+  inset: 0 auto 0 0;
+  width: 50%;
+  background: var(--splash-plane-a);
+  border-right: 1px solid var(--splash-plane-border);
+  transform-origin: right center;
+  box-shadow: 12px 0 32px var(--splash-shadow-1);
+  animation: fold-bifolio-left var(--fold-duration, 920ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-plane-bifolio-right {
+  inset: 0 0 0 auto;
+  width: 50%;
+  background: var(--splash-plane-b);
+  border-left: 1px solid var(--splash-plane-border);
+  transform-origin: left center;
+  box-shadow: -12px 0 32px var(--splash-shadow-2);
+  animation: fold-bifolio-right var(--fold-duration, 920ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-bifolio-core {
+  animation: fold-bifolio-core var(--fold-duration, 920ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 04: Asymmetric Petal Peel */
+@keyframes fold-petal-peel {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: scale(13) skew(0deg, 0deg);
+    border-radius: 0%;
+  }
+  38% {
+    transform: scale(3.4) skew(-4deg, 2deg);
+    border-radius: 30% 14% 30% 14%;
+  }
+  78% {
+    transform: scale(0.95) skew(1deg, -0.5deg);
+    border-radius: 25% 18% 25% 18%;
+  }
+  100% {
+    transform: scale(1) skew(0deg, 0deg);
+    border-radius: 23.4%;
+  }
+}
+
+.anim-petal-peel {
+  animation: fold-petal-peel var(--fold-duration, 980ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 05: Accordion Pleat & Letterpress Stamp */
+@keyframes fold-pleat-top {
+  0% {
+    transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  75% {
+    transform: perspective(900px) rotateX(-86deg) translate3d(0, 42%, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: perspective(900px) rotateX(-95deg) translate3d(0, 50%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-pleat-bottom {
+  0% {
+    transform: perspective(900px) rotateX(0deg) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  75% {
+    transform: perspective(900px) rotateX(86deg) translate3d(0, -42%, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: perspective(900px) rotateX(95deg) translate3d(0, -50%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes fold-pleat-core {
+  0%,
+  18% {
+    transform: scale(1.65) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  58% {
+    transform: scale(0.93) translate3d(0, 2px, 0);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1.03) translate3d(0, -1px, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.splash-plane-pleat-top {
+  inset: 0 0 auto 0;
+  height: 50%;
+  background: var(--splash-plane-a);
+  border-bottom: 1px solid var(--splash-plane-border);
+  transform-origin: center bottom;
+  box-shadow: 0 10px 28px var(--splash-shadow-1);
+  animation: fold-pleat-top var(--fold-duration, 860ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-plane-pleat-bottom {
+  inset: auto 0 0 0;
+  height: 50%;
+  background: var(--splash-plane-b);
+  border-top: 1px solid var(--splash-plane-border);
+  transform-origin: center top;
+  box-shadow: 0 -10px 28px var(--splash-shadow-2);
+  animation: fold-pleat-bottom var(--fold-duration, 860ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-pleat-core {
+  animation: fold-pleat-core var(--fold-duration, 860ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Delayed "s" Glyph Arrivals */
+@keyframes s-arrive-ink {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.72) skewX(-8deg);
+    filter: blur(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.03) skewX(1deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes s-arrive-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+    filter: blur(8px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes s-arrive-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.65);
+    filter: blur(5px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes splash-sheen-sweep {
+  0% {
+    transform: translate3d(-145%, -145%, 0) rotate(28deg);
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.85;
+  }
+  65%,
+  100% {
+    transform: translate3d(145%, 145%, 0) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+.anim-s-ink {
+  animation: s-arrive-ink 640ms cubic-bezier(0.16, 1, 0.3, 1) var(--s-delay, 820ms) both;
+}
+
+.anim-s-bloom {
+  animation: s-arrive-bloom 620ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--s-delay, 860ms) both;
+}
+
+.anim-s-stamp {
+  animation: s-arrive-stamp 560ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--s-delay, 820ms) both;
+}
+
+/* Emblem Flight Wrapper & Porcelain/Graphite Badge */
+.splash-dock-wrapper {
+  position: relative;
+  z-index: 20;
+  will-change: transform, opacity;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-badge {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  border-radius: 23.4%;
+  background: radial-gradient(
+    circle at 32% 24%,
+    var(--logo-tile-hi) 0%,
+    var(--logo-tile-mid) 52%,
+    var(--logo-tile-lo) 100%
+  );
+  border: 2px solid var(--logo-rim-a);
+  box-shadow: 0 22px 46px -14px var(--splash-shadow-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: box-shadow 500ms ease;
+}
+
+.splash-root.is-docking .splash-badge {
+  box-shadow: 0 2px 8px rgba(26, 30, 41, 0.08);
+}
+
+.splash-badge-inner {
+  position: absolute;
+  inset: 2px;
+  border-radius: 21%;
+  border: 1px solid var(--logo-inner-contour);
+  pointer-events: none;
+}
+
+.splash-emblem-letter {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.splash-logo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.splash-sheen {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(224, 230, 255, 0.3) 53%,
+    transparent 62%
+  );
+  animation: splash-sheen-sweep 1100ms cubic-bezier(0.16, 1, 0.3, 1) var(--sheen-delay, 1040ms) both;
+}
+
+/* Subtle bottom fold indicator + skip link */
+.splash-hud {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.splash-hud.is-hiding {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+  pointer-events: none;
+}
+
+.splash-skip-btn {
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--accent);
+  font-family: var(--font-family-mono);
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.splash-skip-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* Header Navbar Emblem Sync Hook */
+html[data-splash-hide-nav-emblem='true'] [data-navbar-emblem='true'] {
+  opacity: 0;
+}
+
+@keyframes navbar-emblem-settle {
+  0% {
+    transform: scale(1.12);
+  }
+  60% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+[data-navbar-emblem='true'].is-dock-settled {
+  animation: navbar-emblem-settle 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-backdrop,
+  .splash-plane,
+  .anim-origami-core,
+  .anim-liquid-pinch,
+  .anim-bifolio-core,
+  .anim-petal-peel,
+  .anim-pleat-core,
+  .anim-s-ink,
+  .anim-s-bloom,
+  .anim-s-stamp,
+  .splash-sheen,
+  .splash-dock-wrapper,
+  [data-navbar-emblem='true'].is-dock-settled {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-theme="dark"] .splash-root { filter: grayscale(1); --splash-plane-a: #050505; --splash-bg-end: #050505; }

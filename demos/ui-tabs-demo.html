@@ -2081,8 +2081,22 @@ export function getTabsGlassEngine() {
 // ============================================================================
 
 export class UiTabPanel extends HTMLElementBase {
+  static get observedAttributes() {
+    return ['label', 'value', 'disabled'];
+  }
+
   connectedCallback() {
     this.setAttribute('role', 'tabpanel');
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal) return;
+    if (name === 'label' || name === 'value' || name === 'disabled') {
+      const parentTabs = this.closest('ui-tabs');
+      if (parentTabs && typeof parentTabs._syncItems === 'function') {
+        parentTabs._syncItems();
+      }
+    }
   }
 }
 
