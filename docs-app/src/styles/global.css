@@ -1,3 +1,15 @@
+﻿:root, [data-theme] {
+  --ui-font-sans: "Inter", system-ui, sans-serif;
+  --ui-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --sil-font-sans: var(--ui-font-sans);
+  --sil-font-mono: var(--ui-font-mono);
+}
+
+/* Match visual data cards to the shared Silica card-radius token. */
+:is(sil-activity-grid, sil-bar-chart, sil-line-chart, sil-ring-chart)::part(card) {
+  border-radius: var(--sil-radius-card);
+}
+
 *,
 *::before,
 *::after {
@@ -6,6 +18,23 @@
 
 html {
   scroll-behavior: smooth;
+  --site-overlay-layer: 100;
+}
+
+/* Open floating controls escape their component's local stacking context. */
+:where(sil-select, sil-combobox, sil-input, sil-tooltip, sil-navigation-menu, sil-prompt-input)[data-site-overlay-open] {
+  position: relative;
+  z-index: 200;
+}
+
+sil-card:has([data-site-overlay-open]) {
+  position: relative;
+  z-index: 2;
+}
+
+sil-dialog:has([data-site-overlay-open])::part(content),
+sil-drawer:has([data-site-overlay-open])::part(body) {
+  overflow: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -28,34 +57,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Theme-calibrated tokens for the folded-ribbon Silica logo mark */
-:root,
-[data-theme="light"] {
-  --logo-tile-hi: #ffffff;
-  --logo-tile-mid: #f4f4fa;
-  --logo-tile-lo: #e5e6f2;
-  --logo-rim-a: rgba(88, 84, 180, 0.48);
-  --logo-rim-mid: rgba(188, 190, 212, 0.56);
-  --logo-rim-b: rgba(114, 106, 216, 0.46);
-  --logo-inner-contour: rgba(255, 255, 255, 0.92);
-  --logo-wing-hi: #3c3f59;
-  --logo-wing-mid: #282b3f;
-  --logo-wing-lo: #171926;
-  --logo-bridge-hi: #8a83ef;
-  --logo-bridge-accent: #5854b4;
-  --logo-bridge-mid: #747ae4;
-  --logo-bridge-end: #434098;
-  --logo-edge-glow-a: rgba(212, 204, 252, 0.92);
-  --logo-edge-glow-mid: rgba(128, 122, 224, 0.5);
-  --logo-edge-glow-b: rgba(198, 212, 255, 0.88);
-  --logo-crease-shadow: #0d0e18;
-  --logo-ribbon-shadow: #2b2d44;
-}
-
-/* Matte #050505 obsidian ground matching Water Effect Hero throughout the application */
+/* Matte #000000 obsidian ground matching Water Effect Hero throughout the application */
 html[data-theme="dark"],
-html[data-theme="dark"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card, ui-carousel, ui-carousel-slide, ui-checkbox, ui-dropdown, ui-input, ui-modal, ui-modal-view, ui-radio, ui-radio-group, ui-snackbar, ui-step, ui-step-panel, ui-stepper, ui-tab-panel, ui-tabs, ui-toast, ui-toast-stack, ui-toggle) {
-  --raw-graphite-canvas: #050505;
+html[data-theme="dark"] :is(sil-accordion, sil-accordion-item, sil-button, sil-card, sil-carousel, sil-carousel-slide, sil-checkbox, sil-select, sil-input, sil-dialog, sil-dialog-view, sil-radio, sil-radio-group, sil-snackbar, sil-step, sil-step-panel, sil-stepper, sil-tab-panel, sil-tabs, sil-toast, sil-toast-stack, sil-switch) {
+  --raw-graphite-canvas: #000000;
   --raw-graphite-surface: #0b0b0e;
   --raw-graphite-raised: #121216;
   --raw-graphite-paper: #17171d;
@@ -71,39 +76,20 @@ html[data-theme="dark"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card,
   --raw-graphite-index: var(--raw-graphite-focus);
   --raw-graphite-sleeve: #93e3d530;
   --raw-graphite-membrane: #ffac8226;
-  --raw-graphite-backdrop: #050505cc;
+  --raw-graphite-backdrop: #000000cc;
   --raw-graphite-contour-a: #ffac82cf;
   --raw-graphite-contour-b: #93e3d5b0;
   --raw-graphite-contour-soft: #ffe1bf42;
-  --logo-tile-hi: #1b1b22;
-  --logo-tile-mid: #0c0c10;
-  --logo-tile-lo: #050505;
-  --logo-rim-a: #bcefe7cc;
-  --logo-rim-mid: #93e3d536;
-  --logo-rim-b: #ffac82b0;
-  --logo-inner-contour: #fafafa1f;
-  --logo-wing-hi: #ebfff9;
-  --logo-wing-mid: var(--raw-graphite-focus);
-  --logo-wing-lo: #336861;
-  --logo-bridge-hi: #fff0cb;
-  --logo-bridge-accent: var(--raw-graphite-accent);
-  --logo-bridge-mid: #ff815c;
-  --logo-bridge-end: #b84231;
-  --logo-edge-glow-a: #fff9e8;
-  --logo-edge-glow-mid: #ffbc9088;
-  --logo-edge-glow-b: #e5fff7;
-  --logo-crease-shadow: #1b0a08;
-  --logo-ribbon-shadow: #000000;
 }
 
-/* Subtle dark scrollbar matching #050505 studio ground */
+/* Subtle dark scrollbar matching #000000 studio ground */
 html[data-theme="dark"] ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #050505;
+  background: #000000;
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
@@ -162,8 +148,8 @@ kbd {
   border: 0;
 }
 
-/* Override ui-card 65ch body clamp when card acts as a wide layout container */
-ui-card.card-wide::part(body) {
+/* Override sil-card 65ch body clamp when card acts as a wide layout container */
+sil-card.card-wide::part(body) {
   max-width: none;
 }
 
@@ -185,7 +171,7 @@ html.contour-off {
 /* Scoped theme token rebinding ONLY across nested [data-theme] boundaries so Chalk-inside-Graphite
    and Graphite-inside-Chalk (split board & Playground) resolve cleanly regardless of <html> theme. */
 [data-theme="dark"] [data-theme="light"],
-[data-theme="dark"] [data-theme="light"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card, ui-carousel, ui-carousel-slide, ui-checkbox, ui-dropdown, ui-input, ui-modal, ui-modal-view, ui-radio, ui-radio-group, ui-snackbar, ui-step, ui-step-panel, ui-stepper, ui-tab-panel, ui-tabs, ui-toast, ui-toast-stack, ui-toggle) {
+[data-theme="dark"] [data-theme="light"] :is(sil-accordion, sil-accordion-item, sil-button, sil-card, sil-carousel, sil-carousel-slide, sil-checkbox, sil-select, sil-input, sil-dialog, sil-dialog-view, sil-radio, sil-radio-group, sil-snackbar, sil-step, sil-step-panel, sil-stepper, sil-tab-panel, sil-tabs, sil-toast, sil-toast-stack, sil-switch) {
   color-scheme: light;
   --ui-canvas-bg: var(--raw-chalk-canvas);
   --ui-border: var(--raw-chalk-line);
@@ -230,7 +216,7 @@ html.contour-off {
 }
 
 [data-theme="light"] [data-theme="dark"],
-[data-theme="light"] [data-theme="dark"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card, ui-carousel, ui-carousel-slide, ui-checkbox, ui-dropdown, ui-input, ui-modal, ui-modal-view, ui-radio, ui-radio-group, ui-snackbar, ui-step, ui-step-panel, ui-stepper, ui-tab-panel, ui-tabs, ui-toast, ui-toast-stack, ui-toggle) {
+[data-theme="light"] [data-theme="dark"] :is(sil-accordion, sil-accordion-item, sil-button, sil-card, sil-carousel, sil-carousel-slide, sil-checkbox, sil-select, sil-input, sil-dialog, sil-dialog-view, sil-radio, sil-radio-group, sil-snackbar, sil-step, sil-step-panel, sil-stepper, sil-tab-panel, sil-tabs, sil-toast, sil-toast-stack, sil-switch) {
   color-scheme: dark;
   --ui-canvas-bg: var(--raw-graphite-canvas);
   --ui-border: var(--raw-graphite-line);
@@ -276,8 +262,8 @@ html.contour-off {
 
 [data-theme="dark"] [data-theme="light"],
 [data-theme="light"] [data-theme="dark"],
-[data-theme="dark"] [data-theme="light"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card, ui-carousel, ui-carousel-slide, ui-checkbox, ui-dropdown, ui-input, ui-modal, ui-modal-view, ui-radio, ui-radio-group, ui-snackbar, ui-step, ui-step-panel, ui-stepper, ui-tab-panel, ui-tabs, ui-toast, ui-toast-stack, ui-toggle),
-[data-theme="light"] [data-theme="dark"] :is(ui-accordion, ui-accordion-item, ui-button, ui-card, ui-carousel, ui-carousel-slide, ui-checkbox, ui-dropdown, ui-input, ui-modal, ui-modal-view, ui-radio, ui-radio-group, ui-snackbar, ui-step, ui-step-panel, ui-stepper, ui-tab-panel, ui-tabs, ui-toast, ui-toast-stack, ui-toggle) {
+[data-theme="dark"] [data-theme="light"] :is(sil-accordion, sil-accordion-item, sil-button, sil-card, sil-carousel, sil-carousel-slide, sil-checkbox, sil-select, sil-input, sil-dialog, sil-dialog-view, sil-radio, sil-radio-group, sil-snackbar, sil-step, sil-step-panel, sil-stepper, sil-tab-panel, sil-tabs, sil-toast, sil-toast-stack, sil-switch),
+[data-theme="light"] [data-theme="dark"] :is(sil-accordion, sil-accordion-item, sil-button, sil-card, sil-carousel, sil-carousel-slide, sil-checkbox, sil-select, sil-input, sil-dialog, sil-dialog-view, sil-radio, sil-radio-group, sil-snackbar, sil-step, sil-step-panel, sil-stepper, sil-tab-panel, sil-tabs, sil-toast, sil-toast-stack, sil-switch) {
   --canvas: var(--_sc-canvas);
   --surface: var(--_sc-surface);
   --raised: var(--_sc-raised);
@@ -365,7 +351,7 @@ html.contour-off {
   transition: transform 150ms ease, filter 150ms ease;
 }
 
-.brand-mark .silica-logo-svg {
+.brand-mark .silica-logo-image {
   width: 100%;
   height: 100%;
   display: block;
@@ -1833,4 +1819,6 @@ html:not([data-theme="dark"]) .home-hero-band {
   }
 
 }
+
+
 

@@ -1,345 +1,373 @@
-import { useState } from 'react';
-import { UiButton, UiDropdown, UiInput, UiTabPanel, UiTabs, UiToggle } from 'silica-ui/react';
-import { CodeBlock } from '../components/CodeBlock';
-import { DocsLayout, type TocItem } from '../components/DocsLayout';
-import { useTheme } from '../context/ThemeContext';
-import { copyToClipboard } from '../utils/clipboard';
+import { useEffect, useRef, useState } from 'react';
+import tokenStyles from 'silica-ui/tokens.css?raw';
+import { DocumentationPage } from '../components/DocumentationShell';
+import { CatalogCode, ExampleCard, Preview } from '../components/DocumentationPreview';
+import { DESIGN_SECTIONS } from '../data/documentation';
+import { FRAMEWORKS, type Framework } from '../data/catalogApi';
+import { SILICA_THEMES, type SilicaTheme } from '../data/themes';
+import { CopyIcon, CheckIcon } from '../components/Icons';
+import { watchThemeSpecimen } from '../utils/exhibitionThemes';
+import type { CodeLanguage } from '../utils/syntaxHighlight';
 import { usePageMeta } from '../utils/seo';
 
-interface DesignSystemPageProps {
-  onOpenSearch: () => void;
-}
+const rawTokens = new Map(Array.from(tokenStyles.matchAll(/^\s*(--sil-raw-[\w-]+):\s*([^;]+);/gm), match => [match[1], match[2].trim()]));
+const rawValue = (name: string) => rawTokens.get('--sil-raw-' + name) ?? '';
 
-const TOC: TocItem[] = [
-  { id: 'colors', label: 'Colors & Palettes' },
-  { id: 'typography', label: 'Typography' },
-  { id: 'spacing', label: 'Spacing Scale' },
-  { id: 'border-radius', label: 'Asymmetric Radius' },
-  { id: 'elevation', label: 'Elevation & Contours' },
-  { id: 'sizing', label: 'Component Sizing (36/44/52)' },
-  { id: 'motion', label: 'Motion & Reduced Motion' },
-  { id: 'themes', label: 'Light & Dark Tokens' },
-];
+const COLORS = [
+  ['Canvas', 'canvas'], ['Surface', 'surface'], ['Raised', 'raised'], ['Paper', 'paper'],
+  ['Hairline', 'line'], ['Solid edge', 'edge-solid'], ['Primary text', 'text'], ['Muted text', 'muted'],
+  ['Accent', 'accent'], ['Accent hover', 'accent-hover'], ['Accent soft', 'accent-soft'], ['On accent', 'on-accent'], ['Focus ring', 'focus'],
+  ['Index', 'index'], ['Success', 'success'], ['Warning', 'warning'], ['Danger', 'danger'],
+] as const;
+const colorToken = (name: string) => ['success', 'warning', 'danger'].includes(name) ? `--sil-color-status-${name}` : `--sil-${name}`;
 
-interface SwatchDef {
-  name: string;
-  cssVar: string;
-  lightHex: string;
-  darkHex: string;
-}
+const themeMarkup = `<sil-card>
+  <strong slot="header">Workspace</strong>
+  <sil-input label="Project" value="Silica Studio" size="sm"></sil-input>
+  <div slot="footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <sil-badge variant="success">Ready</sil-badge>
+    <sil-button size="sm" variant="primary">Create</sil-button>
+  </div>
+</sil-card>`;
 
-const CORE_SWATCHES: SwatchDef[] = [
-  { name: 'Canvas', cssVar: '--canvas', lightHex: '#f2f3f5', darkHex: '#19191e' },
-  { name: 'Surface', cssVar: '--surface', lightHex: '#fcfcfd', darkHex: '#24242b' },
-  { name: 'Raised', cssVar: '--raised', lightHex: '#ffffff', darkHex: '#2d2c35' },
-  { name: 'Paper', cssVar: '--paper', lightHex: '#e9e6ef', darkHex: '#34303e' },
-  { name: 'Hairline', cssVar: '--line', lightHex: '#cdd1d9', darkHex: '#4b4857' },
-  { name: 'Solid Edge', cssVar: '--edge-solid', lightHex: '#c8cdd9', darkHex: '#596176' },
-  { name: 'Primary Text', cssVar: '--text', lightHex: '#252936', darkHex: '#eef0f6' },
-  { name: 'Muted Text', cssVar: '--muted', lightHex: '#646c7d', darkHex: '#a4acbd' },
-  { name: 'Accent', cssVar: '--accent', lightHex: '#5854b4', darkHex: '#c7bdf2' },
-  { name: 'Accent Hover', cssVar: '--accent-hover', lightHex: '#474395', darkHex: '#dacffb' },
-  { name: 'Accent Soft', cssVar: '--accent-soft', lightHex: '#eeecf8', darkHex: '#373140' },
-  { name: 'Focus Ring', cssVar: '--focus', lightHex: '#6469df', darkHex: '#b8b7ff' },
-  { name: 'Index Notch', cssVar: '--index', lightHex: '#827bbd', darkHex: '#b6a7cf' },
-  { name: 'Success', cssVar: '--color-status-success', lightHex: '#26745a', darkHex: '#8cd1b3' },
-  { name: 'Warning', cssVar: '--color-status-warning', lightHex: '#886418', darkHex: '#e7c77f' },
-  { name: 'Danger', cssVar: '--color-status-danger', lightHex: '#9e3446', darkHex: '#f3a4b1' },
-];
+const themeOptions = SILICA_THEMES.map(theme => `<option value="${theme.id}">${theme.name}</option>`);
+const options = (indent: number) => themeOptions.map(option => ' '.repeat(indent) + option).join('\n');
 
-const RADIUS_TOKENS = [
-  { name: 'sm (Compact)', cssVar: '--radius-sm', value: '10px 4px 10px 4px' },
-  { name: 'md (Controls)', cssVar: '--radius-md', value: '12px 5px 12px 5px' },
-  { name: 'lg (Large)', cssVar: '--radius-lg', value: '15px 6px 15px 6px' },
-  { name: 'card (Panels)', cssVar: '--radius-card', value: '18px 6px 18px 6px' },
-  { name: 'raised (Layers)', cssVar: '--radius-raised', value: '17px 7px 17px 7px' },
-  { name: 'contour (Arc)', cssVar: '--radius-contour', value: '19px 9px 19px 9px' },
-  { name: 'item (Rows)', cssVar: '--radius-item', value: '9px 3px 9px 3px' },
-  { name: 'icon (Square)', cssVar: '--radius-icon', value: '10px 3px 10px 3px' },
-  { name: 'pill (Badges)', cssVar: '--radius-pill', value: '9999px' },
-];
+const themeSetup: Record<Framework, { language: CodeLanguage; filename: string; code: string }> = {
+  'HTML / JS': {
+    language: 'html', filename: 'index.html (bundler)',
+    code: `<!doctype html>
+<html lang="en" data-theme="dark">
+  <body>
+    <sil-select id="theme" value="dark" aria-label="Theme">
+${options(6)}
+    </sil-select>
 
-const SPACING_STEPS = [4, 8, 12, 16, 24, 32, 40, 48, 64];
+    <script type="module">
+      import 'silica-ui/tokens.css';
+      import 'silica-ui/register/select';
 
-const TYPE_RAMP = [
-  { role: 'xs / sm Control', rem: '0.6875rem', px: '11px', usage: 'Badges, monospace labels, sm button/input text' },
-  { role: 'md Control', rem: '0.75rem', px: '12px', usage: 'Default 44px button/input labels, UI metadata' },
-  { role: 'lg / Body Prose', rem: '0.875rem', px: '14px', usage: '52px control typography and standard documentation copy' },
-  { role: 'Dialog Title', rem: '1.1875rem', px: '19px', usage: 'Modal dialog headings and focused view headers' },
-];
+      const select = document.getElementById('theme');
+      select.addEventListener('sil-select-change', event => {
+        document.documentElement.dataset.theme = event.detail.value;
+      });
+    </script>
+  </body>
+</html>`,
+  },
+  React: {
+    language: 'tsx', filename: 'ThemeSwitcher.jsx',
+    code: `import { useEffect, useState } from 'react';
+import { SilSelect } from 'silica-ui/react';
+import 'silica-ui/tokens.css';
 
-export default function DesignSystemPage({ onOpenSearch }: DesignSystemPageProps) {
-  const { theme, setTheme, contourOn, toggleContour, solidEdges, toggleSolidEdges, motionSpeed, setMotionSpeed } = useTheme();
-  const [sizePreview, setSizePreview] = useState<'sm' | 'md' | 'lg'>('md');
+export default function ThemeSwitcher() {
+  const [theme, setTheme] = useState('dark');
 
-  usePageMeta(
-    'Design System & Tokens',
-    'Inspect Silica UI Chalk & Graphite palettes, asymmetric corner radii, contour light optics, 36/44/52 px sizing, spacing, typography, and motion tokens.'
-  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   return (
-    <DocsLayout onOpenSearch={onOpenSearch} toc={TOC}>
-      <header className="doc-header">
-        <div className="doc-kicker">Foundations</div>
-        <h1 className="doc-title">Silica UI Design System</h1>
-        <p className="doc-lead">
-          Every token below is extracted directly from <code>src/tokens/tokens.js</code>, <code>primitives.css</code>, <code>semantic.css</code>, and <code>control-sizes.js</code>. Zero unverified values.
-        </p>
-      </header>
+    <SilSelect
+      value={theme}
+      aria-label="Theme"
+      onChange={event => setTheme(event.detail.value)}
+    >
+${options(6)}
+    </SilSelect>
+  );
+}`,
+  },
+  Vue: {
+    language: 'vue', filename: 'ThemeSwitcher.vue',
+    code: `<script setup>
+import { onMounted, ref, watch } from 'vue';
+import { SilSelect } from 'silica-ui/vue';
+import 'silica-ui/tokens.css';
 
-      {/* Colors */}
-      <section id="colors" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Colors &amp; Palettes</span>
-          <span className="doc-h2-anchor">#colors</span>
-        </h2>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <p className="doc-p muted">
-            Click any swatch to copy <code>var(--token)</code>. Switch between Chalk and Graphite to verify live hex contrast.
-          </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <UiButton size="sm" variant={theme === 'light' ? 'primary' : 'secondary'} onUiClick={() => setTheme('light')}>
-              Chalk (Light)
-            </UiButton>
-            <UiButton size="sm" variant={theme === 'dark' ? 'primary' : 'secondary'} onUiClick={() => setTheme('dark')}>
-              Graphite (Dark)
-            </UiButton>
+const theme = ref('dark');
+
+onMounted(() => {
+  watch(theme, value => {
+    document.documentElement.dataset.theme = value;
+  }, { immediate: true });
+});
+</script>
+
+<template>
+  <SilSelect v-model="theme" aria-label="Theme">
+${options(4)}
+  </SilSelect>
+</template>`,
+  },
+  Angular: {
+    language: 'angular', filename: 'theme-switcher.component.ts',
+    code: `import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import 'silica-ui/register/select';
+
+type Theme = 'dark' | 'light' | 'atelier' | 'nocturne';
+
+@Component({
+  selector: 'app-theme-switcher',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`
+    <sil-select [attr.value]="theme" aria-label="Theme"
+      (sil-select-change)="changeTheme($event)">
+${options(6)}
+    </sil-select>
+  \`,
+})
+export class ThemeSwitcherComponent {
+  private document = inject(DOCUMENT);
+  theme: Theme = 'dark';
+
+  constructor() {
+    this.applyTheme(this.theme);
+  }
+
+  changeTheme(event: Event) {
+    const { value } = (event as CustomEvent<{ value: Theme }>).detail;
+    this.applyTheme(value);
+  }
+
+  private applyTheme(theme: Theme) {
+    this.theme = theme;
+    this.document.documentElement.dataset.theme = theme;
+  }
+}`,
+  },
+};
+
+function ThemeSpecimen({ theme }: { theme: SilicaTheme }) {
+  const scope = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!scope.current) return;
+    return watchThemeSpecimen(scope.current).disconnect;
+  }, [theme.id]);
+
+  return (
+    <article className="foundation-theme-card" data-theme-card={theme.id}>
+      <div className="foundation-theme-heading">
+        <div className="foundation-theme-name"><h3>{theme.name}</h3><span>{theme.scheme}</span></div>
+        <code>data-theme="{theme.id}"</code>
+        <p>{theme.description}</p>
+      </div>
+      <div ref={scope} className="foundation-theme-preview" data-theme={theme.id}>
+        <Preview markup={themeMarkup} inheritTheme />
+      </div>
+      <div className="foundation-theme-palette" aria-label={`${theme.name} core palette`}>
+        {(['canvas', 'surface', 'text', 'accent'] as const).map(role => (
+          <div key={role}>
+            <span style={{ background: rawValue(`${theme.palette}-${role}`) }} aria-hidden="true" />
+            <small>{role}</small>
           </div>
-        </div>
+        ))}
+      </div>
+    </article>
+  );
+}
 
-        <div className="swatch-grid">
-          {CORE_SWATCHES.map((sw) => (
-            <button
-              key={sw.cssVar}
-              type="button"
-              className="swatch-card"
-              onClick={() => void copyToClipboard(`var(${sw.cssVar})`, `Copied var(${sw.cssVar})`)}
-            >
-              <span
-                className="swatch-chip"
-                style={{ background: `var(${sw.cssVar})` }}
-                aria-hidden="true"
-              />
-              <span className="swatch-name">{sw.name}</span>
-              <span className="swatch-var">{sw.cssVar}</span>
-              <span className="swatch-var">
-                L: {sw.lightHex} · D: {sw.darkHex}
-              </span>
-            </button>
-          ))}
+function ThemeSetup() {
+  const [framework, setFramework] = useState<Framework>('React');
+  const example = themeSetup[framework];
+
+  return (
+    <>
+      <div className="catalog-framework-tabs" role="group" aria-label="Theme setup framework">
+        {FRAMEWORKS.map(item => <button type="button" key={item} aria-pressed={framework === item} onClick={() => setFramework(item)}>{item}</button>)}
+      </div>
+      {framework === 'Angular' && <CatalogCode language="css" filename="styles.css" code={`@import 'silica-ui/tokens.css';`} />}
+      <CatalogCode language={example.language} filename={example.filename} code={example.code} />
+    </>
+  );
+}
+
+const TYPE_RAMP = [
+  ['Extra small', 'xs', 'Metadata and compact labels'],
+  ['Small', 'sm', 'Small controls'],
+  ['Medium', 'md', 'Default controls'],
+  ['Large', 'lg', 'Large controls'],
+  ['Body', 'body', 'Interface copy'],
+  ['Dialog', 'dialog', 'Dialog titles'],
+] as const;
+const SPACING = [
+  ['none', '0'], ['micro', '1'], ['xs', '2'], ['3', '3'], ['sm', '4'], ['md', '6'], ['lg', '8'],
+  ['raw-10', '10'], ['xl', '12'], ['raw-16', '16'],
+] as const;
+const RADII = ['sm', 'md', 'lg', 'card', 'raised', 'raised-outer', 'contour', 'item', 'icon', 'xl', 'pill'];
+
+const elevationMarkup = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+  <sil-card variant="glass">
+    <strong slot="header">Resting surface</strong>
+    <p>The default matte card surface.</p>
+    <sil-button variant="default" size="sm">Default action</sil-button>
+  </sil-card>
+  <sil-card variant="elevated">
+    <strong slot="header">Elevated surface</strong>
+    <p>Open the select to inspect its overlay and contour.</p>
+    <sil-select value="studio" aria-label="Workspace">
+      <option value="studio">Silica Studio</option>
+      <option value="archive">Archive</option>
+    </sil-select>
+  </sil-card>
+</div>`;
+
+const sizingMarkup = ['sm', 'md', 'lg'].map(size => `<div style="display:grid;gap:10px">
+  <strong>${size.toUpperCase()} · ${rawValue('height-' + size)}</strong>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+    <sil-input size="${size}" placeholder="Input ${size}" style="flex:1;min-width:130px"></sil-input>
+    <sil-select size="${size}" value="a" aria-label="Select ${size}" style="flex:1;min-width:130px">
+      <option value="a">Option A</option>
+      <option value="b">Option B</option>
+    </sil-select>
+    <sil-button size="${size}" variant="accent">Button</sil-button>
+  </div>
+</div>`).join('\n');
+
+const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div style="display:grid;gap:8px">
+  <strong>${speed} — ${speed === '0.4' ? 'Snappy' : speed === '0.8' ? 'Calibrated' : 'Unhurried'}</strong>
+  <sil-tabs value="overview" speed="${speed}" size="md">
+    <sil-tab-panel value="overview" label="Overview"></sil-tab-panel>
+    <sil-tab-panel value="activity" label="Activity"></sil-tab-panel>
+    <sil-tab-panel value="settings" label="Settings"></sil-tab-panel>
+  </sil-tabs>
+</div>`).join('\n');
+
+export default function DesignSystemPage() {
+  const [copied, setCopied] = useState<string | null>(null);
+  usePageMeta('Design system', 'Explore the exact Silica UI 1.1.0 themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
+
+  async function copyToken(token: string) {
+    try {
+      await navigator.clipboard.writeText(`var(${token})`);
+      setCopied(token);
+    } catch {
+      setCopied(null);
+    }
+  }
+
+  return (
+    <DocumentationPage area="design-system" title="Design system" description="The foundations of Silica UI 1.1.0. Explore the packaged themes, semantic design tokens, and interactive component specimens." sections={DESIGN_SECTIONS}>
+      <section id="theme-overview" className="catalog-detail-section foundation-section">
+        <h2>Themes</h2>
+        <p>Silica themes share the same component geometry, typography, and interaction patterns. Each palette sets its own surface, text, accent, and status colors through semantic tokens.</p>
+        <div className="foundation-theme-grid">
+          {SILICA_THEMES.map(theme => <ThemeSpecimen key={theme.id} theme={theme} />)}
         </div>
       </section>
 
-      {/* Typography */}
-      <section id="typography" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Typography</span>
-          <span className="doc-h2-anchor">#typography</span>
-        </h2>
-        <p className="doc-p muted">
-          Pair crisp geometric UI sans (<code>Plus Jakarta Sans</code> / <code>Inter</code> / system UI) with technical monospace (<code>JetBrains Mono</code>) for tags, props, and numeric metadata.
-        </p>
-        <div className="api-table-wrap">
-          <table className="api-table">
-            <thead>
-              <tr>
-                <th>Scale Role</th>
-                <th>Size (rem / px)</th>
-                <th>Sample &amp; Usage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TYPE_RAMP.map((row) => (
-                <tr key={row.role}>
-                  <td><strong>{row.role}</strong></td>
-                  <td><code>{row.rem}</code> / <code>{row.px}</code></td>
-                  <td>
-                    <div style={{ fontSize: row.px, fontWeight: 550 }}>Silica Optical Surface</div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>{row.usage}</div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Spacing */}
-      <section id="spacing" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Spacing Scale</span>
-          <span className="doc-h2-anchor">#spacing</span>
-        </h2>
-        <div className="silica-panel" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {SPACING_STEPS.map((px) => (
-            <div key={px} style={{ display: 'grid', gridTemplateColumns: '88px 1fr', alignItems: 'center', gap: 12 }}>
-              <code style={{ fontSize: 12 }}>{px}px</code>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span
-                  style={{
-                    height: 12,
-                    width: `${px * 3}px`,
-                    maxWidth: '100%',
-                    borderRadius: '4px 2px',
-                    background: 'var(--accent)',
-                    display: 'inline-block',
-                  }}
-                />
-                <span style={{ fontSize: 11, color: 'var(--muted)' }}>{px / 16}rem</span>
+      <section id="colors" className="catalog-detail-section foundation-section">
+        <h2>Colors & palettes</h2>
+        <p>Compare the exact packaged colors across themes. Click a token to copy its semantic CSS variable, which resolves to the active theme’s value.</p>
+        <div className="foundation-color-matrix" role="table" aria-label="Semantic color tokens by theme">
+          <div className="foundation-color-matrix-header" role="row">
+            <span role="columnheader">Token</span>
+            {SILICA_THEMES.map(theme => <span key={theme.id} role="columnheader">{theme.name}</span>)}
+          </div>
+          {COLORS.map(([label, name]) => {
+            const token = colorToken(name);
+            return <div className="foundation-color-matrix-row" key={name} role="row" data-color-role={name}>
+              <div className="foundation-color-role" role="rowheader">
+                <button type="button" className="foundation-copy-token" onClick={() => void copyToken(token)} aria-label={`Copy ${token}`}>
+                  <span><strong>{label}</strong><code>{token}</code></span>
+                  {copied === token ? <CheckIcon /> : <CopyIcon />}
+                </button>
               </div>
-            </div>
-          ))}
+              {SILICA_THEMES.map(theme => {
+                const color = rawValue(`${theme.palette}-${name}`);
+                return <div role="cell" data-palette={theme.id} className="foundation-color-cell" key={theme.id}>
+                  <span className="foundation-color-swatch" style={{ background: color }} aria-hidden="true" />
+                  <span><span className="foundation-color-theme-name">{theme.name}</span><code>{color.toUpperCase()}</code></span>
+                </div>;
+              })}
+            </div>;
+          })}
+        </div>
+        <span className="sr-only" aria-live="polite">{copied ? `Copied ${copied}` : ''}</span>
+      </section>
+
+      <section id="themes" className="catalog-detail-section foundation-section">
+        <h2>Theme setup & tokens</h2>
+        <p>Import <code>silica-ui/tokens.css</code> once, then set <code>data-theme</code> on the document root. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne. Set the initial attribute on the HTML element before rendering to avoid a palette flash.</p>
+        <ThemeSetup />
+        <p>Use the semantic variables in your own styles so surrounding surfaces respond to the same theme as Silica components.</p>
+        <CatalogCode language="css" filename="app.css" code={`body {
+  background: var(--sil-canvas);
+  color: var(--sil-text);
+}
+
+.workspace {
+  background: var(--sil-surface);
+  border: 1px solid var(--sil-line);
+  border-radius: var(--sil-radius-card);
+  padding: var(--sil-space-md);
+}
+
+.workspace:focus-visible {
+  outline: 2px solid var(--sil-focus);
+}`} />
+      </section>
+
+      <section id="typography" className="catalog-detail-section foundation-section">
+        <h2>Typography</h2>
+        <p>Silica uses a system-friendly sans serif stack and monospace for technical labels and numeric data.</p>
+        <div className="foundation-type-hero">
+          <div><span className="foundation-muted">Sans serif</span><div className="foundation-type-sample">Aa</div><code>--sil-font-family-sans</code></div>
+          <div><span className="foundation-muted">Monospace</span><div className="foundation-type-sample foundation-mono">Aa</div><code>--sil-font-family-mono</code></div>
+        </div>
+        <div className="foundation-table">
+          {TYPE_RAMP.map(([label, key, description]) => <div className="foundation-type-row" key={key}>
+            <div><strong>{label}</strong><span>{description}</span></div>
+            <span className="foundation-type-row-sample" style={{ fontSize: `var(--sil-font-size-${key})` }}>Silica UI</span>
+            <code>{rawValue('font-size-' + key)}</code>
+          </div>)}
         </div>
       </section>
 
-      {/* Asymmetric Radii */}
-      <section id="border-radius" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Asymmetric Border Radius</span>
-          <span className="doc-h2-anchor">#border-radius</span>
-        </h2>
-        <p className="doc-p muted">
-          Instead of uniform rounding, Silica alternates larger start/end diagonal radii against tighter corners (<code>12px 5px 12px 5px</code>) to establish unmistakable silhouette directionality.
-        </p>
-        <div className="swatch-grid">
-          {RADIUS_TOKENS.map((r) => (
-            <div key={r.name} className="swatch-card" style={{ cursor: 'default' }}>
-              <div
-                style={{
-                  height: 46,
-                  border: '1.5px solid var(--accent)',
-                  background: 'var(--accent-soft)',
-                  borderRadius: r.value,
-                }}
-              />
-              <span className="swatch-name">{r.name}</span>
-              <span className="swatch-var">{r.cssVar}</span>
-              <span className="swatch-var">{r.value}</span>
-            </div>
-          ))}
+      <section id="spacing" className="catalog-detail-section foundation-section">
+        <h2>Spacing scale</h2>
+        <p>The spacing scale is built on a 4px increment. Use the token values to align controls, content and layouts.</p>
+        <div className="foundation-table">
+          {SPACING.map(([alias, step]) => {
+            const token = alias.startsWith('raw-') ? `--sil-raw-space-${step}` : `--sil-space-${alias}`;
+            return <div key={step} className="foundation-spacing-row"><code>{token}</code><div className="foundation-spacing-track"><i style={{ width: `calc(var(${token}) * 3)` }} /></div><span>{rawValue('space-' + step)}</span></div>;
+          })}
         </div>
       </section>
 
-      {/* Elevation & Contour Light */}
-      <section id="elevation" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Elevation &amp; Interrupted Contour Light</span>
-          <span className="doc-h2-anchor">#elevation</span>
-        </h2>
-        <p className="doc-p">
-          <strong>Still, until lifted. Then a trace of light.</strong> Resting matte layers sit quiet on Chalk or Graphite paper with 1px hairlines. Only temporary elevated surfaces (Dropdown menus, Modal dialogs, Toast decks, Raised bars) carry dual-arc contour borders masked via <code>--contour-a</code> and <code>--contour-b</code>.
-        </p>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
-          <div className="silica-panel indexed">
-            <span className="doc-kicker">Resting Surface</span>
-            <p className="doc-p" style={{ marginTop: 8 }}>
-              Flat <code>--surface</code> with <code>1px solid var(--line)</code>, top-left index notch, zero neon glow.
-            </p>
-          </div>
-
-          <div className="raised-specimen" style={{ padding: 20 }}>
-            <span className="raised-specimen-light" aria-hidden="true" />
-            <span className="doc-kicker">Raised Contour Layer</span>
-            <p className="doc-p" style={{ marginTop: 8 }}>
-              Conic light arc around <code>--raised</code> + soft backdrop membrane blur.
-            </p>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-              <UiToggle size="sm" checked={contourOn} onUiToggleChange={toggleContour}>
-                Contour Light
-              </UiToggle>
-              <UiToggle size="sm" checked={solidEdges} onUiToggleChange={toggleSolidEdges}>
-                Solid Edges
-              </UiToggle>
-            </div>
-          </div>
+      <section id="border-radius" className="catalog-detail-section foundation-section">
+        <h2>Border radius</h2>
+        <p>Asymmetric corners give Silica controls and surfaces their distinct shape. Each specimen uses the actual radius variable.</p>
+        <div className="foundation-grid foundation-radius-grid">
+          {RADII.map(radius => <div key={radius} className="foundation-radius-card">
+            <div className="foundation-radius-sample" style={{ borderRadius: `var(--sil-radius-${radius})` }} />
+            <strong>{radius}</strong><code>--sil-radius-{radius}</code><span>{rawValue('radius-' + radius)}</span>
+          </div>)}
         </div>
       </section>
 
-      {/* Component Sizing */}
-      <section id="sizing" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Component Sizing (36px · 44px · 52px)</span>
-          <span className="doc-h2-anchor">#sizing</span>
-        </h2>
-        <p className="doc-p muted">
-          Interactive inputs, dropdown triggers, buttons, and tabs align on a strict three-tier vertical grid defined in <code>src/tokens/control-sizes.js</code>.
-        </p>
-
-        <div className="silica-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <span className="doc-kicker">Live Toolbar Alignment Check ({sizePreview === 'sm' ? '36px' : sizePreview === 'md' ? '44px' : '52px'})</span>
-            <div style={{ display: 'flex', gap: 6 }}>
-              {(['sm', 'md', 'lg'] as const).map((sz) => (
-                <UiButton
-                  key={sz}
-                  size="sm"
-                  variant={sizePreview === sz ? 'primary' : 'secondary'}
-                  onUiClick={() => setSizePreview(sz)}
-                >
-                  {sz} ({sz === 'sm' ? '36px' : sz === 'md' ? '44px' : '52px'})
-                </UiButton>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, alignItems: 'end' }}>
-            <UiInput size={sizePreview} placeholder={`Input ${sizePreview}`} />
-            <UiDropdown size={sizePreview} value="opt1" aria-label="Matched height dropdown">
-              <option value="opt1">Dropdown ({sizePreview})</option>
-              <option value="opt2">Option B</option>
-            </UiDropdown>
-            <UiButton size={sizePreview} variant="primary">
-              Button ({sizePreview})
-            </UiButton>
-          </div>
-        </div>
+      <section id="elevation" className="catalog-detail-section foundation-section">
+        <h2>Elevation & contours</h2>
+        <p>Compare resting and elevated card variants. Open the select menu to see the actual overlay surface and contour behavior.</p>
+        <ExampleCard example={{ title: 'Surface elevation', markup: elevationMarkup }} wide />
       </section>
 
-      {/* Motion & Transitions */}
-      <section id="motion" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Motion &amp; Reduced Motion</span>
-          <span className="doc-h2-anchor">#motion</span>
-        </h2>
-        <p className="doc-p">
-          Transitions use GSAP kinematics scaled by <code>--ui-motion-speed</code> (default <code>0.8</code>) or per-element <code>speed</code> props, and collapse gracefully when OS <code>prefers-reduced-motion: reduce</code> is active.
-        </p>
-
-        <div className="silica-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <span className="doc-kicker">Active Motion Tier</span>
-            {(['0.4', '0.8', '1.2'] as const).map((tier) => (
-              <UiButton
-                key={tier}
-                size="sm"
-                variant={motionSpeed === tier ? 'primary' : 'secondary'}
-                onUiClick={() => setMotionSpeed(tier)}
-              >
-                {tier}x ({tier === '0.4' ? 'Snappy' : tier === '0.8' ? 'Calibrated' : 'Unhurried'})
-              </UiButton>
-            ))}
-          </div>
-          <UiTabs size="sm" value="t1">
-            <UiTabPanel value="t1" label="Test Lens" />
-            <UiTabPanel value="t2" label="Glide" />
-            <UiTabPanel value="t3" label="Physics" />
-          </UiTabs>
-        </div>
+      <section id="sizing" className="catalog-detail-section foundation-section">
+        <h2>Component sizing</h2>
+        <p>Small, medium and large controls share the 36px, 44px and 52px heights from the packaged design tokens.</p>
+        <ExampleCard example={{ title: 'Control size comparison', markup: sizingMarkup }} wide />
       </section>
 
-      {/* Light & Dark Token Import Reference */}
-      <section id="themes" className="doc-section">
-        <h2 className="doc-h2">
-          <span>Token Consumption in CSS &amp; JS</span>
-          <span className="doc-h2-anchor">#themes</span>
-        </h2>
-        <CodeBlock
-          language="tsx"
-          title="Import compiled token CSS or JS objects"
-          code={`// 1. Load Chalk & Graphite CSS variables\nimport 'silica-ui/tokens.css';\n\n// 2. Or inspect programmatic token constants in JS/TS\nimport { CHALK_TOKENS, GRAPHITE_TOKENS, CONTROL_SIZES } from 'silica-ui/tokens';\nconsole.log(CONTROL_SIZES.md.height); // '44px'`}
-        />
+      <section id="motion" className="catalog-detail-section foundation-section">
+        <h2>Motion & transitions</h2>
+        <p>Compare the speed values using the real tab component. Silica also respects the reduced-motion preference.</p>
+        <ExampleCard example={{ title: 'Motion speed comparison', markup: motionMarkup }} wide />
       </section>
-    </DocsLayout>
+
+    </DocumentationPage>
   );
 }

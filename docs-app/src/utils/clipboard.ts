@@ -1,4 +1,4 @@
-import { Snackbar } from 'silica-ui/react';
+import { Snackbar } from '../components/silicaBindings';
 
 export async function copyToClipboard(text: string, label = 'Copied to clipboard'): Promise<boolean> {
   let ok = false;

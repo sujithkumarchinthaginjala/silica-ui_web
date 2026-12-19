@@ -7,7 +7,6 @@ import '../styles/hero-section.css';
 
 export function HeroSection() {
   const stageRef = useRef<HTMLElement | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
   const introBlockRef = useRef<HTMLDivElement | null>(null);
   const kickerRef = useRef<HTMLDivElement | null>(null);
   const titleAnchorRef = useRef<HTMLHeadingElement | null>(null);
@@ -72,11 +71,6 @@ export function HeroSection() {
       const entrance = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
       entrance
-        .from(navRef.current, {
-          y: -14,
-          opacity: 0,
-          duration: 0.7,
-        })
         .from(
           '.silica-letter',
           {
@@ -84,8 +78,7 @@ export function HeroSection() {
             opacity: 0,
             stagger: 0.035,
             duration: 0.95,
-          },
-          '-=0.5'
+          }
         )
         .from(
           waterWrapRef.current,
@@ -287,23 +280,8 @@ export function HeroSection() {
       aria-label="SILICA UI Hero Showcase"
       className="water-hero-section"
     >
-      {/* Subtle Top Quick Navigation between .home-title and .home-install */}
-      <nav ref={navRef} className="water-hero-nav" aria-label="Primary destinations">
-        <Link to="/getting-started">Docs</Link>
-        <Link to="/components">Components</Link>
-        <Link to="/design-system">Design System</Link>
-        <Link to="/examples">Examples</Link>
-      </nav>
-
       {/* Monumental SILICA UI Wordmark straddling the 50vh waterline (60% floating above, 40% submerged) */}
       <div className="water-hero-monument">
-        <div ref={kickerRef} className="water-hero-kicker">
-          <span>W3C Custom Elements</span>
-          <span aria-hidden="true">·</span>
-          <span>Shadow DOM</span>
-          <span aria-hidden="true">·</span>
-          <span>Zero Framework Lock-In</span>
-        </div>
 
         <h1 ref={titleAnchorRef} aria-label="SILICA UI" className="water-hero-title">
           <span ref={titleInnerRef} className="water-hero-title-inner">
@@ -361,10 +339,7 @@ export function HeroSection() {
         <div ref={introBlockRef} className="water-hero-editorial">
           <div className="water-hero-copy">
             <p className="water-hero-lead">
-              Architectural web components engineered for native browser speed, tactile precision, and silent visual clarity.
-            </p>
-            <p className="water-hero-hint">
-              Move cursor or click water to ripple surface · Click S to plunge
+              Accessible web components for forms, interfaces, data visualization, and AI experiences. Built for React, Vue, Angular, and native HTML.
             </p>
           </div>
           <Link to="/components" className="water-hero-browse-link">

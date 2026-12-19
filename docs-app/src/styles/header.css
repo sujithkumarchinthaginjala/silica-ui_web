@@ -1,4 +1,4 @@
-.site-header {
+﻿.site-header {
   --signal: #ff7045;
   --mast-ink: #181816;
   --mast-paper: #fffefa;
@@ -42,13 +42,6 @@ html[data-theme="dark"] .site-header {
   width: 48px;
   height: 48px;
   margin-inline: -10px -6px;
-  --logo-wing-hi: var(--mast-ink);
-  --logo-wing-mid: var(--mast-ink);
-  --logo-wing-lo: #77736d;
-  --logo-bridge-hi: #ffa681;
-  --logo-bridge-mid: #ff6435;
-  --logo-bridge-accent: #ff7143;
-  --logo-bridge-end: #db4013;
 }
 .brand-wordmark { font-size: 25px; font-weight: 700; letter-spacing: -.075em; }
 .release-number {
@@ -101,28 +94,26 @@ html[data-theme="dark"] .site-header {
 .mast-docs, .mast-menu, .mast-tools span { display:none; }
 :is(.site-header, .home-install) .install-command {
   margin-left: 6px;
-  height: 40px;
-  padding: 3px 3px 3px 14px;
+  height: 36px;
+  padding: 0 20px;
   gap: 10px;
-  background: var(--mast-paper);
-  border: 1px solid var(--mast-rule);
-  border-radius: 22px;
+  background: #fff;
+  color: #111;
+  border: 1px solid #fff;
+  border-radius: 8px;
   white-space: nowrap;
+  cursor: pointer;
 }
-.install-command code { font: 550 12px var(--font-family-mono); min-width: 15ch; text-align:left; }
-.install-copy {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius:50%;
-  background:var(--signal);
-  color:#171615;
+.install-command code { font: 500 15px var(--font-family-mono); min-width: 15ch; text-align: left; }
+.install-command > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
-.install-command:hover .install-copy { transform: rotate(-12deg); }
-.install-command[data-copied=true] .install-copy { background:#93e3d5; }
+:is(.site-header, .home-install) .install-command:hover { background: #e9e9e9; border-color: #e9e9e9; }
+.install-command:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 3px; }
 @media (prefers-reduced-motion:no-preference) {
-  .mast-links nav a, .install-copy { transition: transform .25s, background .2s, color .2s; }
+  .mast-links nav a, .install-command { transition: transform .25s, background .2s, color .2s; }
   @supports (animation-timeline: scroll()) {
     .mast-progress {
       height: 1px;
@@ -183,33 +174,55 @@ html[data-theme="dark"] .site-header {
   .mast-tools .mast-icon { width:auto; gap:8px; font-size:14px; padding-inline:10px; }
 }
 @media(max-width:460px) {
-  :is(.site-header, .home-install) .install-command { padding-left:10px; gap:5px; height:36px; }
-  .install-command code { font-size:11px; }
-  .install-copy { width:28px; height:28px; }
+  :is(.site-header, .home-install) .install-command { padding-inline: 12px; gap: 8px; height: 34px; }
+  .install-command code { font-size: 12px; }
+  .install-command > svg { width: 16px; height: 16px; }
   .brand-wordmark { font-size:19px; }
   .brand-link .brand-mark { width:42px; height:42px; }
 }
 @media(max-width:359px) { .brand-wordmark {display:none;} }
 
-.home-title, .home-install {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
+.home-header {
+  --home-header-height: calc(62px + env(safe-area-inset-top, 0px));
+  position: sticky;
+  top: 0;
   z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  height: var(--home-header-height);
+  margin-bottom: calc(-1 * var(--home-header-height));
+  padding: env(safe-area-inset-top, 0px) clamp(16px,3vw,48px) 0;
+  background: rgba(5, 5, 7, .64);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+  backdrop-filter: blur(18px) saturate(1.18);
+  border-bottom: 1px solid rgba(255,255,255,.09);
 }
 .home-title {
-  left: clamp(16px, 3vw, 48px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: white;
   font-size: clamp(21px, 2vw, 26px);
   font-weight: 700;
   line-height: 40px;
   letter-spacing: -.07em;
-  color: white;
-  mix-blend-mode: difference;
-  pointer-events: none;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.home-install {
-  right: clamp(16px, 3vw, 48px);
-  --signal: #ff7045;
-  --mast-paper: var(--surface);
-  --mast-rule: var(--line);
+.home-title .home-brand-mark { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; }
+.home-title:hover { text-decoration: none; }
+.home-install { justify-self: end; }
+@media (max-width: 820px) {
+  .home-header {
+    --home-header-height: calc(88px + env(safe-area-inset-top, 0px));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 44px minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .home-install { grid-row: 1; grid-column: 2; }
+  .home-title .home-brand-mark { width: 26px; height: 26px; }
+  .home-header .water-hero-nav { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: clamp(8px,3vw,20px); }
 }
-.home-install .install-command { display: flex; align-items: center; color:var(--text); cursor:pointer; }
+

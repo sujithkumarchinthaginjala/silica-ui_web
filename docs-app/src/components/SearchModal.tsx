@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { UiModal as UiModalElement } from 'silica-ui';
-import { UiInput, UiModal } from 'silica-ui/react';
+import type { SilDialog as SilDialogElement } from 'silica-ui';
+import { SilInput, SilDialog } from './silicaBindings';
 import { SEARCH_INDEX } from '../data/navigation';
 
 interface SearchModalProps {
@@ -10,7 +10,7 @@ interface SearchModalProps {
 }
 
 export function SearchModal({ open, onClose }: SearchModalProps) {
-  const modalRef = useRef<UiModalElement>(null);
+  const modalRef = useRef<SilDialogElement>(null);
   const inputRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -61,16 +61,16 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   };
 
   return (
-    <UiModal
+    <SilDialog
       ref={modalRef}
       open={open}
       size="md"
       placement="center"
-      onUiModalClose={() => onClose()}
+      onSilDialogClose={() => onClose()}
       aria-label="Search Silica UI documentation"
     >
       <div onKeyDown={handleKeyDown}>
-        <UiInput
+        <SilInput
           ref={inputRef as never}
           type="search"
           size="md"
@@ -78,7 +78,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           placeholder="Search components, props, tokens, or examples…"
           value={query}
           clearable
-          onUiInput={(e) => setQuery(e.detail.value)}
+          onInput={(e) => setQuery(e.detail.value)}
         />
 
         <div className="search-results" role="listbox" aria-label="Search results">
@@ -111,6 +111,6 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           )}
         </div>
       </div>
-    </UiModal>
+    </SilDialog>
   );
 }

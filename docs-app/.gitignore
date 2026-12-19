@@ -1,4 +1,14 @@
 node_modules/
 dist/
 .vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
 *.local
+.env
+.env.*
+!.env.example
+*.tgz
+!/vendor/silica-ui-*.tgz

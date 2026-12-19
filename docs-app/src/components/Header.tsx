@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { useTheme } from '../context/ThemeContext';
 import { copyToClipboard } from '../utils/clipboard';
-import { CheckIcon, CopyIcon, GitHubIcon, MenuIcon, MoonIcon, PlusIcon, SearchIcon, SunIcon } from './Icons';
+import { CheckIcon, GitHubIcon, MenuIcon, MoonIcon, PlusIcon, SearchIcon, SunIcon } from './Icons';
 import { SilicaLogoMark } from './SilicaLogoMark';
 import '../styles/header.css';
 
@@ -72,8 +72,12 @@ export function InstallButton() {
   return (
     <button type="button" className="install-command" aria-label={`Copy ${command}`}
       data-copied={copied} onClick={copy} title={`Copy ${command}`}>
+      {copied ? <CheckIcon /> : (
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="m3 4.5 4 4.5-4 4.5M9 13.5h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
       <code>{copied ? 'Copied!' : command}</code>
-      <span className="install-copy">{copied ? <CheckIcon /> : <CopyIcon />}</span>
     </button>
   );
 }
@@ -115,7 +119,7 @@ export function Header({ onOpenSearch, onOpenMobileMenu }: HeaderProps) {
       <div className="site-header-inner">
         <Link to="/" className="brand-link" aria-label="Silica UI home" onClick={() => setOpen(false)}>
           <span className="brand-mark" data-navbar-emblem="true" aria-hidden="true">
-            <SilicaLogoMark tile={false} />
+            <SilicaLogoMark />
           </span>
           <span className="brand-wordmark">silica ui</span>
           <span className="release-number">v{PACKAGE_INFO.version}</span>
@@ -151,7 +155,7 @@ export function Header({ onOpenSearch, onOpenMobileMenu }: HeaderProps) {
             </button>
             <a className="mast-icon" href={PACKAGE_INFO.repositoryUrl} target="_blank" rel="noopener noreferrer"
               aria-label="Silica UI on GitHub" title="GitHub repository">
-              <GitHubIcon /><span>GitHub ↗</span>
+              <GitHubIcon /><span>GitHub</span>
             </a>
           </div>
         </div>
@@ -165,3 +169,5 @@ export function Header({ onOpenSearch, onOpenMobileMenu }: HeaderProps) {
     </header>
   );
 }
+
+

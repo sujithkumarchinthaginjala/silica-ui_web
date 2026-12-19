@@ -1,3 +1,5 @@
+import { CATALOG } from './catalog';
+
 export type ComponentCategory =
   | 'Actions'
   | 'Form Controls'
@@ -30,7 +32,7 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'button',
     name: 'Button',
-    tag: 'ui-button',
+    tag: 'sil-button',
     category: 'Actions',
     summary: 'Matte action control with asymmetric corners, loading spinner, and 36/44/52 px heights.',
     keywords: 'primary secondary ghost danger accent loading disabled click submit',
@@ -38,7 +40,7 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'input',
     name: 'Input',
-    tag: 'ui-input',
+    tag: 'sil-input',
     category: 'Form Controls',
     summary: 'Form-associated field with 10 types, trailing state bar, password strength meter, and raised dial/date/time popovers.',
     keywords: 'text email password search number tel url date time textarea validation dial-code calendar',
@@ -46,7 +48,7 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'checkbox',
     name: 'Checkbox',
-    tag: 'ui-checkbox',
+    tag: 'sil-checkbox',
     category: 'Form Controls',
     summary: 'Form-associated checkbox with crystalline check, indeterminate state, badge, and card variant.',
     keywords: 'checked indeterminate required badge description card form validation',
@@ -54,23 +56,23 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'radio',
     name: 'Radio',
-    tag: 'ui-radio',
+    tag: 'sil-radio',
     category: 'Form Controls',
     summary: 'Form-associated radiogroup with roving tabindex, card options, and collapsible nested checkboxes.',
-    keywords: 'ui-radio-group orientation cards collapsible nested selection',
+    keywords: 'sil-radio-group orientation cards collapsible nested selection',
   },
   {
     id: 'toggle',
-    name: 'Toggle',
-    tag: 'ui-toggle',
+    name: 'Switch',
+    tag: 'sil-switch',
     category: 'Form Controls',
     summary: 'Form-associated optical switch with capsule and rail shapes, drag-to-toggle, and droplet stretch.',
     keywords: 'switch capsule rail label-position drag checked required',
   },
   {
     id: 'dropdown',
-    name: 'Dropdown',
-    tag: 'ui-dropdown',
+    name: 'Select',
+    tag: 'sil-select',
     category: 'Form Controls',
     summary: 'Select menu with raised contour overlay, sequential stack reveal, liquid fill, and keyboard navigation.',
     keywords: 'select menu popover option data-meta fill-direction stamp accent',
@@ -78,7 +80,7 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'card',
     name: 'Card',
-    tag: 'ui-card',
+    tag: 'sil-card',
     category: 'Layout',
     summary: 'Matte structural container with index notch, media/header/footer slots, selectable state, and container-responsive layout.',
     keywords: 'glass elevated recessed accent tone horizontal interactive selectable loading',
@@ -86,47 +88,47 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'accordion',
     name: 'Accordion',
-    tag: 'ui-accordion',
+    tag: 'sil-accordion',
     category: 'Data Display',
     summary: 'Split-deck and flush disclosure stack with hover glide, morph reticle, and WAI-ARIA navigation.',
-    keywords: 'ui-accordion-item separated flush multiple open meta disclosure',
+    keywords: 'sil-accordion-item separated flush multiple open meta disclosure',
   },
   {
     id: 'carousel',
     name: 'Carousel',
-    tag: 'ui-carousel',
+    tag: 'sil-carousel',
     category: 'Data Display',
     summary: 'Swipeable slide deck with loop mode, autoplay progress filament, and keyboard scrub controls.',
-    keywords: 'ui-carousel-slide autoplay loop swipe index slider',
+    keywords: 'sil-carousel-slide autoplay loop swipe index slider',
   },
   {
     id: 'tabs',
     name: 'Tabs',
-    tag: 'ui-tabs',
+    tag: 'sil-tabs',
     category: 'Navigation',
     summary: 'Horizontal and vertical tab bar with gliding selection lens, bottom index bar, and segmented mode.',
-    keywords: 'ui-tab-panel orientation horizontal vertical segmented roving tabindex',
+    keywords: 'sil-tab-panel orientation horizontal vertical segmented roving tabindex',
   },
   {
     id: 'stepper',
     name: 'Stepper',
-    tag: 'ui-stepper',
+    tag: 'sil-stepper',
     category: 'Navigation',
     summary: 'Multi-step workflow deck with linear enforcement, split/inline layouts, and error/completed states.',
-    keywords: 'ui-step ui-step-panel wizard linear vertical split inline progress',
+    keywords: 'sil-step sil-step-panel wizard linear vertical split inline progress',
   },
   {
     id: 'modal',
-    name: 'Modal',
-    tag: 'ui-modal',
+    name: 'Dialog',
+    tag: 'sil-dialog',
     category: 'Overlays',
     summary: 'Top-layer native dialog with 1:1 trigger-to-modal morph, multi-view height morphing, and pull-to-rewind.',
-    keywords: 'ui-modal-view dialog sheet center persistent tone contour',
+    keywords: 'sil-dialog-view dialog sheet center persistent tone contour',
   },
   {
     id: 'snackbar',
     name: 'Snackbar',
-    tag: 'ui-snackbar',
+    tag: 'sil-snackbar',
     category: 'Feedback',
     summary: 'Split-chassis status bar with 1.5px decay filament, shutter replace, and programmatic Snackbar facade.',
     keywords: 'notification banner bottom-center bottom-left inline duration',
@@ -134,10 +136,10 @@ export const COMPONENT_NAV_LIST: ComponentNavEntry[] = [
   {
     id: 'toast',
     name: 'Toast',
-    tag: 'ui-toast',
+    tag: 'sil-toast',
     category: 'Feedback',
     summary: 'Kinetic toast blade with stack deck fan-out, swipe dismissal, and Toast.promise() async morphing.',
-    keywords: 'ui-toast-stack promise async morph deck expanded notification',
+    keywords: 'sil-toast-stack promise async morph deck expanded notification',
   },
 ];
 
@@ -204,12 +206,12 @@ export const SEARCH_INDEX: SearchEntry[] = [
     group: 'Components',
     keywords: 'all components browse filter directory',
   },
-  ...COMPONENT_NAV_LIST.map((c) => ({
+  ...CATALOG.map((c) => ({
     title: c.name,
     to: `/components/${c.id}`,
     group: `Components · ${c.category}`,
     tag: `<${c.tag}>`,
-    keywords: `${c.tag} ${c.summary} ${c.keywords}`,
+    keywords: `${c.tag} ${c.summary} ${c.category}`,
   })),
   {
     title: 'Real-World Examples',
@@ -219,19 +221,19 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     title: 'Auth & Validation Flow',
-    to: '/examples#auth',
+    to: '/examples#auth-flow',
     group: 'Examples',
     keywords: 'login signup password strength email domain validation',
   },
   {
     title: 'Settings & Preferences',
-    to: '/examples#settings',
+    to: '/examples#settings-page',
     group: 'Examples',
     keywords: 'settings toggles radio cards nested checkboxes modal confirm',
   },
   {
     title: 'Dashboard & Data Table Filtering',
-    to: '/examples#table',
+    to: '/examples#dashboard-table',
     group: 'Examples',
     keywords: 'table filter search checkbox indeterminate selection sheet modal',
   },
@@ -244,9 +246,9 @@ export const SIDEBAR_STATIC_GROUPS = [
     items: [
       { label: 'Introduction', to: '/getting-started' },
       { label: 'Installation', to: '/getting-started#installation' },
-      { label: 'Framework Setup', to: '/getting-started#frameworks' },
+      { label: 'Framework Setup', to: '/getting-started#usage' },
       { label: 'Theme Configuration', to: '/getting-started#theming' },
-      { label: 'Customization', to: '/getting-started#customization' },
+      { label: 'Customization', to: '/getting-started#theming' },
     ],
   },
   {
@@ -257,20 +259,20 @@ export const SIDEBAR_STATIC_GROUPS = [
       { label: 'Colors & Themes', to: '/design-system#colors' },
       { label: 'Typography', to: '/design-system#typography' },
       { label: 'Spacing & Sizing', to: '/design-system#sizing' },
-      { label: 'Border Radius', to: '/design-system#radius' },
+      { label: 'Border Radius', to: '/design-system#border-radius' },
       { label: 'Elevation & Contours', to: '/design-system#elevation' },
       { label: 'Motion & Transitions', to: '/design-system#motion' },
-      { label: 'Token Reference', to: '/design-system#tokens' },
+      { label: 'Token Reference', to: '/design-system#themes' },
     ],
   },
 ] as const;
 
 export const EXAMPLES_NAV_ITEMS = [
   { label: 'All Examples', to: '/examples' },
-  { label: 'Login & Registration', to: '/examples#auth' },
-  { label: 'Settings & Profile', to: '/examples#settings' },
-  { label: 'Onboarding Stepper', to: '/examples#onboarding' },
-  { label: 'Dashboard & Table Filter', to: '/examples#table' },
-  { label: 'Dialog & Notifications', to: '/examples#overlays' },
-  { label: 'Form Validation', to: '/examples#validation' },
+  { label: 'Login & Registration', to: '/examples#auth-flow' },
+  { label: 'Settings & Profile', to: '/examples#settings-page' },
+  { label: 'Onboarding Stepper', to: '/examples#profile-onboarding' },
+  { label: 'Dashboard & Table Filter', to: '/examples#dashboard-table' },
+  { label: 'Dialog & Notifications', to: '/examples#modal-notifications' },
+  { label: 'Form Validation', to: '/examples#form-validation' },
 ] as const;

@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish website to Cloudflare Pages
 
 on:
   push:
@@ -7,65 +7,78 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   publish:
+    name: Build and publish release
+    if: startsWith(github.event.head_commit.message, 'release:')
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: silica-ui-pages-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: docs-app
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
-          cache: 'npm'
+          cache: npm
+          cache-dependency-path: docs-app/package-lock.json
 
-      - name: Update npm for OIDC Trusted Publishing
-        run: npm install -g npm@latest
-
-      - name: Enforce strict version rules
+      - name: Validate release version
+        id: release
+        shell: bash
         run: |
-          PKG_NAME=$(node -p "require('./package.json').name")
-          PKG_VERSION=$(node -p "require('./package.json').version")
-          ESCAPED_VERSION=${PKG_VERSION//./\\.}
-          COMMIT_MSG=$(git log -1 --pretty=%B)
+          version="$(node -p "require('./package.json').version")"
+          subject="$(git log -1 --format=%s)"
+          lock_version="$(node -p "require('./package-lock.json').version")"
 
-          echo "Package: ${PKG_NAME}@${PKG_VERSION}"
-          echo "Commit message: ${COMMIT_MSG}"
-
-          # Rule 1: Commit message must include the exact package.json version
-          if ! printf '%s\n' "$COMMIT_MSG" | grep -Eq "(^|[^0-9.])v?${ESCAPED_VERSION}([^0-9.]|$)"; then
-            echo "::error::Commit message must include version v${PKG_VERSION} (matching package.json)."
+          if [[ "$subject" != "release: v$version" ]]; then
+            echo "::error::Expected release commit subject: release: v$version"
             exit 1
           fi
 
-          # Rule 2: Version must not already exist on npm
-          if npm view "${PKG_NAME}@${PKG_VERSION}" version >/dev/null 2>&1; then
-            echo "::error::Version ${PKG_VERSION} is already published on npm. Bump package.json before merging."
+          if [[ "$lock_version" != "$version" ]]; then
+            echo "::error::package-lock.json version must match package.json."
             exit 1
           fi
 
-          echo "Strict version checks passed. Proceeding to publish ${PKG_NAME}@${PKG_VERSION}."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: npm ci
 
-      - name: Verify syntax
-        run: npm run check
-
-      - name: Build package
+      - name: Build production website
         run: npm run build
 
-      - name: Verify TypeScript declarations
-        run: npm run typecheck
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify production build
+        run: npx playwright test --workers=1
 
-      - name: Run Playwright & axe-core suite
-        run: npx playwright test
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          workingDirectory: docs-app
+          command: >-
+            pages deploy dist
+            --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'silica-ui' }}
+            --branch=main
+            --commit-hash=${{ github.sha }}
+            --commit-message="release: v${{ steps.release.outputs.version }}"
 
-      - name: Publish to npm
-        run: npm publish --provenance --access public

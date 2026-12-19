@@ -1,13 +1,14 @@
-import { Component, Suspense, lazy, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+﻿import { Component, Suspense, lazy, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { UiButton } from 'silica-ui/react';
+import { SilButton } from './components/silicaBindings';
 import { SearchModal } from './components/SearchModal';
-import { SplashIntro } from './components/SplashIntro';
+import { isDocumentationArea } from './data/documentation';
+import { observeOverlayLayers } from './utils/overlayLayers';
+import { usePageMeta } from './utils/seo';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const GettingStartedPage = lazy(() => import('./pages/GettingStartedPage'));
-const ComponentsOverviewPage = lazy(() => import('./pages/ComponentsOverviewPage'));
-const ComponentDocPage = lazy(() => import('./pages/ComponentDocPage'));
+const ComponentCatalog = lazy(() => import('./pages/ComponentCatalog'));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage'));
 const ExamplesPage = lazy(() => import('./pages/ExamplesPage'));
 
@@ -37,15 +38,15 @@ class DocsErrorBoundary extends Component<
             <h1 className="doc-title" style={{ marginTop: 8 }}>Unable to render documentation view</h1>
             <p className="doc-lead" style={{ marginTop: 8 }}>{this.state.message}</p>
             <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
-              <UiButton
+              <SilButton
                 variant="primary"
-                onUiClick={() => {
+                onSilClick={() => {
                   this.setState({ hasError: false, message: '' });
                   window.location.href = '/';
                 }}
               >
                 Return Home
-              </UiButton>
+              </SilButton>
             </div>
           </div>
         </main>
@@ -84,6 +85,7 @@ function RouteScrollHandler() {
 }
 
 function NotFoundView() {
+  usePageMeta('Page not found', 'The requested Silica UI documentation page does not exist.');
   return (
     <main style={{ maxWidth: 680, margin: '80px auto', padding: 24 }}>
       <div className="silica-panel indexed">
@@ -94,10 +96,10 @@ function NotFoundView() {
         </p>
         <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
           <Link to="/">
-            <UiButton variant="primary">Go Home</UiButton>
+            <SilButton variant="primary">Go Home</SilButton>
           </Link>
           <Link to="/components">
-            <UiButton variant="secondary">Browse Components</UiButton>
+            <SilButton variant="secondary">Browse Components</SilButton>
           </Link>
         </div>
       </div>
@@ -125,40 +127,40 @@ function PageLoader() {
 }
 
 export default function App() {
+  useEffect(() => observeOverlayLayers(), []);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isCatalog = isDocumentationArea(pathname);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (!isCatalog && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  const openSearch = () => setSearchOpen(true);
+  }, [isCatalog]);
 
   return (
     <>
-      <SplashIntro />
       <RouteScrollHandler />
       <DocsErrorBoundary>
-        <Suspense fallback={<PageLoader />}>
+        <Suspense fallback={pathname === '/' ? null : <PageLoader />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/getting-started" element={<GettingStartedPage onOpenSearch={openSearch} />} />
-            <Route path="/components" element={<ComponentsOverviewPage onOpenSearch={openSearch} />} />
-            <Route path="/components/:componentId" element={<ComponentDocPage onOpenSearch={openSearch} />} />
-            <Route path="/design-system" element={<DesignSystemPage onOpenSearch={openSearch} />} />
-            <Route path="/examples" element={<ExamplesPage onOpenSearch={openSearch} />} />
+            <Route path="/getting-started" element={<GettingStartedPage />} />
+            <Route path="/components/*" element={<ComponentCatalog />} />
+            <Route path="/design-system" element={<DesignSystemPage />} />
+            <Route path="/examples" element={<ExamplesPage />} />
             <Route path="*" element={<NotFoundView />} />
           </Routes>
         </Suspense>
       </DocsErrorBoundary>
 
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {!isCatalog && <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
+

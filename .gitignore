@@ -1,12 +1,5 @@
-node_modules/
-dist/
-coverage/
-playwright-report/
-test-results/
-.vite/
-*.tsbuildinfo
-*.log
-*.tgz
-.env
-.env.*
-!.env.example
+# Keep the website and repository automation in version control.
+/*
+!/.gitignore
+!/docs-app/
+!/.github/

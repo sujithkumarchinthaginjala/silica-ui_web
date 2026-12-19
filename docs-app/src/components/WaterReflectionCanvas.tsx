@@ -224,7 +224,7 @@ ${sampleHelper}
 
 vec3 sampleAtlas(vec2 uv) {
   if (uv.x < 0.002 || uv.x > 0.998 || uv.y < 0.002 || uv.y > 0.998) {
-    return vec3(0.0196, 0.0196, 0.0196);
+    return vec3(0.0);
   }
   return texture(uReflectionTex, uv).rgb;
 }
@@ -233,7 +233,7 @@ vec3 sampleLetterCell(int idx, vec2 uv) {
   float uMin = (float(idx) + 0.004) / 8.0;
   float uMax = (float(idx) + 0.996) / 8.0;
   if (uv.x < uMin || uv.x > uMax || uv.y < 0.002 || uv.y > 0.998) {
-    return vec3(0.0196, 0.0196, 0.0196);
+    return vec3(0.0);
   }
   return texture(uLetterTex, uv).rgb;
 }
@@ -281,7 +281,7 @@ void main() {
 
   float slopeMag = length(normal.xy);
   float disp = slopeMag * 0.0038;
-  vec3 submergedText = vec3(0.0196, 0.0196, 0.0196);
+  vec3 submergedText = vec3(0.0);
 
   if (uIsPlunging < 0.5) {
     vec2 atlasUv = vec2(refractedUv.x, refractedUv.y - 0.28);
@@ -318,7 +318,7 @@ void main() {
 
   float waterClarity = mix(0.82, 0.46, smoothstep(0.0, 0.56, depth));
   float scrollFade = 1.0 - smoothstep(0.02, 0.28, uScrollProgress);
-  vec3 waterBase = vec3(0.0196, 0.021, 0.025);
+  vec3 waterBase = vec3(0.0);
   vec3 submergedTint = vec3(0.86, 0.91, 0.98);
   vec3 waterColor = mix(waterBase, submergedText * submergedTint, waterClarity * scrollFade);
 
@@ -334,7 +334,7 @@ void main() {
   waterColor += vec3(0.90, 0.94, 1.0) * meniscus * specDim;
 
   float bottomFade = smoothstep(0.90, 0.66, depth);
-  waterColor = mix(vec3(0.0196, 0.0196, 0.0196), waterColor, bottomFade);
+  waterColor = mix(vec3(0.0), waterColor, bottomFade);
 
   fragColor = vec4(waterColor * waterMask, waterMask);
 }`;
@@ -516,7 +516,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
         ctx2d.closePath();
         ctx2d.clip();
 
-        ctx2d.fillStyle = '#050505';
+        ctx2d.fillStyle = '#000000';
         ctx2d.fillRect(0, 0, w, h);
 
         const anchor = anchorRef.current;
@@ -690,7 +690,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       }
 
       reflCtx.setTransform(1, 0, 0, 1, 0, 0);
-      reflCtx.fillStyle = '#050505';
+      reflCtx.fillStyle = '#000000';
       reflCtx.fillRect(0, 0, targetW, targetH);
 
       const atlasPadPx = targetH * 0.28;
@@ -721,7 +721,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
           letterCanvas.height = targetH;
         }
         letterCtx.setTransform(1, 0, 0, 1, 0, 0);
-        letterCtx.fillStyle = '#050505';
+        letterCtx.fillStyle = '#000000';
         letterCtx.fillRect(0, 0, letterCanvas.width, letterCanvas.height);
 
         reflCtx.save();

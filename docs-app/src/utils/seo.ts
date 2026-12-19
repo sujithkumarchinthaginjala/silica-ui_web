@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
+import { PACKAGE_INFO } from '../constants/packageInfo';
 
 export function usePageMeta(title: string, description?: string) {
   useEffect(() => {
-    document.title = title.includes('Silica UI') ? title : `${title} — Silica UI`;
+    document.title = title === PACKAGE_INFO.name ? PACKAGE_INFO.name : `${PACKAGE_INFO.name} | ${title}`;
     if (description) {
       let meta = document.querySelector('meta[name="description"]');
       if (!meta) {
@@ -14,3 +15,4 @@ export function usePageMeta(title: string, description?: string) {
     }
   }, [title, description]);
 }
+

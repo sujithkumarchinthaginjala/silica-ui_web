@@ -1,36 +1,30 @@
-import { Footer } from '../components/Footer';
-import { useEffect, useState } from 'react';
+﻿import { Footer } from '../components/Footer';
+import { Link } from 'react-router-dom';
 import { InstallButton } from '../components/Header';
 import { HeroSection } from '../components/HeroSection';
 import { ComponentsMasonryGallery } from '../components/ComponentsMasonryGallery';
 import { usePageMeta } from '../utils/seo';
-
-// Keep the command dismissed across client-side navigation until a full reload.
-let dismissed = false;
+import { PACKAGE_INFO } from '../constants/packageInfo';
+import { SilicaLogoMark } from '../components/SilicaLogoMark';
 
 export default function HomePage() {
-  const [showInstall, setShowInstall] = useState(!dismissed);
-  useEffect(() => {
-    if (!showInstall) return;
-    const dismissOnScroll = () => {
-      if (window.scrollY <= 0) return;
-      dismissed = true;
-      setShowInstall(false);
-    };
-    dismissOnScroll();
-    window.addEventListener('scroll', dismissOnScroll, { passive: true });
-    return () => window.removeEventListener('scroll', dismissOnScroll);
-  }, [showInstall]);
-
   usePageMeta(
-    'Documentation & Showcase',
+    PACKAGE_INFO.name,
     'Still, until lifted. Then a trace of light. Explore Silica UI Web Components, React wrappers, Chalk & Graphite design tokens, and interactive examples.'
   );
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <span className="home-title">silica ui</span>
-      {showInstall && <div className="home-install"><InstallButton /></div>}
+      <header className="home-header">
+        <Link to="/" className="home-title" aria-label="Silica UI home"><SilicaLogoMark className="home-brand-mark" /><span>silica ui</span></Link>
+        <nav className="water-hero-nav" aria-label="Primary destinations">
+          <Link to="/getting-started">Docs</Link>
+          <Link to="/components">Components</Link>
+          <Link to="/design-system">Design System</Link>
+          <Link to="/examples">Examples</Link>
+        </nav>
+        <div className="home-install"><InstallButton /></div>
+      </header>
 
       <main className="home-drafting-shell">
         <HeroSection />
@@ -41,3 +35,4 @@ export default function HomePage() {
     </div>
   );
 }
+

@@ -1,12 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import 'silica-ui/styles.css';
-import { registerAll } from 'silica-ui/react';
+import './styles/site-tokens.css';
+import 'silica-ui/tokens.css';
+import { registerAll } from './components/silicaBindings';
 import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import './styles/global.css';
-import './styles/splash.css';
 
 registerAll();
 

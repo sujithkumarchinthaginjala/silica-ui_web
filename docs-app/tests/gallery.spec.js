@@ -1,67 +1,77 @@
 ﻿import { test, expect } from '@playwright/test';
 
 for (const width of [1440, 390]) {
-  test('gallery slides apart and filters at ' + width, async ({ page }) => {
+  test('gallery showcases every component and restores the categorized filter at ' + width, async ({ page }) => {
+    test.setTimeout(60000);
     await page.setViewportSize({ width, height: 790 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
-    const grid = page.locator('.bia-masonry-grid');
+    const gallery = page.getByRole('region', { name: 'Silica UI exported components gallery' });
+    const grid = gallery.locator('.bia-masonry-grid');
+    const cards = gallery.locator('.bia-case-card');
+    const filter = gallery.locator('.bia-orb-btn');
+    const index = gallery.locator('.bia-index');
+    await expect(cards).toHaveCount(48);
+    await expect(gallery.locator("[data-demo=login]")).toHaveCount(0);
+    await expect(gallery.locator('.bia-card-wide')).toHaveCount(2);
+    await expect(gallery.locator('.bia-card-square')).toHaveCount(46);
+    await expect(gallery.locator('[data-demo=stepper]')).toHaveClass(/bia-card-wide/);
+    expect(await gallery.locator('.bia-row').evaluateAll(rows => rows.every(row => row.querySelectorAll('.bia-card-wide').length <= 1))).toBe(true);
+    const hrefs = await cards.locator('a.bia-card-meta').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(new Set(hrefs).size).toBe(48);
     await grid.evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-    const button = grid.locator('.bia-orb-btn');
-    const index = grid.locator('.bia-index');
-    const cards = grid.locator('.bia-case-card');
-    const left = width === 390 ? cards.first() : grid.locator('.bia-col-1 article').first();
-    const right = width === 390 ? cards.nth(1) : grid.locator('.bia-col-2 article').first();
-    const x = async el => (await el.boundingBox()).x;
-    const expectSnugFit = async () => {
-      await expect.poll(async () => {
-        const l = await left.boundingBox();
-        const menu = await index.boundingBox();
-        const gaps = [menu.x - l.x - l.width, (await x(right)) - menu.x - menu.width];
-        return gaps.every(gap => gap >= -1 && gap <= 12);
-      }).toBe(true);
-    };
-    const path = () => button.locator('g path').first().evaluate(el => getComputedStyle(el).d);
-    const logo = await path();
-    const line = grid.locator('.bia-connector');
-    const closedY = (await button.boundingBox()).y;
-    expect((await line.boundingBox()).height).toBe(0);
-    expect((await button.boundingBox()).width).toBeLessThanOrEqual(48);
-    await button.click();
-    await expect.poll(async () => (await line.boundingBox()).height).toBe(26);
-    await expect(index.locator('summary .control-print')).toHaveCount(7);
-    await index.locator('summary').first().hover();
-    await expect(cards.and(grid.locator('[data-dimmed]'))).toHaveCount(13);
-    await expect(index.locator('a:visible')).toHaveCount(0);
-    await expectSnugFit();
-    const menuWidth = (await index.boundingBox()).width;
-    expect(menuWidth).toBeGreaterThanOrEqual(224);
-    expect(menuWidth).toBeLessThanOrEqual(270);
-    await expect.poll(async () => (await button.boundingBox()).y).toBeLessThan(closedY - 80);
-    await expect.poll(path).not.toEqual(logo);
-    await page.keyboard.press('Escape');
+    await filter.click();
+    await expect(index).toBeVisible();
+    await expect(grid).toHaveClass(/is-split/);
+    await expect(index.locator('summary')).toHaveCount(8);
+    await index.locator('summary').filter({hasText:'AI & chat'}).click();
+    await index.getByRole('button', {name:'Filter gallery by AI & chat'}).click();
+    await expect(cards).toHaveCount(5);
     await expect(index).toBeHidden();
-    await expect.poll(path).toEqual(logo);
-    await grid.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
-    const bottom = await cards.evaluateAll(nodes => Math.max(...nodes.map(node => node.getBoundingClientRect().bottom)));
-    expect((await button.boundingBox()).y - bottom).toBeGreaterThanOrEqual(32);
-    await button.click();
-    await index.locator('summary').filter({hasText:'Form Controls'}).click();
-    await expect(index.locator('a:visible')).toHaveCount(5);
-    await expectSnugFit();
-    const expanded = await button.boundingBox();
-    expect(expanded.y).toBeGreaterThan(60);
-    expect(expanded.y + expanded.height).toBeLessThan(page.viewportSize().height - 32);
-    await index.locator('summary').filter({hasText:'Actions'}).click();
-    await expect(index.locator('a:visible')).toHaveCount(1);
-    await expect(index.locator('a:visible')).toHaveAttribute('href','/components/button');
-    await index.getByRole('button', {name:'Filter gallery by Actions'}).click();
-    await expect(cards).toHaveCount(1);
-    await button.click();
+    const prompt = gallery.locator('[data-demo="prompt-input"]');
+    await prompt.scrollIntoViewIfNeeded();
+    await expect(prompt.locator('.bia-card-stage sil-prompt-input')).toBeVisible();
+    await expect(prompt).toHaveClass(/bia-card-square/);
+    await filter.click();
     await index.locator('.bia-index-all').click();
-    await expect(cards).toHaveCount(14);
+    await expect(cards).toHaveCount(48);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
 
+test('data visualization cards use alternating Silica corner radii', async ({ page }) => {
+  await page.goto('/');
+  for (const id of ['activity-grid', 'bar-chart', 'line-chart', 'ring-chart']) {
+    const card = page.locator('[data-demo=' + id + ']');
+    await card.scrollIntoViewIfNeeded();
+    const surface = card.locator('sil-' + id).locator('[part="card"]');
+    await expect(surface).toHaveCSS('border-top-left-radius', '18px');
+    await expect(surface).toHaveCSS('border-top-right-radius', '6px');
+    await expect(surface).toHaveCSS('border-bottom-right-radius', '18px');
+    await expect(surface).toHaveCSS('border-bottom-left-radius', '6px');
+  }
+  await page.goto('/components/line-chart');
+  await expect(page.locator('.catalog-detail sil-line-chart [part="card"]').first()).toHaveCSS('border-bottom-left-radius', '6px');
+});
 
+test('stepper indicator aligns with each native step at desktop and mobile widths', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const card = page.locator('[data-demo=stepper]');
+    await card.scrollIntoViewIfNeeded();
+    const stepper = card.locator('sil-stepper');
+    await expect(stepper).toBeVisible();
+    for (const index of [0, 1, 2]) {
+      await stepper.locator('[part=plate][data-index="' + index + '"]').click();
+      await expect.poll(async () => stepper.evaluate(el => {
+        const active = el.shadowRoot.querySelector('[part=plate][aria-current=step]').getBoundingClientRect();
+        const indicator = el.shadowRoot.querySelector('[part=lens]').getBoundingClientRect();
+        const vertical = getComputedStyle(el.shadowRoot.querySelector('.step-list')).flexDirection === 'column';
+        const lengthDifference = vertical ? Math.abs(active.height - indicator.height) : Math.abs(active.width - indicator.width);
+        return Math.max(Math.abs(active.left - indicator.left), Math.abs(active.top - indicator.top), lengthDifference);
+      })).toBeLessThan(1);
+    }
+  }
+});
 

@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { isDocumentationArea } from '../data/documentation';
 
 export type SilicaThemeMode = 'light' | 'dark';
 export type MotionSpeedTier = '0.4' | '0.8' | '1.2';
@@ -36,6 +38,8 @@ function readInitialTheme(): SilicaThemeMode {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const catalog = isDocumentationArea(pathname);
   const [theme, setThemeState] = useState<SilicaThemeMode>(readInitialTheme);
   const [contourOn, setContourOn] = useState<boolean>(true);
   const [solidEdges, setSolidEdges] = useState<boolean>(false);
@@ -43,25 +47,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const html = document.documentElement;
-    html.setAttribute('data-theme', theme);
+    html.setAttribute('data-theme', catalog ? 'dark' : theme);
     try {
       localStorage.setItem(STORAGE_THEME_KEY, theme);
     } catch {
       // Ignore storage restriction
     }
-  }, [theme]);
+  }, [theme, catalog]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('contour-off', !contourOn);
-  }, [contourOn]);
+    document.documentElement.classList.toggle('contour-off', !catalog && !contourOn);
+  }, [contourOn, catalog]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('solid-edges', solidEdges);
-  }, [solidEdges]);
+    document.documentElement.classList.toggle('solid-edges', !catalog && solidEdges);
+  }, [solidEdges, catalog]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-motion-speed', motionSpeed);
-  }, [motionSpeed]);
+    document.documentElement.style.setProperty('--sil-motion-speed', catalog ? '0.8' : motionSpeed);
+  }, [motionSpeed, catalog]);
 
   const setTheme = useCallback((next: SilicaThemeMode) => setThemeState(next), []);
   const toggleTheme = useCallback(
