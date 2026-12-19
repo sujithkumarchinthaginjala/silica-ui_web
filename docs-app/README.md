@@ -36,6 +36,7 @@ npx playwright install chromium
 
 ```text
 docs-app/
+  functions/  Cloudflare Pages middleware
   public/     Cloudflare Pages configuration
   scripts/    Metadata generation
   src/        Website and component documentation
@@ -72,7 +73,7 @@ For future releases, update the package version and lockfile before committing. 
 
 ### Manual deployment
 
-From `docs-app`, run `npm run build` and upload the generated `dist/` folder in Cloudflare Pages, or use:
+From `docs-app`, run `npm run build` and deploy using Wrangler so Cloudflare includes `functions/_middleware.js` with the build:
 
 ```sh
 npx wrangler pages deploy dist --project-name=silica-ui --branch=main
