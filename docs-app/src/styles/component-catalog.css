@@ -85,6 +85,8 @@
 .catalog-index-link:hover { background: #101010; }
 .catalog-index-name { display: grid; gap: 4px; font-size: 14px; line-height: 1.3; font-weight: 590; color: var(--catalog-text); min-width: 0; }
 .catalog-index-name code { font-size: 11px; font-weight: 400; color: var(--catalog-subtle); overflow-wrap: anywhere; }
+.catalog-new-label { display: inline-block; width: fit-content; color: #b9d8bd; font-size: 11px; font-weight: 500; line-height: 1.4; }
+.catalog-page-intro > .catalog-new-label { margin-top: 8px; }
 .catalog-index-description { font-size: 13px; line-height: 1.5; color: var(--catalog-muted); }
 .catalog-index-link svg { color: var(--catalog-subtle); transition: color .16s, transform .16s; }
 .catalog-index-link:hover svg { color: #eee; transform: translateX(2px); }
@@ -93,10 +95,21 @@
 .catalog-preview-body { max-width: min(100%, 540px); width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
 .catalog-preview-wide .catalog-preview-body { max-width: 100%; }
 .catalog-preview-body > :not(sil-button, sil-badge, sil-icon, sil-tooltip, sil-dialog, sil-drawer, sil-toast-stack, sil-checkbox, sil-switch) { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+.catalog-preview-body > :is(
+  sil-copy-button, sil-menu:not([mode="tree"]), sil-breadcrumb, sil-kbd,
+  sil-theme-switch, sil-popover, sil-pagination, sil-avatar-group, sil-tool-call:not([open])
+) { flex: 0 1 auto; width: fit-content; }
+.catalog-preview-body sil-theme-switch::part(track),
+.catalog-preview-body sil-pagination::part(list) { justify-content: center; }
+.catalog-preview-body sil-otp::part(wrapper) { margin-inline: auto; }
+.catalog-preview-body sil-otp::part(label),
+.catalog-preview-body sil-otp::part(helper) { text-align: center; }
+.catalog-preview-body sil-tool-call:not([open])::part(trigger) { margin-inline: auto; }
+.catalog-preview:is([data-theme="light"], [data-theme="atelier"], [data-theme="nocturne"]) { --preview-bg: var(--sil-canvas); }
+.catalog-preview:is([data-theme="light"], [data-theme="atelier"]) { color-scheme: light; }
 .catalog-preview-body :is(h3, strong) { font-size: 15px; font-weight: 600; }
 .catalog-preview-body p { color: var(--sil-muted, #a4acbd); font-size: 13px; margin: 6px 0; }
 .catalog-preview-body sil-carousel-slide { min-height: 110px; padding: 16px; display: grid; align-content: center; }
-.catalog-preview-body sil-login { max-width: 900px; }
 .catalog-preview-body sil-conversation { min-height: 300px; }
 .catalog-empty { padding: 60px 20px; text-align: center; border: 1px dashed var(--catalog-line); border-radius: var(--catalog-corner); color: var(--catalog-muted); }
 .catalog-empty h2 { color: var(--catalog-text); }
@@ -120,17 +133,14 @@
 .catalog-example-card { position: relative; border: 1px solid var(--catalog-line); border-radius: var(--catalog-corner); background: #121212; }
 .catalog-example-card:has([data-site-overlay-open]) { z-index: var(--site-overlay-layer); }
 .catalog-example-card .catalog-preview { border-radius: 0 0 var(--catalog-corner) var(--catalog-corner); }
-.catalog-example-toolbar { min-height: 47px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--catalog-line); padding: 0 14px; border-radius: var(--catalog-corner) var(--catalog-corner) 0 0; }
+.catalog-example-toolbar { min-height: 47px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--catalog-line); padding: 4px 14px; border-radius: var(--catalog-corner) var(--catalog-corner) 0 0; }
 .catalog-example-tabs { display: flex; align-items: center; gap: 19px; align-self: stretch; }
 .catalog-example-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--catalog-muted); font-size: 13px; padding: 10px 2px; }
 .catalog-example-tabs button[aria-pressed="true"] { color: #fff; border-color: #f1f1f1; }
 .catalog-preview-theme { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--catalog-muted); }
 .catalog-preview-theme i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #66666d; background: #24242b; }
-.catalog-theme-select { position: relative; display: inline-flex; align-items: center; }
-.catalog-theme-select select { appearance: none; border: 1px solid var(--catalog-line); border-radius: 5px; padding: 5px 25px 5px 9px; color: var(--catalog-text); background: #171717; color-scheme: dark; font: 12px var(--font-family-sans); cursor: pointer; }
-.catalog-theme-select select:hover { border-color: #666; }
-.catalog-theme-select select:focus-visible { outline: 1px solid #aaa; outline-offset: 2px; }
-.catalog-theme-select svg { position: absolute; right: 7px; width: 12px; height: 12px; pointer-events: none; color: var(--catalog-muted); }
+.catalog-theme-switch { max-width: 100%; }
+.catalog-theme-switch::part(track) { justify-content: center; }
 .catalog-detail-section { margin-top: 43px; scroll-margin-top: 26px; }
 .catalog-detail-section > h2 { font-size: 24px; font-weight: 600; letter-spacing: -.55px; padding-bottom: 12px; border-bottom: 1px solid var(--catalog-line); }
 .catalog-detail-section > p, .catalog-example-section > p { margin: 12px 0 20px; font-size: 14px; color: var(--catalog-muted); line-height: 1.65; }
@@ -144,9 +154,8 @@
 .catalog-code { border: 1px solid var(--catalog-line); border-radius: 8px; overflow: hidden; background: #151515; min-width: 0; }
 .catalog-code + .catalog-code { margin-top: 12px; }
 .catalog-code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 11px 8px 16px; color: #a7a7ae; font-size: 11px; border-bottom: 1px solid #2a2a2a; background: #1a1a1a; }
-.catalog-copy { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: none; color: #b3b3b5; font-size: 11px !important; padding: 4px 6px; border-radius: 4px; }
-.catalog-copy:hover { background: #2b2b2b; color: #fff; border-color: #373737; }
-.catalog-copy svg { width: 13px; height: 13px; }
+.catalog-copy::part(button) { border-color: transparent; background: transparent; color: #b3b3b5; font-size: 11px; }
+.catalog-copy::part(button):hover { background: #2b2b2b; color: #fff; border-color: #373737; }
 .catalog-code pre { margin: 0; padding: 18px; overflow-x: auto; white-space: pre; color: #dedee0; font-size: 12px; line-height: 1.75; background: #151515; tab-size: 2; scrollbar-width: thin; }
 .catalog-token-comment { color: #85858b; }
 .catalog-token-string { color: #b8b8bd; }

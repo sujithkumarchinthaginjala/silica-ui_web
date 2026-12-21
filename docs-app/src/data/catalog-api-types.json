@@ -70,6 +70,12 @@
     }
   },
   "SilButton": {
+    "formAssociated": {
+      "kind": "field",
+      "type": {
+        "text": "true"
+      }
+    },
     "size": {
       "kind": "field",
       "type": {
@@ -104,6 +110,36 @@
       "kind": "field",
       "type": {
         "text": "'button' | 'submit' | 'reset'"
+      }
+    },
+    "name": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "value": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "formNoValidate": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "form": {
+      "kind": "field",
+      "type": {
+        "text": "HTMLFormElement | null"
+      }
+    },
+    "click": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
       }
     }
   },
@@ -385,10 +421,28 @@
     }
   },
   "SilSelect": {
+    "formAssociated": {
+      "kind": "field",
+      "type": {
+        "text": "true"
+      }
+    },
     "value": {
       "kind": "field",
       "type": {
         "text": "string"
+      }
+    },
+    "name": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "required": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
       }
     },
     "size": {
@@ -415,6 +469,12 @@
         "text": "boolean"
       }
     },
+    "error": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
     "speed": {
       "kind": "field",
       "type": {
@@ -433,6 +493,48 @@
         "text": "'on' | 'off'"
       }
     },
+    "form": {
+      "kind": "field",
+      "type": {
+        "text": "HTMLFormElement | null"
+      }
+    },
+    "validity": {
+      "kind": "field",
+      "type": {
+        "text": "ValidityState | undefined"
+      }
+    },
+    "validationMessage": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "willValidate": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "checkValidity": {
+      "kind": "method",
+      "type": {
+        "text": "() => boolean"
+      }
+    },
+    "reportValidity": {
+      "kind": "method",
+      "type": {
+        "text": "() => boolean"
+      }
+    },
+    "setCustomValidity": {
+      "kind": "method",
+      "type": {
+        "text": "(message?: string) => void"
+      }
+    },
     "open": {
       "kind": "method",
       "type": {
@@ -449,6 +551,18 @@
       "kind": "method",
       "type": {
         "text": "() => void"
+      }
+    },
+    "addEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => void"
+      }
+    },
+    "removeEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => void"
       }
     }
   },
@@ -710,6 +824,18 @@
       "type": {
         "text": "(force?: boolean) => boolean"
       }
+    },
+    "addEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => void"
+      }
+    },
+    "removeEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => void"
+      }
     }
   },
   "SilDialogView": {
@@ -746,6 +872,12 @@
       }
     },
     "view": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "label": {
       "kind": "field",
       "type": {
         "text": "string"
@@ -1198,6 +1330,24 @@
       "type": {
         "text": "string"
       }
+    },
+    "label": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "addEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => void"
+      }
+    },
+    "removeEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => void"
+      }
     }
   },
   "SilToast": {
@@ -1343,6 +1493,24 @@
         "text": "string"
       }
     },
+    "speed": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "error": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "description": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
     "form": {
       "kind": "field",
       "type": {
@@ -1390,6 +1558,18 @@
       "type": {
         "text": "(trigger?: string) => void"
       }
+    },
+    "addEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => void"
+      }
+    },
+    "removeEventListener": {
+      "kind": "method",
+      "type": {
+        "text": "(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => void"
+      }
     }
   },
   "SilAlert": {
@@ -1435,6 +1615,12 @@
       "kind": "field",
       "type": {
         "text": "SilicaSize"
+      }
+    },
+    "dot": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
       }
     }
   },
@@ -1741,6 +1927,12 @@
         "text": "string"
       }
     },
+    "size": {
+      "kind": "field",
+      "type": {
+        "text": "SilicaSize"
+      }
+    },
     "showValue": {
       "kind": "field",
       "type": {
@@ -1833,6 +2025,12 @@
       "kind": "field",
       "type": {
         "text": "string"
+      }
+    },
+    "ticks": {
+      "kind": "field",
+      "type": {
+        "text": "boolean | string"
       }
     },
     "showOutput": {
@@ -2307,12 +2505,429 @@
       }
     }
   },
-  "SilBreadcrumbItem": {},
+  "SilBreadcrumbItem": {
+    "value": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "href": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "icon": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "current": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    }
+  },
   "SilBreadcrumb": {
     "items": {
       "kind": "field",
       "type": {
-        "text": "Array<string | { value?: string; label: string; current?: boolean }> | null"
+        "text": "Array<string | { value?: string; label: string; href?: string; icon?: string; current?: boolean }> | null"
+      }
+    },
+    "icon": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    }
+  },
+  "SilPagination": {
+    "page": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "totalPages": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "siblingCount": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "size": {
+      "kind": "field",
+      "type": {
+        "text": "'sm' | 'md'"
+      }
+    },
+    "prevLabel": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "nextLabel": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "disabled": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "hideLabels": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    }
+  },
+  "SilThemeSwitch": {
+    "value": {
+      "kind": "field",
+      "type": {
+        "text": "'light' | 'dark' | 'atelier' | 'nocturne'"
+      }
+    },
+    "mode": {
+      "kind": "field",
+      "type": {
+        "text": "'polarity' | 'all' | 'pair'"
+      }
+    },
+    "pair": {
+      "kind": "field",
+      "type": {
+        "text": "'cool' | 'warm'"
+      }
+    },
+    "themes": {
+      "kind": "field",
+      "type": {
+        "text": "string[] | string"
+      }
+    },
+    "size": {
+      "kind": "field",
+      "type": {
+        "text": "'sm' | 'md'"
+      }
+    },
+    "iconOnly": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "noSync": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "noApply": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "disabled": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    }
+  },
+  "SilMenu": {
+    "mode": {
+      "kind": "field",
+      "type": {
+        "text": "'menu' | 'tree'"
+      }
+    },
+    "label": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "heading": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "value": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "open": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "align": {
+      "kind": "field",
+      "type": {
+        "text": "'start' | 'end'"
+      }
+    },
+    "items": {
+      "kind": "field",
+      "type": {
+        "text": "SilMenuItem[]"
+      }
+    },
+    "disabled": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "show": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    },
+    "close": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    },
+    "toggle": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    }
+  },
+  "SilDivider": {
+    "orientation": {
+      "kind": "field",
+      "type": {
+        "text": "'horizontal' | 'vertical'"
+      }
+    },
+    "label": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "dashed": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    }
+  },
+  "SilCopyButton": {
+    "value": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "label": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "copiedLabel": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "size": {
+      "kind": "field",
+      "type": {
+        "text": "'sm' | 'md'"
+      }
+    },
+    "iconOnly": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "timeout": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "disabled": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "copy": {
+      "kind": "method",
+      "type": {
+        "text": "() => Promise<boolean>"
+      }
+    }
+  },
+  "SilCollapsible": {
+    "heading": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "open": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "disabled": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "toggle": {
+      "kind": "method",
+      "type": {
+        "text": "(force?: boolean) => void"
+      }
+    }
+  },
+  "SilPopover": {
+    "open": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "placement": {
+      "kind": "field",
+      "type": {
+        "text": "'bottom' | 'top'"
+      }
+    },
+    "align": {
+      "kind": "field",
+      "type": {
+        "text": "'start' | 'center' | 'end'"
+      }
+    },
+    "label": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "show": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    },
+    "close": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    },
+    "toggle": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    }
+  },
+  "SilKbd": {
+    "keys": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "size": {
+      "kind": "field",
+      "type": {
+        "text": "'sm' | 'md'"
+      }
+    }
+  },
+  "SilTimeline": {
+    "items": {
+      "kind": "field",
+      "type": {
+        "text": "SilTimelineItem[]"
+      }
+    },
+    "compact": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    }
+  },
+  "SilCodeBlock": {
+    "filename": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "language": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "code": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "lineNumbers": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "wrap": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "hideCopy": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "maxHeight": {
+      "kind": "field",
+      "type": {
+        "text": "string"
       }
     }
   },
@@ -2543,7 +3158,7 @@
     "models": {
       "kind": "field",
       "type": {
-        "text": "Array<string | { value?: string; label?: string }>"
+        "text": "Array<string | SilPromptModelOption>"
       }
     },
     "attachments": {
@@ -2586,6 +3201,132 @@
       "kind": "field",
       "type": {
         "text": "string"
+      }
+    },
+    "showReasoning": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "reasoningEffort": {
+      "kind": "field",
+      "type": {
+        "text": "'off' | 'low' | 'medium' | 'high'"
+      }
+    },
+    "showWebSearch": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "webSearch": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "showDeepResearch": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "deepResearch": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "modes": {
+      "kind": "field",
+      "type": {
+        "text": "Array<string | { value?: string; label?: string }>"
+      }
+    },
+    "mode": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "showVoice": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "recording": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "showEnhance": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "showSettings": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "showTokens": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "contextLimit": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "systemPrompt": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "temperature": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "maxTokens": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "topP": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "outputFormat": {
+      "kind": "field",
+      "type": {
+        "text": "'text' | 'markdown' | 'json'"
+      }
+    },
+    "commands": {
+      "kind": "field",
+      "type": {
+        "text": "Array<string | SilPromptCommand>"
+      }
+    },
+    "options": {
+      "kind": "field",
+      "type": {
+        "text": "SilPromptOptions"
       }
     },
     "addAttachment": {
@@ -2851,167 +3592,125 @@
       }
     }
   },
-  "SilLogin": {
+  "SilChat": {
     "mode": {
       "kind": "field",
       "type": {
-        "text": "'login' | 'register'"
+        "text": "'inline' | 'widget'"
       }
     },
-    "allowRegister": {
+    "open": {
       "kind": "field",
       "type": {
         "text": "boolean"
       }
     },
-    "loginTitle": {
+    "placement": {
+      "kind": "field",
+      "type": {
+        "text": "'bottom-right' | 'bottom-left'"
+      }
+    },
+    "title": {
       "kind": "field",
       "type": {
         "text": "string"
       }
     },
-    "loginAccent": {
+    "subtitle": {
       "kind": "field",
       "type": {
         "text": "string"
       }
     },
-    "registerTitle": {
+    "agentName": {
       "kind": "field",
       "type": {
         "text": "string"
       }
     },
-    "registerAccent": {
+    "agentAvatar": {
       "kind": "field",
       "type": {
         "text": "string"
       }
     },
-    "loginIntro": {
+    "presence": {
       "kind": "field",
       "type": {
-        "text": "string"
+        "text": "'online' | 'away' | 'offline'"
       }
     },
-    "registerIntro": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "loginButtonLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "registerButtonLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "nameLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "namePlaceholder": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "emailLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "emailPlaceholder": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "passwordLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "rememberLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "showRemember": {
-      "kind": "field",
-      "type": {
-        "text": "boolean"
-      }
-    },
-    "forgotLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "showForgot": {
-      "kind": "field",
-      "type": {
-        "text": "boolean"
-      }
-    },
-    "termsLabel": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "termsSummary": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "termsDetail": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "showStrength": {
-      "kind": "field",
-      "type": {
-        "text": "boolean"
-      }
-    },
-    "minPasswordLength": {
+    "unread": {
       "kind": "field",
       "type": {
         "text": "number"
       }
     },
-    "requiredIndicator": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "footnote": {
-      "kind": "field",
-      "type": {
-        "text": "string"
-      }
-    },
-    "loading": {
+    "typing": {
       "kind": "field",
       "type": {
         "text": "boolean"
+      }
+    },
+    "typingLabel": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "placeholder": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "allowAttachments": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "allowEmoji": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "showRating": {
+      "kind": "field",
+      "type": {
+        "text": "boolean"
+      }
+    },
+    "rating": {
+      "kind": "field",
+      "type": {
+        "text": "number"
+      }
+    },
+    "ratingLabel": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "view": {
+      "kind": "field",
+      "type": {
+        "text": "'chat' | 'intake'"
+      }
+    },
+    "intakeIntro": {
+      "kind": "field",
+      "type": {
+        "text": "string"
+      }
+    },
+    "footer": {
+      "kind": "field",
+      "type": {
+        "text": "string"
       }
     },
     "disabled": {
@@ -3020,55 +3719,73 @@
         "text": "boolean"
       }
     },
-    "status": {
+    "quickReplies": {
       "kind": "field",
       "type": {
-        "text": "string"
+        "text": "Array<string | { label: string; value?: string }>"
       }
     },
-    "statusVariant": {
+    "messages": {
       "kind": "field",
       "type": {
-        "text": "'neutral' | 'success' | 'error' | string"
+        "text": "SilChatMessage[]"
       }
     },
-    "demoPreview": {
-      "kind": "field",
-      "type": {
-        "text": "boolean"
-      }
-    },
-    "setStatus": {
-      "kind": "method",
-      "type": {
-        "text": "(message?: string, variant?: string) => void"
-      }
-    },
-    "setFieldError": {
-      "kind": "method",
-      "type": {
-        "text": "(name: string, message?: string, targetMode?: 'login' | 'register') => void"
-      }
-    },
-    "clearErrors": {
+    "show": {
       "kind": "method",
       "type": {
         "text": "() => void"
       }
     },
-    "clearPasswords": {
+    "hide": {
       "kind": "method",
       "type": {
         "text": "() => void"
       }
     },
-    "submit": {
+    "toggle": {
       "kind": "method",
       "type": {
         "text": "() => void"
       }
     },
-    "reset": {
+    "appendMessage": {
+      "kind": "method",
+      "type": {
+        "text": "(message: SilChatMessage) => SilChatMessage"
+      }
+    },
+    "updateMessage": {
+      "kind": "method",
+      "type": {
+        "text": "(id: string, patch?: Partial<SilChatMessage>) => SilChatMessage | null"
+      }
+    },
+    "clearMessages": {
+      "kind": "method",
+      "type": {
+        "text": "() => void"
+      }
+    },
+    "send": {
+      "kind": "method",
+      "type": {
+        "text": "(text: string, meta?: { author?: string; timestamp?: string; status?: SilChatMessage['status']; attachments?: unknown[] }) => SilChatMessage | null"
+      }
+    },
+    "setTyping": {
+      "kind": "method",
+      "type": {
+        "text": "(active: boolean, label?: string) => void"
+      }
+    },
+    "rate": {
+      "kind": "method",
+      "type": {
+        "text": "(score: number) => void"
+      }
+    },
+    "scrollToBottom": {
       "kind": "method",
       "type": {
         "text": "() => void"

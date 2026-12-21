@@ -1,6 +1,6 @@
 export const PACKAGE_INFO = {
   name: 'silica-ui',
-  version: '1.1.0',
+  version: '1.1.1',
   license: 'MIT',
   description:
     'Framework-agnostic Spatial Optical Glass Web Components for Vanilla JS, React 18 & 19, Vue 3, and Angular 17+',
@@ -9,5 +9,5 @@ export const PACKAGE_INFO = {
   issuesUrl: 'https://github.com/sujithkumarchinthaginjala/silica-ui/issues',
   npmUrl: 'https://www.npmjs.com/package/silica-ui',
   nodeEngines: '>=20',
-  runtimeDependency: 'gsap@3.12.5',
+  runtimeDependency: null,
 } as const;

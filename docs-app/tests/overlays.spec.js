@@ -23,7 +23,7 @@ for (const width of [390, 1440]) {
     await expect(select).not.toHaveAttribute('data-site-overlay-open', '');
 
     await page.goto('/examples#settings-page');
-    const nested = page.locator('#settings-page sil-select');
+    const nested = page.locator('#settings-page sil-select[aria-label="Primary region"]');
     await nested.locator('[part="trigger"]').click();
     await expectOnscreen(nested.locator('[part="menu"]'));
     await nested.getByRole('option', {name: /Mumbai/}).click();

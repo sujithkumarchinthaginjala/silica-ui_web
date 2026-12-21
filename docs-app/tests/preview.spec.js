@@ -3,7 +3,7 @@
 test('component previews stay visible with no hover or expansion', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('.bia-case-card');
-  await expect(cards).toHaveCount(48);
+  await expect(cards).toHaveCount(59);
   for (const id of ['carousel', 'snackbar', 'dropdown', 'card', 'command']) {
     const card = page.locator('[data-demo=' + id + ']');
     await card.scrollIntoViewIfNeeded();

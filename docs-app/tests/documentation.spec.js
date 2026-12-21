@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1440]) {
   test('shared black documentation layout at ' + width, async ({ page, context }, testInfo) => {
@@ -30,7 +30,7 @@ for (const width of [390, 1440]) {
       await expect(specimen.locator('sil-input')).toHaveAttribute('data-theme',theme);
     }
     const setup = page.locator('#themes');
-    for (const [framework, expected] of [['HTML / JS', 'sil-select-change'], ['React', 'silica-ui/react'], ['Vue', 'silica-ui/vue'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
+    for (const [framework, expected] of [['HTML / JS', 'sil-theme-change'], ['React', 'SilThemeSwitch'], ['Vue', 'SilThemeSwitch'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
       await setup.getByRole('button', {name:framework, exact:true}).click();
       await expect(setup.locator('pre').filter({hasText:expected})).toBeVisible();
       for (const theme of ['dark','light','atelier','nocturne']) {
@@ -48,8 +48,11 @@ for (const width of [390, 1440]) {
 test('examples use actual components and live workflow behavior', async ({ page }) => {
   await page.goto('/examples');
   await expect(page.locator('.workflow-section')).toHaveCount(6);
-  await expect(page.locator('#auth-flow sil-login')).toBeAttached();
+  await expect(page.locator('#auth-flow')).toHaveCount(0);
   await expect(page.locator('#dashboard-table sil-table')).toBeAttached();
+  const table = page.locator('#dashboard-table sil-table');
+  await table.getByRole('button', { name: 'Go to next page' }).click();
+  await expect.poll(() => table.evaluate(el => el.page)).toBe(2);
   const settings = page.locator('#settings-page');
   await settings.locator('sil-button').filter({ hasText: 'Save changes' }).click();
   await expect(settings.locator('sil-snackbar')).toHaveAttribute('open', '');
@@ -70,6 +73,9 @@ test('examples use actual components and live workflow behavior', async ({ page 
   await expect(form.locator('[data-preview-output]')).toBeVisible();
   await expect(form.locator('[data-preview-output]')).toContainText('@silica');
   await expect(form.locator('[data-preview-output]')).toContainText('test@example.com');
+  await expect(form.locator('[data-preview-output]')).toContainText('"registry": "public"');
+  await form.locator('sil-button[type="reset"]').click();
+  await expect(form.locator('[data-preview-output]')).toBeHidden();
   await page.goto('/examples#overlays');
   await expect(page).toHaveURL(/#modal-notifications$/);
   const dialogs = page.locator('#modal-notifications');
@@ -79,19 +85,24 @@ test('examples use actual components and live workflow behavior', async ({ page 
   await expect(dialogs.locator('sil-dialog')).toHaveAttribute('view', 'confirm');
   await dialogs.locator('sil-button').filter({hasText:'Confirm archive'}).click();
   await expect(dialogs.locator('sil-dialog')).not.toHaveAttribute('open', '');
+  const support = page.locator('#support-workspace');
+  await support.locator('sil-chat').getByRole('button', { name: 'Project setup' }).click();
+  await expect.poll(() => support.locator('sil-chat').evaluate(el => el.messages.some(message => message.text === 'Project setup'))).toBe(true);
+  await expect(support.locator('sil-prompt-input').getByRole('button', { name: 'Reasoning effort' })).toBeVisible();
 });
 
 test('application themes are independent and preserve the preview state and copied theme', async ({ page }) => {
   await page.goto('/examples');
   const sections = page.locator('.workflow-section');
-  const selectors = sections.locator('.catalog-theme-select select');
+  const selectors = sections.locator('.catalog-theme-switch');
   await expect(selectors).toHaveCount(6);
-  for (const select of await selectors.all()) await expect(select).toHaveValue('dark');
+  for (const select of await selectors.all()) await expect(select.locator('[data-theme-option="dark"]')).toHaveAttribute('aria-checked', 'true');
 
   const dashboard = page.locator('#dashboard-table');
   const settings = page.locator('#settings-page');
   for (const [theme, palette] of [['light', 'chalk'], ['atelier', 'atelier'], ['nocturne', 'nocturne'], ['dark', 'graphite']]) {
-    await dashboard.locator('.catalog-theme-select select').selectOption(theme);
+    await dashboard.locator(`.catalog-theme-switch [data-theme-option="${theme}"]`).click();
+    await expect(dashboard.locator(`.catalog-theme-switch [data-theme-option="${theme}"]`)).toHaveAttribute('aria-checked', 'true');
     await expect(dashboard.locator('.catalog-preview')).toHaveAttribute('data-theme', theme);
     await expect(dashboard.locator('sil-line-chart')).toHaveAttribute('data-theme', theme);
     const colors = await dashboard.locator('.catalog-preview-body > div').first().evaluate((el, raw) => {
@@ -105,7 +116,7 @@ test('application themes are independent and preserve the preview state and copi
 
   const workspace = settings.locator('sil-input').first().locator('input');
   await workspace.fill('My workspace');
-  await settings.locator('.catalog-theme-select select').selectOption('atelier');
+  await settings.locator('.catalog-theme-switch [data-theme-option="atelier"]').click();
   await expect(workspace).toHaveValue('My workspace');
   await expect(settings.locator('sil-input').first()).toHaveAttribute('data-theme', 'atelier');
   await settings.getByRole('button', { name: 'Code', exact: true }).click();
@@ -117,34 +128,4 @@ test('application themes are independent and preserve the preview state and copi
   await settings.getByRole('button', { name: 'Preview', exact: true }).click();
   await expect(workspace).toHaveValue('My workspace');
 });
-
-test('authentication example keeps its desktop layout within a scrollable preview', async ({ page }) => {
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/examples#auth-flow');
-    const preview = page.getByRole('region', { name: 'Desktop authentication preview' });
-    const login = preview.locator('sil-login');
-    await expect(login).toBeVisible();
-    const geometry = await login.evaluate(el => {
-      const architecture = el.shadowRoot.querySelector('[part=architecture]').getBoundingClientRect();
-      const form = el.shadowRoot.querySelector('#login-card').getBoundingClientRect();
-      return { width: el.getBoundingClientRect().width, left: architecture.right, right: form.left, formWidth: form.width };
-    });
-    expect(geometry.width).toBeGreaterThan(580);
-    expect(Math.abs(geometry.left - geometry.right)).toBeLessThan(1);
-    expect(geometry.formWidth).toBeGreaterThan(300);
-    if (width === 390) {
-      expect(await preview.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-      const email = login.locator('#login-card sil-input[name=email] input');
-      const regionBox = await preview.boundingBox();
-      const fieldBox = await email.boundingBox();
-      expect(fieldBox.x).toBeGreaterThanOrEqual(regionBox.x);
-      expect(fieldBox.x + fieldBox.width).toBeLessThanOrEqual(regionBox.x + regionBox.width);
-      await email.fill('demo@example.com');
-      await expect(email).toHaveValue('demo@example.com');
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  }
-});
-
 

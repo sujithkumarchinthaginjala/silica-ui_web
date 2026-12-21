@@ -1,7 +1,7 @@
 {
   "name": "silica-ui-docs",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Official public documentation and interactive component showcase for Silica UI.",
   "engines": {
@@ -20,7 +20,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.5.0",
-    "silica-ui": "file:vendor/silica-ui-1.1.0.tgz"
+    "silica-ui": "file:vendor/silica-ui-1.1.1.tgz"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
@@ -31,4 +31,3 @@
     "vite": "^6.4.6"
   }
 }
-

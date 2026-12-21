@@ -7,7 +7,7 @@ import { CATALOG } from '../data/catalog';
 import { usePageMeta } from '../utils/seo';
 
 export default function ExamplesPage() {
-  usePageMeta('Examples', 'Compose Silica UI 1.1.0 web components into interactive application workflows.');
+  usePageMeta('Examples', 'Compose Silica UI 1.1.1 web components into interactive application workflows.');
   return (
     <DocumentationPage area="examples" title="Examples" description="Explore complete application screens, interact with live previews, and copy the implementation in HTML, React, Vue or Angular." sections={EXAMPLE_SECTIONS}>
       {WORKFLOW_EXAMPLES.map(example => (

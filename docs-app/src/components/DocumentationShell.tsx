@@ -123,7 +123,7 @@ export function DocumentationPage({ area, title, description, sections, children
     ? { '#introduction': '', '#project-setup': '#usage', '#frameworks': '#usage', '#importing-components': '#usage', '#basic-usage': '#usage', '#theme-configuration': '#theming', '#customization': '#theming' }
     : area === 'design-system'
     ? { '#radius': '#border-radius', '#tokens': '#themes' }
-    : { '#auth': '#auth-flow', '#settings': '#settings-page', '#onboarding': '#profile-onboarding', '#table': '#dashboard-table', '#overlays': '#modal-notifications', '#validation': '#form-validation' };
+    : { '#auth': '', '#auth-flow': '', '#settings': '#settings-page', '#onboarding': '#profile-onboarding', '#table': '#dashboard-table', '#overlays': '#modal-notifications', '#validation': '#form-validation' };
   useEffect(() => {
     if (hash.startsWith('#')) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
   }, [hash]);

@@ -25,8 +25,8 @@ export const EXAMPLE_SECTIONS: DocSection[] = [
   { id: 'settings-page', label: 'SaaS workspace settings' },
   { id: 'profile-onboarding', label: 'Organization onboarding' },
   { id: 'form-validation', label: 'Project intake form' },
-  { id: 'auth-flow', label: 'Authentication' },
   { id: 'modal-notifications', label: 'Infrastructure management' },
+  { id: 'support-workspace', label: 'AI & support workspace' },
 ];
 
 export function isDocumentationArea(pathname: string) {

@@ -20,7 +20,7 @@ export function dialogDetails(rows: [string, string][]) {
 }
 
 export const dialogDefaultMarkup = `<sil-button data-preview-action="show" data-preview-target="sil-dialog">Open dialog</sil-button>
-<sil-dialog size="md" placement="center" title="Save workspace changes?">
+<sil-dialog size="md" placement="center" label="Save workspace changes?">
   <div style="${dialogStyles.layout}">
     <div style="${dialogStyles.header}">
       <h3 style="${dialogStyles.title}">Save workspace changes?</h3>
@@ -49,7 +49,7 @@ export const dialogAdditionalExamples = [
   {
     title: 'Persistent dialog',
     markup: `<sil-button data-preview-action="show" data-preview-target="sil-dialog">Open confirmation</sil-button>
-<sil-dialog size="md" persistent tone="warning" title="Confirm permission change">
+<sil-dialog size="md" persistent tone="warning" label="Confirm permission change">
   <div style="${dialogStyles.layout}">
     <div style="${dialogStyles.header}">
       <h3 style="${dialogStyles.title}">Confirm permission change</h3>
@@ -74,7 +74,7 @@ export const dialogAdditionalExamples = [
   {
     title: 'Sheet placement',
     markup: `<sil-button data-preview-action="show" data-preview-target="sil-dialog">Open sheet</sil-button>
-<sil-dialog placement="sheet" size="lg" title="Project details">
+<sil-dialog placement="sheet" size="lg" label="Project details">
   <div style="${dialogStyles.layout}">
     <div style="${dialogStyles.header}">
       <h3 style="${dialogStyles.title}">Project details</h3>
@@ -85,7 +85,7 @@ export const dialogAdditionalExamples = [
         <div style="${dialogStyles.identity}"><sil-icon name="folder" tile></sil-icon><div><strong>Design System</strong><p style="${dialogStyles.description}">Studio North / Projects</p></div></div>
         <sil-badge variant="info">In progress</sil-badge>
       </div>
-      ${dialogDetails([['Release','v1.1.0'], ['Owner','Olivia Chen'], ['Target date','24 December'], ['Environment','Staging']])}
+      ${dialogDetails([['Release','v1.1.1'], ['Owner','Olivia Chen'], ['Target date','24 December'], ['Environment','Staging']])}
       <sil-progress value="76" label="Release readiness" show-value></sil-progress>
     </div>
     <div style="${dialogStyles.row}">
@@ -99,7 +99,7 @@ export const dialogAdditionalExamples = [
   {
     title: 'Multiple views',
     markup: `<sil-button data-preview-action="show" data-preview-target="sil-dialog">Open review</sil-button>
-<sil-dialog size="md" view="summary" title="Review deployment">
+<sil-dialog size="md" view="summary" label="Review deployment">
   <sil-dialog-view name="summary">
     <div style="${dialogStyles.layout}">
       <div style="${dialogStyles.header}">
@@ -107,8 +107,8 @@ export const dialogAdditionalExamples = [
         <p style="${dialogStyles.description}">Check the release details and verification status before publishing.</p>
       </div>
       <div style="${dialogStyles.panel}">
-        <div style="${dialogStyles.row}"><strong>Design System v1.1.0</strong><sil-badge variant="success">Checks passed</sil-badge></div>
-        ${dialogDetails([['Environment','Production'], ['Region','Europe – Frankfurt'], ['Source','release/1.1.0']])}
+        <div style="${dialogStyles.row}"><strong>Design System v1.1.1</strong><sil-badge variant="success">Checks passed</sil-badge></div>
+        ${dialogDetails([['Environment','Production'], ['Region','Europe – Frankfurt'], ['Source','release/1.1.1']])}
         <sil-progress value="100" label="Verification complete" show-value></sil-progress>
       </div>
       <div style="${dialogStyles.actions}">
@@ -124,7 +124,7 @@ export const dialogAdditionalExamples = [
         <p style="${dialogStyles.description}">The new version will be available to all customers once deployment completes.</p>
       </div>
       <div style="${dialogStyles.panel}">
-        ${dialogDetails([['Release','v1.1.0'], ['Destination','Production'], ['Rollback','Previous stable release']])}
+        ${dialogDetails([['Release','v1.1.1'], ['Destination','Production'], ['Rollback','Previous stable release']])}
       </div>
       <sil-alert variant="info" title="Ready to deploy" description="Build verification and health checks have completed successfully."></sil-alert>
       <div style="${dialogStyles.actions}">

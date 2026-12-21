@@ -46,10 +46,10 @@ test('getting started uses the minimal shared sidebar and copyable setup', async
   await expect(page.locator('.catalog-detail-section')).toHaveCount(3);
   await page.screenshot({path: testInfo.outputPath('getting-started.png')});
   const installation = page.locator('#installation');
-  await expect(installation.locator('pre')).toContainText('npm install silica-ui@1.1.0');
+  await expect(installation.locator('pre')).toContainText('npm install silica-ui@1.1.1');
   await installation.getByRole('button', {name:'pnpm', exact:true}).click();
   await installation.getByRole('button', {name:'Copy code'}).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add silica-ui@1.1.0');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add silica-ui@1.1.1');
   const usage = page.locator('#usage');
   for (const [framework, expected] of [['HTML / JS', 'silica-ui/register/button'], ['React', 'silica-ui/react'], ['Vue', 'silica-ui/vue'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
     await usage.getByRole('button', {name:framework, exact:true}).click();

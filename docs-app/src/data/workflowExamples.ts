@@ -24,8 +24,8 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   {
     id: 'dashboard-table',
     title: 'Analytics dashboard',
-    description: 'A SaaS analytics overview with revenue and customer metrics, interactive charts and a searchable customer table.',
-    components: ['avatar', 'badge', 'breadcrumb', 'button', 'card', 'line-chart', 'ring-chart', 'progress', 'table', 'toast'],
+    description: 'A SaaS analytics overview with revenue metrics, accessible chart data, contextual reporting details and an integrated paginated customer table.',
+    components: ['avatar', 'badge', 'breadcrumb', 'button', 'card', 'line-chart', 'ring-chart', 'progress', 'table', 'pagination', 'popover', 'toast'],
     markup: `<div style="${surface}">
   <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)">
     <div style="display:flex;align-items:center;gap:10px">
@@ -37,13 +37,16 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   <div style="${row}">
     <div>
       <sil-breadcrumb aria-label="Dashboard location">
-        <sil-breadcrumb-item value="analytics">Analytics</sil-breadcrumb-item>
+        <sil-breadcrumb-item value="analytics" icon="grid">Analytics</sil-breadcrumb-item>
         <sil-breadcrumb-item current>Overview</sil-breadcrumb-item>
       </sil-breadcrumb>
       <h2 style="${heading};margin-top:8px">Business overview</h2>
       <p style="${muted}">Track growth across your subscription business.</p>
     </div>
-    <sil-button size="sm" variant="secondary" data-preview-action="notify-async" data-preview-target="sil-toast-stack" data-preview-message="Preparing analytics report" data-preview-result="Analytics report ready" data-preview-description="Your sample report is ready.">Export report</sil-button>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <sil-popover label="Reporting details" align="end"><strong>Subscription metrics</strong><p style="${muted}">Revenue and customer counts use sample monthly reporting data.</p></sil-popover>
+      <sil-button size="sm" variant="secondary" data-preview-action="notify-async" data-preview-target="sil-toast-stack" data-preview-message="Preparing analytics report" data-preview-result="Analytics report ready" data-preview-description="Your sample report is ready.">Export report</sil-button>
+    </div>
   </div>
   <div style="${columns(178)}">
     ${metric('Monthly revenue', '$48,250', 'vs. previous month', '+12.4%')}
@@ -76,8 +79,8 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   {
     id: 'settings-page',
     title: 'SaaS workspace settings',
-    description: 'A complete workspace administration screen with editable preferences, subscription details and team management.',
-    components: ['avatar', 'badge', 'card', 'input', 'select', 'radio', 'switch', 'button', 'tabs', 'table', 'snackbar'],
+    description: 'A complete workspace administration screen with editable preferences, collapsible privacy controls, copyable workspace details and subscription management.',
+    components: ['avatar', 'badge', 'card', 'input', 'select', 'radio', 'switch', 'button', 'tabs', 'table', 'snackbar', 'copy-button', 'divider', 'collapsible'],
     markup: `<div style="${surface}">
   <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)">
     <div style="display:flex;gap:10px;align-items:center"><sil-avatar name="Studio North"></sil-avatar><div><strong>Studio North</strong><div style="${muted}">Workspace settings</div></div></div>
@@ -88,7 +91,7 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
     <sil-tab-panel value="general" label="General">
       <div style="${grid};padding-top:8px">
         <section style="${panel}">
-          <div><strong>Workspace profile</strong><p style="${muted}">Your workspace identity and default location.</p></div>
+          <div style="${row}"><div><strong>Workspace profile</strong><p style="${muted}">Your workspace identity and default location.</p></div><sil-copy-button size="sm" value="studio-north" label="Copy workspace ID"></sil-copy-button></div>
           <div style="${columns(350)}">
             <sil-input label="Workspace name" value="Studio North"></sil-input>
             <sil-input label="Workspace URL" value="studio-north"></sil-input>
@@ -102,7 +105,9 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
           <strong>Notifications &amp; privacy</strong>
           <div style="${grid}">
             <div style="${row}"><div><strong style="font-size:13px">Product updates</strong><p style="${muted}">Receive news about feature releases.</p></div><sil-switch style="width:auto" checked aria-label="Product updates"></sil-switch></div>
-            <div style="${row};${divider}"><div><strong style="font-size:13px">Usage telemetry</strong><p style="${muted}">Share anonymous diagnostic data.</p></div><sil-switch style="width:auto" aria-label="Usage telemetry"></sil-switch></div>
+            <sil-collapsible heading="Advanced privacy settings" open>
+              <div style="${row}"><div><strong style="font-size:13px">Usage telemetry</strong><p style="${muted}">Share anonymous diagnostic data.</p></div><sil-switch style="width:auto" aria-label="Usage telemetry"></sil-switch></div>
+            </sil-collapsible>
           </div>
           <div style="display:flex;justify-content:flex-end;width:100%">
             <sil-button variant="accent" data-preview-action="notify" data-preview-target="sil-snackbar" data-preview-message="Workspace settings saved">Save changes</sil-button>
@@ -123,6 +128,7 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
         <sil-card size="sm">
           <div style="${row}"><div><strong>Current subscription</strong><div style="font-size:28px;font-weight:600;margin-top:10px">$99<span style="${muted}"> / month</span></div><p style="${muted}">Includes 10 seats and unlimited projects.</p></div><sil-badge variant="success">Active</sil-badge></div>
         </sil-card>
+        <sil-divider label="Available plans"></sil-divider>
         <sil-card size="sm">
           <strong slot="header">Choose your plan</strong>
           <sil-radio-group name="plan" label="Subscription plan" value="team"><sil-radio value="starter">Starter — $29/mo</sil-radio><sil-radio value="team">Team — $99/mo</sil-radio><sil-radio value="business">Business — $249/mo</sil-radio></sil-radio-group>
@@ -137,8 +143,8 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   {
     id: 'profile-onboarding',
     title: 'Organization onboarding',
-    description: 'A guided setup journey with organization details, security preferences and a final review.',
-    components: ['avatar', 'badge', 'stepper', 'input', 'select', 'switch', 'button', 'toast'],
+    description: 'A guided setup journey with organization details, security preferences and a timeline of completed setup steps.',
+    components: ['avatar', 'badge', 'stepper', 'input', 'select', 'switch', 'button', 'toast', 'timeline'],
     markup: `<div style="${surface}">
   <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)"><div style="display:flex;gap:10px;align-items:center"><sil-avatar name="Northstar"></sil-avatar><strong>Northstar</strong></div><sil-badge variant="info">Workspace setup</sil-badge></div>
   <div><h2 style="${heading}">Create your organization</h2><p style="${muted}">Set up a shared space for your team in three steps.</p></div>
@@ -161,6 +167,7 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
     </sil-step-panel>
     <sil-step-panel step-id="review">
       <div style="${grid}"><strong>You're ready to start</strong><p style="${muted}">Review your settings and create a workspace for your team.</p>
+        <sil-timeline compact items='[{"title":"Organization details","status":"success"},{"title":"Security preferences","status":"success"},{"title":"Create workspace","status":"accent"}]'></sil-timeline>
         <div style="${row}"><sil-badge variant="success">Setup ready</sil-badge><sil-button variant="accent" data-preview-action="notify" data-preview-target="sil-toast-stack" data-preview-message="Organization created">Complete setup</sil-button></div>
       </div>
     </sil-step-panel>
@@ -172,8 +179,8 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   {
     id: 'form-validation',
     title: 'Project intake form',
-    description: 'A realistic package publishing form with required fields, project metadata, license selection and native validation.',
-    components: ['badge', 'input', 'textarea', 'radio', 'checkbox', 'button'],
+    description: 'A realistic package publishing form demonstrating native validation, form-associated Select and Button, and reset behavior.',
+    components: ['badge', 'input', 'textarea', 'radio', 'checkbox', 'button', 'select'],
     markup: `<div style="${surface}">
   <div style="${row}"><div><h2 style="${heading}">Publish a package</h2><p style="${muted}">Add a package to your organization registry.</p></div><sil-badge variant="info">Draft</sil-badge></div>
   <form data-preview-form style="${grid};gap:16px">
@@ -192,36 +199,24 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
     <section style="${panel}">
       <div><strong>Distribution</strong><p style="${muted}">Choose access and the support license.</p></div>
       <div style="${grid}">
+        <sil-select name="registry" value="public" required aria-label="Registry visibility"><option value="public">Public registry</option><option value="private">Private registry</option></sil-select>
         <sil-radio-group name="plan" label="Support license" value="team"><sil-radio value="oss">MIT Open Source</sil-radio><sil-radio value="team">Team Support</sil-radio></sil-radio-group>
         <sil-checkbox name="terms" value="accepted" required>I confirm the package details</sil-checkbox>
       </div>
     </section>
     <div style="${row}"><span style="${muted}">Required fields must be completed before publishing.</span><div style="display:flex;gap:8px;flex-wrap:wrap">
-      <sil-button type="reset" variant="default" data-preview-action="reset" data-preview-target="form[data-preview-form]">Reset form</sil-button>
-      <sil-button type="submit" variant="accent" data-preview-action="submit" data-preview-target="form[data-preview-form]">Publish package</sil-button>
+      <sil-button type="reset" variant="default">Reset form</sil-button>
+      <sil-button type="submit" variant="accent">Publish package</sil-button>
     </div></div>
     <pre data-preview-output hidden style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px;border:1px solid var(--sil-line);border-radius:var(--sil-radius-sm);font-size:12px"></pre>
   </form>
 </div>`,
   },
   {
-    id: 'auth-flow',
-    title: 'Authentication',
-    description: 'A desktop sign-in and registration experience with validation and password strength feedback. Scroll horizontally on smaller screens.',
-    components: ['login', 'avatar', 'badge', 'input', 'button', 'checkbox'],
-    markup: `<div style="${surface};gap:20px">
-  <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)"><div style="display:flex;gap:10px;align-items:center"><sil-avatar name="Studio North"></sil-avatar><strong>Studio North</strong></div><sil-badge variant="success">Secure access</sil-badge></div>
-  <div role="region" aria-label="Desktop authentication preview" style="width:100%;min-width:0;max-width:900px;margin:auto;overflow-x:auto;overscroll-behavior-inline:contain;direction:rtl;scrollbar-width:thin">
-    <sil-login style="width:100%;min-width:600px;max-width:900px;direction:ltr" login-title="Welcome back" login-accent="to Studio North" login-intro="Sign in to access your projects and collaborate with your team." register-title="Create your account" register-accent="Get started" allow-register show-strength min-password-length="8" demo-preview></sil-login>
-  </div>
-  <div style="${muted};text-align:center">Studio North · Workspace access</div>
-</div>`,
-  },
-  {
     id: 'modal-notifications',
     title: 'Infrastructure management',
-    description: 'Manage an infrastructure resource with a multi-step archive confirmation, export progress and feedback.',
-    components: ['avatar', 'badge', 'card', 'progress', 'button', 'dialog', 'alert', 'toast', 'snackbar'],
+    description: 'Manage an infrastructure resource with an activity timeline, copyable command snippets, accessible multi-view dialogs and export feedback.',
+    components: ['avatar', 'badge', 'card', 'progress', 'button', 'dialog', 'alert', 'toast', 'snackbar', 'timeline', 'code-block', 'copy-button'],
     markup: `<div style="${surface}">
   <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)"><div style="display:flex;gap:10px;align-items:center"><sil-avatar name="Northstar Cloud"></sil-avatar><strong>Northstar Cloud</strong></div><sil-badge variant="success">Operational</sil-badge></div>
   <div style="${row}"><div><h2 style="${heading}">Staging compute node</h2><p style="${muted}">node-stg-02 · eu-west-1 · Ubuntu 24.04</p></div><sil-button variant="default" data-preview-action="notify-async" data-preview-target="sil-toast-stack">Export tokens</sil-button></div>
@@ -234,7 +229,17 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
     <div style="${row}"><div><strong style="font-size:13px">Verify snapshot</strong><p style="${muted}">Check your latest recovery point.</p></div><sil-button variant="default" data-preview-action="notify" data-preview-target="sil-snackbar" data-preview-message="Snapshot verified">Verify snapshot</sil-button></div>
     <div style="${row};${divider}"><div><strong style="font-size:13px">Archive node</strong><p style="${muted}">Drain traffic and remove this node from the active fleet.</p></div><sil-button variant="danger" data-preview-action="show" data-preview-target="sil-dialog">Review archive</sil-button></div>
   </section>
-  <sil-dialog view="summary" size="md" title="Archive staging node?">
+  <div style="${columns(250)};align-items:start">
+    <sil-card size="sm">
+      <strong slot="header">Recent maintenance</strong>
+      <sil-timeline compact items='[{"title":"Snapshot verified","time":"10:42","status":"success"},{"title":"Health check passed","time":"10:15","status":"success"},{"title":"Node provisioned","time":"09:00"}]'></sil-timeline>
+    </sil-card>
+    <sil-card size="sm">
+      <strong slot="header">Inspect resource</strong>
+      <sil-code-block filename="Terminal" language="bash" code="kubectl describe node node-stg-02" wrap></sil-code-block>
+    </sil-card>
+  </div>
+  <sil-dialog view="summary" size="md" label="Archive staging node?">
     <sil-dialog-view name="summary">
       <div style="${dialogStyles.layout}">
         <div style="${dialogStyles.header}">
@@ -271,6 +276,32 @@ export const WORKFLOW_EXAMPLES: WorkflowExample[] = [
   </sil-dialog>
   <sil-toast-stack position="bottom-right"></sil-toast-stack>
   <sil-snackbar></sil-snackbar>
+</div>`,
+  },
+  {
+    id: 'support-workspace',
+    title: 'AI & support workspace',
+    description: 'A support desk with a local chat, selectable queue, AI composer options and an expandable tool trace. Messages and prompt options are available for integration with an application backend.',
+    components: ['avatar', 'badge', 'menu', 'chat', 'prompt-input', 'reasoning', 'tool-call', 'kbd', 'code-block'],
+    markup: `<div style="${surface}">
+  <div style="${row};padding-bottom:14px;border-bottom:1px solid var(--sil-line)">
+    <div style="display:flex;align-items:center;gap:10px"><sil-avatar name="Silica Support" tone="accent"></sil-avatar><div><strong>Support workspace</strong><div style="${muted}">Customer requests</div></div></div>
+    <sil-badge variant="success">Online</sil-badge>
+  </div>
+  <div style="${row}"><div><h2 style="${heading}">Customer support</h2><p style="${muted}">Review a conversation and draft a response.</p></div>
+    <sil-menu label="Support queue" items='[{"value":"general","label":"General support","icon":"message-circle"},{"value":"billing","label":"Billing"},{"value":"technical","label":"Technical assistance"}]'></sil-menu>
+  </div>
+  <div style="${columns(300)};align-items:start">
+    <sil-chat mode="inline" title="Studio North" agent-name="Silica Support" presence="online" allow-attachments show-rating
+      style="--sil-chat-height:440px" messages='[{"sender":"agent","text":"Hi! How can we help you today?","timestamp":"10:30"},{"sender":"user","text":"How can I invite teammates?","timestamp":"10:31","status":"read"}]' quick-replies='["Project setup","Billing help"]'></sil-chat>
+    <section style="${panel}">
+      <div style="${row}"><strong>Response assistant</strong><sil-kbd keys="Enter" size="sm"></sil-kbd></div>
+      <sil-reasoning label="Context reviewed" duration="2s" text="Reviewed the workspace permissions and team invitation options." open></sil-reasoning>
+      <sil-tool-call name="getWorkspace" title="Look up workspace" status="success" duration="0.3s" input='{"workspace":"studio-north"}' output='{"canInvite":true}'></sil-tool-call>
+      <sil-prompt-input placeholder="Draft a response..." model="silica" models='[{"value":"silica","label":"Silica"},{"value":"fast","label":"Fast"}]' allow-attachments show-reasoning show-web-search show-deep-research show-settings show-tokens context-limit="8192"></sil-prompt-input>
+      <sil-code-block filename="support.jsx" language="javascript" wrap code="import { SilChat } from &apos;silica-ui/react&apos;;"></sil-code-block>
+    </section>
+  </div>
 </div>`,
   },
 ];

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-r
 import 'silica-ui/register';
 import { ArrowRightIcon } from '../components/Icons';
 import { DocumentationShell } from '../components/DocumentationShell';
-import { CATALOG, CATALOG_ALIASES, CATALOG_CATEGORIES, catalogMatches, type CatalogComponent } from '../data/catalog';
+import { CATALOG, CATALOG_ALIASES, CATALOG_CATEGORIES, CATALOG_VERSION, catalogMatches, type CatalogComponent } from '../data/catalog';
 import { componentApi } from '../data/catalogApi';
 import { CatalogCode, ExampleCard, FrameworkCode, PackageInstall } from '../components/DocumentationPreview';
 import { usePageMeta } from '../utils/seo';
@@ -23,7 +23,7 @@ function Overview({ query }: { query: string }) {
     <main className="catalog-overview" id="catalog-main">
       <div className="catalog-page-intro">
         <h1>Components</h1>
-        <p>Browse by category to find component documentation, live examples and API references.</p>
+        <p>{CATALOG.length} component families, including {CATALOG.filter(entry => entry.newInRelease).length} new in v{CATALOG_VERSION}. Browse live examples and API references. This release adds native form support, expanded AI composer tools, improved navigation and charts, lightweight native motion, and zero library runtime dependencies.</p>
       </div>
       <div className="catalog-filter-row" role="group" aria-label="Filter by category">
         {['All', ...CATALOG_CATEGORIES].map(item => (
@@ -41,7 +41,7 @@ function Overview({ query }: { query: string }) {
               {entries.map(entry => (
                 <li key={entry.id}>
                   <Link to={`/components/${entry.id}`} className="catalog-index-link">
-                    <span className="catalog-index-name">{entry.name}<code>&lt;{entry.tag}&gt;</code></span>
+                    <span className="catalog-index-name">{entry.name}{entry.newInRelease && <small className="catalog-new-label">New</small>}<code>&lt;{entry.tag}&gt;</code></span>
                     <span className="catalog-index-description">{entry.summary}</span>
                     <ArrowRightIcon />
                   </Link>
@@ -84,7 +84,7 @@ function ApiReference({ component }: { component: CatalogComponent }) {
   return (
     <section id="api" className="catalog-detail-section">
       <h2>API reference</h2>
-      <p>Custom elements, properties, events and styling hooks from the 1.1.0 manifest and packaged TypeScript declarations.</p>
+      <p>Custom elements, properties, events and styling hooks from the 1.1.1 manifest and packaged TypeScript declarations.</p>
       {componentApi(component).map(declaration => (
         <div key={declaration.tagName} className="catalog-api-item">
           <div className="catalog-api-heading"><h3><code>&lt;{declaration.tagName}&gt;</code></h3><span>{declaration.name}</span></div>
@@ -118,6 +118,7 @@ function Detail({ component }: { component: CatalogComponent }) {
         <div className="catalog-breadcrumb"><Link to="/components">Components</Link><span>/</span><span>{component.name}</span></div>
         <div className="catalog-page-intro">
           <h1>{component.name}</h1>
+          {component.newInRelease && <span className="catalog-new-label">New in v{CATALOG_VERSION}</span>}
           <p>{component.summary}</p>
           <code className="catalog-tag">&lt;{component.tag}&gt;</code>
         </div>
@@ -150,10 +151,11 @@ export default function ComponentCatalog() {
   const query = params.get('q') ?? '';
   const canonical = CATALOG_ALIASES[slug] ?? slug;
   const component = CATALOG.find(entry => entry.id === canonical);
-  usePageMeta(component?.name ?? (slug ? 'Component not found' : 'Components'), component?.summary ?? 'Explore Silica UI 1.1.0 web components, live examples and framework integration.');
+  usePageMeta(component?.name ?? (slug ? 'Component not found' : 'Components'), component?.summary ?? 'Explore Silica UI 1.1.1 web components, live examples and framework integration.');
   const examplesHash = component && component.examples.length > 1 ? '#examples' : '#usage';
   const oldHashes: Record<string, string> = { '#overview': '', '#basic-usage': '#usage', '#states': examplesHash, '#variants': examplesHash, '#playground': examplesHash, '#props': '#api', '#events': '#api' };
   const canonicalHash = oldHashes[hash] ?? hash;
+  if (slug === 'login') return <Navigate to='/components' replace />;
   if (component && (canonical !== slug || canonicalHash !== hash)) {
     return <Navigate to={{ pathname: `/components/${canonical}`, search, hash: canonicalHash }} replace />;
   }

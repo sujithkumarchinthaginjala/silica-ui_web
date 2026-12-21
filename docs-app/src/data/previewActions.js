@@ -24,10 +24,16 @@ export function bindActions(root) {
       case 'next': target.next(); break;
       case 'previous': target.prev(); break;
       case 'submit':
-        if (target instanceof HTMLFormElement) target.requestSubmit();
+        if (target instanceof HTMLFormElement) {
+          event.preventDefault();
+          target.requestSubmit();
+        }
         break;
       case 'reset':
-        if (target instanceof HTMLFormElement) target.reset();
+        if (target instanceof HTMLFormElement) {
+          event.preventDefault();
+          target.reset();
+        }
         break;
       case 'notify':
         if (target.localName === 'sil-toast-stack') {

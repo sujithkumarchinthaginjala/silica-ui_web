@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { setTheme as applySilicaTheme } from 'silica-ui';
 import { isDocumentationArea } from '../data/documentation';
 
 export type SilicaThemeMode = 'light' | 'dark';
@@ -46,8 +47,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [motionSpeed, setMotionSpeed] = useState<MotionSpeedTier>('0.8');
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.setAttribute('data-theme', catalog ? 'dark' : theme);
+    applySilicaTheme(catalog ? 'dark' : theme);
     try {
       localStorage.setItem(STORAGE_THEME_KEY, theme);
     } catch {

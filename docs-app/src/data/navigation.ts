@@ -217,13 +217,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     title: 'Real-World Examples',
     to: '/examples',
     group: 'Examples',
-    keywords: 'login registration settings profile dashboard table dialog toast form validation',
-  },
-  {
-    title: 'Auth & Validation Flow',
-    to: '/examples#auth-flow',
-    group: 'Examples',
-    keywords: 'login signup password strength email domain validation',
+    keywords: 'settings profile dashboard table dialog toast form validation',
   },
   {
     title: 'Settings & Preferences',
@@ -236,6 +230,12 @@ export const SEARCH_INDEX: SearchEntry[] = [
     to: '/examples#dashboard-table',
     group: 'Examples',
     keywords: 'table filter search checkbox indeterminate selection sheet modal',
+  },
+  {
+    title: 'AI & Support Workspace',
+    to: '/examples#support-workspace',
+    group: 'Examples',
+    keywords: 'chat support prompt composer reasoning tool call menu assistant',
   },
 ];
 
@@ -269,10 +269,10 @@ export const SIDEBAR_STATIC_GROUPS = [
 
 export const EXAMPLES_NAV_ITEMS = [
   { label: 'All Examples', to: '/examples' },
-  { label: 'Login & Registration', to: '/examples#auth-flow' },
   { label: 'Settings & Profile', to: '/examples#settings-page' },
   { label: 'Onboarding Stepper', to: '/examples#profile-onboarding' },
   { label: 'Dashboard & Table Filter', to: '/examples#dashboard-table' },
   { label: 'Dialog & Notifications', to: '/examples#modal-notifications' },
   { label: 'Form Validation', to: '/examples#form-validation' },
+  { label: 'AI & Support Workspace', to: '/examples#support-workspace' },
 ] as const;

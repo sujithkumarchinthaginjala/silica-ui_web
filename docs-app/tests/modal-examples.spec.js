@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('legacy modal URL redirects to live 1.1.0 dialog examples', async ({ page }) => {
+test('legacy modal URL redirects to live 1.1.1 dialog examples', async ({ page }) => {
   await page.goto('/components/modal');
   await expect(page).toHaveURL(/components\/dialog$/);
   const card = page.locator('.catalog-detail > .catalog-example-card');

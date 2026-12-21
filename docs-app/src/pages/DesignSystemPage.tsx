@@ -30,112 +30,88 @@ const themeMarkup = `<sil-card>
   </div>
 </sil-card>`;
 
-const themeOptions = SILICA_THEMES.map(theme => `<option value="${theme.id}">${theme.name}</option>`);
-const options = (indent: number) => themeOptions.map(option => ' '.repeat(indent) + option).join('\n');
-
 const themeSetup: Record<Framework, { language: CodeLanguage; filename: string; code: string }> = {
   'HTML / JS': {
     language: 'html', filename: 'index.html (bundler)',
     code: `<!doctype html>
 <html lang="en" data-theme="dark">
   <body>
-    <sil-select id="theme" value="dark" aria-label="Theme">
-${options(6)}
-    </sil-select>
+    <sil-theme-switch mode="all"
+      themes="light,dark,atelier,nocturne"
+      aria-label="Theme"></sil-theme-switch>
 
     <script type="module">
       import 'silica-ui/tokens.css';
-      import 'silica-ui/register/select';
+      import 'silica-ui/register/theme-switch';
+      import { setTheme } from 'silica-ui';
 
-      const select = document.getElementById('theme');
-      select.addEventListener('sil-select-change', event => {
-        document.documentElement.dataset.theme = event.detail.value;
-      });
+      setTheme('dark');
+      document.querySelector('sil-theme-switch')
+        .addEventListener('sil-theme-change', event => {
+          console.log(event.detail.theme);
+        });
     </script>
   </body>
 </html>`,
   },
   React: {
     language: 'tsx', filename: 'ThemeSwitcher.jsx',
-    code: `import { useEffect, useState } from 'react';
-import { SilSelect } from 'silica-ui/react';
+    code: `import { useEffect } from 'react';
+import { SilThemeSwitch } from 'silica-ui/react';
+import { setTheme } from 'silica-ui';
 import 'silica-ui/tokens.css';
 
 export default function ThemeSwitcher() {
-  const [theme, setTheme] = useState('dark');
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  useEffect(() => { setTheme('dark'); }, []);
 
   return (
-    <SilSelect
-      value={theme}
+    <SilThemeSwitch
+      mode="all"
+      themes={['light', 'dark', 'atelier', 'nocturne']}
       aria-label="Theme"
-      onChange={event => setTheme(event.detail.value)}
-    >
-${options(6)}
-    </SilSelect>
+      onSilThemeChange={event => console.log(event.detail.theme)}
+    />
   );
 }`,
   },
   Vue: {
     language: 'vue', filename: 'ThemeSwitcher.vue',
     code: `<script setup>
-import { onMounted, ref, watch } from 'vue';
-import { SilSelect } from 'silica-ui/vue';
+import { onMounted } from 'vue';
+import { SilThemeSwitch } from 'silica-ui/vue';
+import { setTheme } from 'silica-ui';
 import 'silica-ui/tokens.css';
 
-const theme = ref('dark');
-
-onMounted(() => {
-  watch(theme, value => {
-    document.documentElement.dataset.theme = value;
-  }, { immediate: true });
-});
+onMounted(() => setTheme('dark'));
 </script>
 
 <template>
-  <SilSelect v-model="theme" aria-label="Theme">
-${options(4)}
-  </SilSelect>
+  <SilThemeSwitch mode="all"
+    :themes="['light', 'dark', 'atelier', 'nocturne']"
+    aria-label="Theme"
+  />
 </template>`,
   },
   Angular: {
     language: 'angular', filename: 'theme-switcher.component.ts',
-    code: `import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import 'silica-ui/register/select';
-
-type Theme = 'dark' | 'light' | 'atelier' | 'nocturne';
+    code: `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { setTheme } from 'silica-ui';
+import 'silica-ui/register/theme-switch';
 
 @Component({
   selector: 'app-theme-switcher',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
-    <sil-select [attr.value]="theme" aria-label="Theme"
-      (sil-select-change)="changeTheme($event)">
-${options(6)}
-    </sil-select>
+    <sil-theme-switch mode="all"
+      themes="light,dark,atelier,nocturne"
+      aria-label="Theme">
+    </sil-theme-switch>
   \`,
 })
 export class ThemeSwitcherComponent {
-  private document = inject(DOCUMENT);
-  theme: Theme = 'dark';
-
   constructor() {
-    this.applyTheme(this.theme);
-  }
-
-  changeTheme(event: Event) {
-    const { value } = (event as CustomEvent<{ value: Theme }>).detail;
-    this.applyTheme(value);
-  }
-
-  private applyTheme(theme: Theme) {
-    this.theme = theme;
-    this.document.documentElement.dataset.theme = theme;
+    setTheme('dark');
   }
 }`,
   },
@@ -239,7 +215,7 @@ const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div style="display:gri
 
 export default function DesignSystemPage() {
   const [copied, setCopied] = useState<string | null>(null);
-  usePageMeta('Design system', 'Explore the exact Silica UI 1.1.0 themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
+  usePageMeta('Design system', 'Explore the exact Silica UI 1.1.1 themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
 
   async function copyToken(token: string) {
     try {
@@ -251,7 +227,7 @@ export default function DesignSystemPage() {
   }
 
   return (
-    <DocumentationPage area="design-system" title="Design system" description="The foundations of Silica UI 1.1.0. Explore the packaged themes, semantic design tokens, and interactive component specimens." sections={DESIGN_SECTIONS}>
+    <DocumentationPage area="design-system" title="Design system" description="The foundations of Silica UI 1.1.1. Explore the packaged themes, semantic design tokens, and interactive component specimens." sections={DESIGN_SECTIONS}>
       <section id="theme-overview" className="catalog-detail-section foundation-section">
         <h2>Themes</h2>
         <p>Silica themes share the same component geometry, typography, and interaction patterns. Each palette sets its own surface, text, accent, and status colors through semantic tokens.</p>
@@ -292,7 +268,7 @@ export default function DesignSystemPage() {
 
       <section id="themes" className="catalog-detail-section foundation-section">
         <h2>Theme setup & tokens</h2>
-        <p>Import <code>silica-ui/tokens.css</code> once, then set <code>data-theme</code> on the document root. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne. Set the initial attribute on the HTML element before rendering to avoid a palette flash.</p>
+        <p>Import <code>silica-ui/tokens.css</code> once and initialize the root with <code>setTheme()</code>. The new Theme Switch applies the selected palette and synchronizes with the document automatically. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne.</p>
         <ThemeSetup />
         <p>Use the semantic variables in your own styles so surrounding surfaces respond to the same theme as Silica components.</p>
         <CatalogCode language="css" filename="app.css" code={`body {
@@ -364,7 +340,7 @@ export default function DesignSystemPage() {
 
       <section id="motion" className="catalog-detail-section foundation-section">
         <h2>Motion & transitions</h2>
-        <p>Compare the speed values using the real tab component. Silica also respects the reduced-motion preference.</p>
+        <p>Silica 1.1.1 uses lightweight native motion with zero runtime dependencies. Compare speed values using the tab component. All transitions respect the reduced-motion preference.</p>
         <ExampleCard example={{ title: 'Motion speed comparison', markup: motionMarkup }} wide />
       </section>
 

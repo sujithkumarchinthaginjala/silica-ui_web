@@ -1,32 +1,18 @@
 ﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CheckIcon, ChevronDownIcon, CopyIcon } from './Icons';
-import { SILICA_THEMES, exampleThemeColors, type SilicaThemeId } from '../data/themes';
+import { SilCopyButton, SilThemeSwitch } from './silicaBindings';
+import { exampleThemeColors, type SilicaThemeId } from '../data/themes';
 import { watchThemeSpecimen } from '../utils/exhibitionThemes';
 import { CATALOG_VERSION, type CatalogExample } from '../data/catalog';
 import { FRAMEWORKS, usageCode, type Framework } from '../data/catalogApi';
 import { bindActions } from '../data/previewActions.js';
 import { tokenizeCode, type CodeLanguage } from '../utils/syntaxHighlight';
 function CopyCode({ code }: { code: string }) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setStatus('copied');
-    } catch {
-      setStatus('failed');
-    }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus('idle'), 1800);
-  }
-
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [code]);
   return (
-    <button className="catalog-copy" type="button" onClick={copy} aria-label={status === 'copied' ? 'Copied' : 'Copy code'}>
-      {status === 'copied' ? <CheckIcon /> : <CopyIcon />}
-      <span>{status === 'copied' ? 'Copied' : status === 'failed' ? 'Select to copy' : 'Copy'}</span>
-    </button>
+    <SilCopyButton className="catalog-copy" value={code} size="sm"
+      label={failed ? 'Select to copy' : 'Copy code'} copiedLabel="Copied"
+      onSilCopy={event => setFailed(!event.detail.ok)} />
   );
 }
 
@@ -114,7 +100,7 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
   );
 }
 
-export function ExampleCard({ example, wide, initialTab = 'preview', themeable = false }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
+export function ExampleCard({ example, wide, initialTab = 'preview', themeable = true }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
   const [tab, setTab] = useState<'preview' | 'code'>(initialTab);
   const [theme, setTheme] = useState<SilicaThemeId>('dark');
   return (
@@ -125,12 +111,9 @@ export function ExampleCard({ example, wide, initialTab = 'preview', themeable =
           <button type="button" aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>
         </div>
         {themeable ? (
-          <div className="catalog-theme-select">
-            <select aria-label={`Theme for ${example.title}`} value={theme} onChange={event => setTheme(event.target.value as SilicaThemeId)}>
-              {SILICA_THEMES.map(palette => <option key={palette.id} value={palette.id}>{palette.name}</option>)}
-            </select>
-            <ChevronDownIcon />
-          </div>
+          <SilThemeSwitch className="catalog-theme-switch" mode="all" size="sm" noApply noSync
+            aria-label={`Theme for ${example.title}`} value={theme}
+            onSilThemeChange={event => setTheme(event.detail.theme)} />
         ) : <span className="catalog-preview-theme"><i /> Graphite</span>}
       </div>
       <div hidden={tab !== 'preview'}><Preview markup={example.markup} wide={wide} theme={themeable ? theme : undefined} /></div>

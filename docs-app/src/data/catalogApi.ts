@@ -116,7 +116,7 @@ function formatMarkup(markup: string, framework: 'React' | 'Vue') {
         return `style={${JSON.stringify(styles)}}`;
       }
       if (value === '' && !isData) {
-        // The 1.1.0 toast uses a presence attribute rather than an inline property.
+        // The toast uses a presence attribute rather than an inline property.
         if (node.localName === 'sil-toast' && name === 'inline') return 'inline=""';
         return framework === 'React' ? prop : `:${prop}="true"`;
       }
@@ -125,6 +125,9 @@ function formatMarkup(markup: string, framework: 'React' | 'Vue') {
           JSON.parse(value);
           return framework === 'React' ? `${prop}={${value}}` : `:${prop}='${value}'`;
         } catch { /* The value is a literal string. */ }
+      }
+      if (framework === 'React' && value.includes('\n')) {
+        return `${prop}={${JSON.stringify(value)}}`;
       }
       return `${prop}="${value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
     });
