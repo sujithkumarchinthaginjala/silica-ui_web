@@ -9,6 +9,7 @@ export const START_SECTIONS: DocSection[] = [
 ];
 
 export const DESIGN_SECTIONS: DocSection[] = [
+  { id: 'live-tokens', label: 'Live tokens' },
   { id: 'theme-overview', label: 'Themes' },
   { id: 'colors', label: 'Colors & palettes' },
   { id: 'themes', label: 'Theme setup & tokens' },

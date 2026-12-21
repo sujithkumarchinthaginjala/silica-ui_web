@@ -307,8 +307,12 @@ export const CATALOG_ALIASES: Record<string, string> = {
   dropdown: 'select', toggle: 'switch', modal: 'dialog',
 };
 
-export const catalogMatches = (entry: CatalogComponent, query: string) =>
-  `${entry.name} ${entry.tag} ${entry.category} ${entry.summary} ${Object.entries(CATALOG_ALIASES).filter(([, id]) => id === entry.id).map(([alias]) => alias).join(' ')}`
-    .toLowerCase().includes(query.toLowerCase().trim().replace(/[<>]/g, ''));
+const catalogTags = new Set(CATALOG.map(entry => entry.tag));
 
-
+export function catalogMatches(entry: CatalogComponent, query: string) {
+  const term = query.toLowerCase().trim();
+  const tag = term.slice(1, -1);
+  if (term.startsWith('<') && term.endsWith('>') && catalogTags.has(tag)) return entry.tag === tag;
+  const aliases = Object.entries(CATALOG_ALIASES).filter(([, id]) => id === entry.id).map(([alias]) => alias).join(' ');
+  return `${entry.name} ${entry.tag} ${entry.category} ${entry.summary} ${aliases}`.toLowerCase().includes(term.replace(/[<>]/g, ''));
+}

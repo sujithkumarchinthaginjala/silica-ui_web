@@ -6,6 +6,7 @@ import { ExternalLinkIcon, MenuIcon, SearchIcon } from './Icons';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { SilicaLogoMark } from './SilicaLogoMark';
 import '../styles/component-catalog.css';
+import '../styles/documentation-drawing.css';
 
 interface ShellProps {
   area: DocumentationArea;
@@ -62,7 +63,7 @@ export function DocumentationShell({ area, children, query: controlledQuery, set
   }, [pathname, hash, open, query]);
 
   return (
-    <div className="component-catalog" data-theme="dark">
+    <div className="component-catalog documentation-drawing" data-theme="dark">
       <a className="catalog-skip" href="#catalog-main">Skip to content</a>
       <aside className="catalog-sidebar">
         <div className="catalog-sidebar-brand">

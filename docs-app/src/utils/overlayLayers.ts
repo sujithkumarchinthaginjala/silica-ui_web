@@ -44,9 +44,11 @@ function observePanel(host: HTMLElement, panel: HTMLElement) {
 
   function update() {
     frame = 0;
+    const panelStyle = getComputedStyle(panel);
+    // Inline panels scroll with their section and need no viewport positioning.
     const open = host.isConnected && !host.closest('[inert], [hidden]') &&
-      !panel.hidden && panel.getClientRects().length > 0 &&
-      getComputedStyle(panel).visibility !== 'hidden';
+      !panel.hidden && panelStyle.position !== 'static' &&
+      panelStyle.visibility !== 'hidden' && panel.getClientRects().length > 0;
 
     host.toggleAttribute(openAttribute, open);
     if (!open) {

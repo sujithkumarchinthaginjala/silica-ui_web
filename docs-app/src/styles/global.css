@@ -10,6 +10,12 @@
   border-radius: var(--sil-radius-card);
 }
 
+/* Keep field focus on the control border instead of adding an outer ring. */
+:where(sil-input, sil-textarea, sil-input-group, sil-number-field, sil-tag-input, sil-combobox, sil-otp, sil-prompt-input) {
+  --sil-focus: var(--sil-text);
+  --sil-focus-shadow: inset 0 0 0 1px var(--sil-focus);
+}
+
 *,
 *::before,
 *::after {

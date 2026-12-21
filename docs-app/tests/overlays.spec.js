@@ -95,15 +95,15 @@ test('date, time and country-code input popovers remain onscreen', async ({ page
   }
 });
 
-test('homepage dropdown escapes its always-visible gallery card', async ({ page }) => {
+test('homepage select exposes the expanded state and stays in the viewport', async ({ page }) => {
   await page.setViewportSize({width: 1440, height: 800});
   await page.goto('/');
-  const card = page.locator('.bia-case-card[data-demo="dropdown"]');
-  await card.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
-  const select = card.locator('sil-select');
-  await select.locator('[part="trigger"]').click();
+  const exhibit = page.getByRole('region', { name: 'Component exhibit' });
+  await exhibit.getByRole('button', { name: 'Select', exact: true }).click();
+  const select = exhibit.locator('sil-select');
+  await exhibit.getByRole('button', { name: 'Expand options' }).click();
   await expect(select).toHaveAttribute('data-site-overlay-open', '');
-  await expect(card).toHaveCSS('overflow', 'visible');
+  await expect(exhibit.getByLabel('Current state')).toHaveText('Expanded');
   await expectOnscreen(select.locator('[part="menu"]'));
   await select.getByRole('option', {name: /Business/}).click();
   await expect.poll(() => select.evaluate(el => el.value)).toBe('business');

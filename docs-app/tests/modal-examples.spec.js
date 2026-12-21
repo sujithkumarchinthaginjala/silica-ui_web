@@ -36,19 +36,18 @@ for (const width of [390, 1440]) {
   test('the exhibition dialog has meaningful content and stays in the viewport at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    const card = page.locator('[data-demo=modal]');
-    await card.scrollIntoViewIfNeeded();
-    await card.locator('sil-button').filter({ hasText: 'Open dialog' }).click();
-    const dialog = card.locator('sil-dialog');
+    const exhibit = page.getByRole('region', { name: 'Component exhibit' });
+    await exhibit.getByRole('button', { name: 'Dialog', exact: true }).click();
+    await exhibit.getByRole('button', { name: 'Unsaved changes' }).click();
+    const dialog = exhibit.locator('sil-dialog');
     await expect(dialog).toHaveAttribute('open', '');
-    await expect(dialog.locator('dl')).toContainText('Primary region');
-    await expect(dialog.locator('dl')).toContainText('Project visibility');
+    await expect(dialog.getByText('Save your changes?')).toBeVisible();
     await expect.poll(() => dialog.locator('[part=surface]').evaluate(el => {
       const box = el.getBoundingClientRect();
       return box.width > 0 && box.height > 0 && box.left >= -1 && box.top >= -1 &&
         box.right <= window.innerWidth + 1 && box.bottom <= window.innerHeight + 1;
     })).toBe(true);
-    await dialog.locator('sil-button').filter({ hasText: 'Cancel' }).click();
+    await dialog.locator('sil-button').filter({ hasText: 'Discard' }).click();
     await expect(dialog).not.toHaveAttribute('open', '');
   });
 }

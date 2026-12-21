@@ -105,9 +105,9 @@ function Detail({ component }: { component: CatalogComponent }) {
   const previous = CATALOG[index - 1];
   const next = CATALOG[index + 1];
   const sections = [
-    { label: 'Installation', id: 'installation' },
-    { label: 'Usage', id: 'usage' },
     ...(component.examples.length > 1 ? [{ label: 'Examples', id: 'examples' }] : []),
+    { label: 'Usage', id: 'usage' },
+    { label: 'Installation', id: 'installation' },
     { label: 'API reference', id: 'api' },
   ];
   const neighboringLink = (item: CatalogComponent | undefined, direction: 'Previous' | 'Next'): ReactNode =>
@@ -123,16 +123,16 @@ function Detail({ component }: { component: CatalogComponent }) {
           <code className="catalog-tag">&lt;{component.tag}&gt;</code>
         </div>
         <ExampleCard example={component.examples[0]} wide={component.wide} />
-        <Installation component={component} />
+        {component.examples.length > 1 && <section id="examples" className="catalog-detail-section">
+          <h2>Examples</h2>
+          {component.examples.slice(1).map(example => <div className="catalog-example-section" key={example.title}><h3>{example.title}</h3>{example.description && <p>{example.description}</p>}<ExampleCard example={example} wide={component.wide} /></div>)}
+        </section>}
         <section id="usage" className="catalog-detail-section">
           <h2>Usage</h2>
           <p>Choose your framework. The HTML and JavaScript option uses native custom elements with per-component registration; React and Vue use the library adapters.</p>
           <FrameworkCode markup={component.examples[0].markup} />
         </section>
-        {component.examples.length > 1 && <section id="examples" className="catalog-detail-section">
-          <h2>Examples</h2>
-          {component.examples.slice(1).map(example => <div className="catalog-example-section" key={example.title}><h3>{example.title}</h3>{example.description && <p>{example.description}</p>}<ExampleCard example={example} wide={component.wide} /></div>)}
-        </section>}
+        <Installation component={component} />
         <ApiReference component={component} />
         <div className="catalog-pagination">{neighboringLink(previous, 'Previous')}{neighboringLink(next, 'Next')}</div>
       </main>

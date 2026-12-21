@@ -2,10 +2,14 @@
 import { Link } from 'react-router-dom';
 import { InstallButton } from '../components/Header';
 import { HeroSection } from '../components/HeroSection';
-import { ComponentsMasonryGallery } from '../components/ComponentsMasonryGallery';
+import { ComponentExhibit } from '../components/ComponentExhibit';
+import { ComponentWorkflowDemo } from '../components/ComponentWorkflowDemo';
 import { usePageMeta } from '../utils/seo';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { SilicaLogoMark } from '../components/SilicaLogoMark';
+import '../styles/home-shell.css';
+import '../styles/component-catalog.css';
+import '../styles/component-exhibit.css';
 
 export default function HomePage() {
   usePageMeta(
@@ -28,7 +32,8 @@ export default function HomePage() {
 
       <main className="home-drafting-shell">
         <HeroSection />
-        <ComponentsMasonryGallery />
+        <ComponentExhibit />
+        <ComponentWorkflowDemo />
       </main>
 
       <Footer />

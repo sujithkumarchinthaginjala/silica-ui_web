@@ -4,7 +4,8 @@ import { DocumentationPage } from '../components/DocumentationShell';
 import { CatalogCode, ExampleCard, Preview } from '../components/DocumentationPreview';
 import { DESIGN_SECTIONS } from '../data/documentation';
 import { FRAMEWORKS, type Framework } from '../data/catalogApi';
-import { SILICA_THEMES, type SilicaTheme } from '../data/themes';
+import { exampleThemeColors, SILICA_THEMES, type SilicaTheme, type SilicaThemeId } from '../data/themes';
+import { SilButton, SilInput, SilSwitch } from '../components/silicaBindings';
 import { CopyIcon, CheckIcon } from '../components/Icons';
 import { watchThemeSpecimen } from '../utils/exhibitionThemes';
 import type { CodeLanguage } from '../utils/syntaxHighlight';
@@ -213,6 +214,42 @@ const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div style="display:gri
   </sil-tabs>
 </div>`).join('\n');
 
+function TokenSpecimen() {
+  const surface = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<SilicaThemeId>('dark');
+  const [size, setSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [name, setName] = useState('Northstar');
+  const [saved, setSaved] = useState(false);
+  const controlHeight = { sm: 36, md: 44, lg: 52 }[size];
+  const themeName = SILICA_THEMES.find(item => item.id === theme)?.name;
+  useEffect(() => {
+    if (surface.current) return watchThemeSpecimen(surface.current).disconnect;
+  }, [theme]);
+
+  return (
+    <section id="live-tokens" className="catalog-detail-section">
+      <h2>Live tokens</h2>
+      <div className="foundation-controls">
+        <label>Specimen theme<select value={theme} onChange={event => setTheme(event.target.value as SilicaThemeId)}>
+          {SILICA_THEMES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>
+        <label>Control size<select value={size} onChange={event => setSize(event.target.value as 'sm' | 'md' | 'lg')}>
+          <option value="sm">Small</option><option value="md">Medium</option><option value="lg">Large</option>
+        </select></label>
+      </div>
+      <div className="foundation-live-surface" ref={surface} data-theme={theme} style={exampleThemeColors(theme)}>
+        <SilButton size={size} onSilClick={() => setSaved(true)}>{saved ? 'Saved' : 'Save workspace'}</SilButton>
+        <SilInput label="Workspace" size={size} value={name} onSilInput={event => {
+          setName(event.detail.value);
+          setSaved(false);
+        }} />
+        <SilSwitch size={size}>Updates</SilSwitch>
+      </div>
+      <output className="foundation-live-value">{themeName} ? {controlHeight} px standard control</output>
+    </section>
+  );
+}
+
 export default function DesignSystemPage() {
   const [copied, setCopied] = useState<string | null>(null);
   usePageMeta('Design system', 'Explore the exact Silica UI 1.1.1 themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
@@ -228,6 +265,7 @@ export default function DesignSystemPage() {
 
   return (
     <DocumentationPage area="design-system" title="Design system" description="The foundations of Silica UI 1.1.1. Explore the packaged themes, semantic design tokens, and interactive component specimens." sections={DESIGN_SECTIONS}>
+      <TokenSpecimen />
       <section id="theme-overview" className="catalog-detail-section foundation-section">
         <h2>Themes</h2>
         <p>Silica themes share the same component geometry, typography, and interaction patterns. Each palette sets its own surface, text, accent, and status colors through semantic tokens.</p>

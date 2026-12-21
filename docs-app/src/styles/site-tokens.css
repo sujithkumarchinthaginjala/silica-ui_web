@@ -1,5 +1,14 @@
 /* Silica UI — Compiled Base Theme & Semantic Tokens */
 :root {
+  --site-canvas-dark: #000000;
+  --site-canvas-dots: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  --site-canvas-grid: 24px 24px;
+  --site-surface-dark: #141417;
+  --site-raised-dark: #222226;
+  --site-line-dark: #37373e;
+  --site-text-dark: #f3f2ee;
+  --site-muted-dark: #b7b7bf;
+  --site-accent-dark: #c9bfff;
 
   /* 01 / Chalk (Light) Surface & Chromatic Scale */
   --raw-chalk-canvas: #f2f3f5;

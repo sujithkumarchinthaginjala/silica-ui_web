@@ -1,0 +1,14 @@
+﻿.home-drafting-shell {
+  position: relative;
+  flex: 1;
+  overflow-x: clip;
+  background-color: var(--canvas);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+  background-size: var(--site-canvas-grid);
+  background-position: top center;
+}
+
+html[data-theme="dark"] .home-drafting-shell {
+  background-color: var(--site-canvas-dark);
+  background-image: var(--site-canvas-dots);
+}

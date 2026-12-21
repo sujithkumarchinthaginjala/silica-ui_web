@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [390, 1440]) {
-  test('shared black documentation layout at ' + width, async ({ page, context }, testInfo) => {
+  test('shared dark canvas documentation layout at ' + width, async ({ page, context }, testInfo) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.setViewportSize({ width, height: 900 });
     for (const [route, title] of [['/getting-started', 'Getting started'], ['/components', 'Components'], ['/design-system', 'Design system'], ['/examples', 'Examples']]) {
@@ -9,7 +9,7 @@ for (const width of [390, 1440]) {
       await expect(page.locator('h1')).toHaveText(title);
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expect(page.locator('.component-catalog')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-      await expect(page.locator('.catalog-sidebar')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+      await expect(page.locator('.catalog-sidebar')).toHaveCSS('background-color', 'rgb(11, 11, 14)');
       await expect(page.locator('.site-header')).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if (route !== '/components') await page.screenshot({ path: testInfo.outputPath(title.toLowerCase().replace(' ', '-') + '.png') });
