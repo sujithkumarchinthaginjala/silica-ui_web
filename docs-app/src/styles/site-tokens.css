@@ -117,8 +117,9 @@
   --raw-icon-lg: 18px;
 
   /* Typography */
-  --raw-font-sans: "Inter", system-ui, sans-serif;
-  --raw-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --raw-font-sans: "DM Sans", system-ui, sans-serif;
+  --raw-font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --raw-font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --raw-font-size-xs: 0.6875rem;   /* 11px */
   --raw-font-size-sm: 0.6875rem;   /* 11px small control */
   --raw-font-size-md: 0.75rem;     /* 12px default control */
@@ -174,6 +175,7 @@
 
   /* Typography */
   --font-family-sans: var(--ui-font-sans, var(--raw-font-sans));
+  --font-family-display: var(--ui-font-display, var(--raw-font-display));
   --font-family-mono: var(--ui-font-mono, var(--raw-font-mono));
   --font-size-xs: var(--raw-font-size-xs);
   --font-size-sm: var(--ui-control-font-size-sm, var(--raw-font-size-sm));

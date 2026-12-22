@@ -26,10 +26,11 @@
 }
 .workflow-demo-frame > header h2 {
   margin: 0;
+  font-family: var(--font-family-display);
   font-size: clamp(44px, 8vw, 110px);
   font-weight: 620;
-  line-height: .91;
-  letter-spacing: -.085em;
+  line-height: .94;
+  letter-spacing: -.04em;
 }
 
 .workflow-demo-layout {

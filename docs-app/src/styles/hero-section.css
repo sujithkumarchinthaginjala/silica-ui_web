@@ -71,7 +71,7 @@
 .water-hero-title {
   position: relative;
   margin: 0;
-  font-family: var(--font-family-sans);
+  font-family: var(--font-family-display);
   font-weight: 700;
   font-size: clamp(3.5rem, 16.2vw, 15.25rem);
   line-height: 0.84;

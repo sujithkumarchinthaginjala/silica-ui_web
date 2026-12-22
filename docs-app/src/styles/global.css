@@ -1,6 +1,7 @@
-﻿:root, [data-theme] {
-  --ui-font-sans: "Inter", system-ui, sans-serif;
-  --ui-font-mono: "JetBrains Mono", ui-monospace, monospace;
+:root, [data-theme] {
+  --ui-font-sans: "DM Sans", system-ui, sans-serif;
+  --ui-font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --ui-font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --sil-font-sans: var(--ui-font-sans);
   --sil-font-mono: var(--ui-font-mono);
 }

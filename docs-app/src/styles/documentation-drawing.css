@@ -1,4 +1,4 @@
-﻿.component-catalog.documentation-drawing {
+.component-catalog.documentation-drawing {
   --catalog-bg: var(--site-canvas-dark);
   --catalog-surface: var(--site-surface-dark);
   --catalog-raised: var(--site-raised-dark);
@@ -45,10 +45,11 @@
 }
 
 .documentation-drawing :is(.catalog-overview, .catalog-detail) .catalog-page-intro h1 {
+  font-family: var(--font-family-display);
   font-size: clamp(42px, 7vw, 106px);
   font-weight: 650;
-  line-height: .94;
-  letter-spacing: -.085em;
+  line-height: .96;
+  letter-spacing: -.04em;
   color: var(--catalog-text);
   overflow-wrap: anywhere;
 }

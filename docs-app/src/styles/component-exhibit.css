@@ -1,4 +1,4 @@
-﻿.component-exhibit {
+.component-exhibit {
   --drawing-ink: var(--site-text-dark);
   --drawing-surface: var(--site-surface-dark);
   --drawing-muted: var(--site-muted-dark);
@@ -31,12 +31,26 @@
 
 .exhibit-header { padding-bottom: 12px; border-bottom: 1px solid var(--drawing-ink); }
 .component-exhibit :is(p, h2, h3) { margin: 0; }
-.component-exhibit :is(button, input, select) { color: inherit; font: inherit; }
-.component-exhibit :is(button, input, select, a):focus-visible { outline: 2px solid var(--site-accent-dark); outline-offset: 2px; }
-.exhibit-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 25%); }
+.component-exhibit :is(button, a) { color: inherit; font: inherit; }
+.component-exhibit :is(button, a):focus-visible { outline: 2px solid var(--site-accent-dark); outline-offset: 2px; }
+
+.exhibit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
+  align-items: start;
+}
+
 .exhibit-specimen { min-width: 0; padding-right: clamp(16px, 3.5vw, 54px); }
 .exhibit-title { min-height: clamp(118px, 15vw, 210px); padding-block: 14px; align-items: end; }
-.exhibit-title h2 { font-size: clamp(42px, 8vw, 125px); line-height: .92; letter-spacing: -.09em; font-weight: 650; overflow-wrap: anywhere; margin-top: 8px; }
+.exhibit-title h2 {
+  font-family: var(--font-family-display);
+  font-size: clamp(44px, 7.6vw, 120px);
+  line-height: .94;
+  letter-spacing: -.04em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
 .exhibit-title h2, .exhibit-index { scroll-margin-top: 105px; }
 .exhibit-header .exhibit-index-jump { display: none; }
 
@@ -52,7 +66,7 @@
   border-bottom: 1px solid currentColor;
 }
 
-.drawing-link svg, .exhibit-search svg { width: 15px; height: 15px; flex: none; }
+.drawing-link svg { width: 15px; height: 15px; flex: none; }
 .drawing-link:hover { color: var(--site-accent-dark); }
 
 .exhibit-surface {
@@ -60,6 +74,7 @@
   position: relative;
   background: #e7e7df;
   border: 1px solid var(--drawing-rule);
+  border-radius: var(--raw-radius-card);
   isolation: isolate;
   min-width: 0;
 }
@@ -84,12 +99,12 @@
 .exhibit-instrument {
   display: grid;
   place-items: center;
-  min-height: clamp(290px, 36vw, 460px);
+  min-height: clamp(290px, 34vw, 440px);
   padding: clamp(15px, 4vw, 46px);
   min-width: 0;
 }
 
-.exhibit-instrument[data-custom] > :is(sil-input, sil-select) { width: min(100%, 480px); }
+.exhibit-instrument[data-custom] > :is(sil-input, sil-select) { width: min(100%, 460px); }
 .exhibit-large-switch { display: grid; place-items: center; transform: scale(4); }
 .exhibit-large-switch > sil-switch { width: max-content; }
 .exhibit-large-switch sil-switch::part(button) { justify-content: center; gap: 0; }
@@ -111,6 +126,7 @@
 .exhibit-conditions button {
   padding: 7px 10px;
   border: 1px solid var(--drawing-rule);
+  border-radius: var(--raw-radius-sm);
   background: transparent;
   font: 500 11px/1.3 var(--font-family-mono), monospace;
   cursor: pointer;
@@ -118,69 +134,130 @@
 .exhibit-conditions button:hover { border-color: var(--drawing-ink); }
 .exhibit-conditions button[aria-pressed="true"] { color: var(--site-canvas-dark); background: var(--drawing-ink); border-color: var(--drawing-ink); }
 
-.exhibit-example-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
-.exhibit-example-select select, .exhibit-index select {
-  padding: 7px 9px;
-  border: 1px solid var(--drawing-rule);
-  border-radius: 0;
-  background: var(--drawing-surface);
-}
+.exhibit-example-select { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.exhibit-example-select sil-select { min-width: 190px; }
 .component-exhibit .exhibit-summary { color: var(--drawing-muted); font-size: 14px; margin-top: 12px; }
-.exhibit-source {
-  margin: 10px 0 0;
-  max-block-size: 88px;
-  overflow: auto;
-  padding: 9px 12px;
-  border-left: 2px solid var(--drawing-rule);
-  color: var(--drawing-muted);
-  font: 12px/1.55 var(--font-family-mono), monospace;
-}
 
+/* Zero-Scroll 2-Column Numbered Blueprint Index */
 .exhibit-index {
   display: grid;
-  grid-template-rows: auto auto auto minmax(110px, 1fr);
   align-content: start;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 24px 0 0 clamp(12px, 2.2vw, 34px);
+  padding: 24px 0 0 clamp(14px, 2.4vw, 34px);
   border-left: 1px solid var(--drawing-rule);
-  height: clamp(440px, 80dvh, 720px);
+  overflow: visible;
 }
 
-.exhibit-index-heading h3 { font-size: 14px; font-weight: 650; }
-.exhibit-index-heading output { color: var(--drawing-muted); font: 11px var(--font-family-mono), monospace; }
-.exhibit-search { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--drawing-rule); }
-.exhibit-search input { border: 0; background: transparent; width: 100%; min-height: 39px; min-width: 0; font-size: 13px; }
-.exhibit-index select { font-size: 12px; }
-.exhibit-index-list { list-style: none; margin: 0; padding: 0 4px 0 0; overflow: auto; overscroll-behavior: contain; }
-.exhibit-index-list li { border-bottom: 1px solid var(--drawing-rule); }
-.exhibit-index-list button {
+.exhibit-index-heading h3 {
+  font-family: var(--font-family-display);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.exhibit-index-heading output {
+  color: var(--drawing-muted);
+  font: 11px var(--font-family-mono), monospace;
+}
+
+.exhibit-index-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.exhibit-index-controls :is(sil-input, sil-select) {
+  width: 100%;
+  min-width: 0;
+}
+
+.exhibit-blueprint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--drawing-rule);
+}
+
+.exhibit-blueprint-grid li {
+  border-bottom: 1px solid var(--drawing-rule);
+  min-width: 0;
+}
+
+.exhibit-blueprint-grid button {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 38px;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 40px;
   text-align: left;
   border: 0;
   background: transparent;
   cursor: pointer;
-  padding: 6px 9px;
-  font-size: 14px;
+  padding: 8px 6px;
+  font-size: 13px;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.exhibit-index-list button:hover { background: var(--drawing-surface); }
-.exhibit-index-list button[aria-pressed="true"] { background: #242038; color: var(--site-accent-dark); font-weight: 650; }
-.exhibit-index-list button:focus-visible { outline-offset: -2px; }
-.exhibit-no-results { color: var(--drawing-muted); font-size: 13px; }
+
+.exhibit-blueprint-grid button:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.exhibit-blueprint-grid button[aria-pressed="true"] {
+  background: #242038;
+  color: var(--site-accent-dark);
+  font-weight: 600;
+}
+
+.exhibit-bp-num {
+  font: 500 10px/1 var(--font-family-mono), monospace;
+  color: var(--drawing-muted);
+  flex-shrink: 0;
+}
+
+.exhibit-blueprint-grid button[aria-pressed="true"] .exhibit-bp-num {
+  color: var(--site-accent-dark);
+}
+
+.exhibit-bp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exhibit-index-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.exhibit-step-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exhibit-step-readout {
+  font: 500 11px/1 var(--font-family-mono), monospace;
+  color: var(--drawing-muted);
+  min-width: 5.5ch;
+  text-align: center;
+}
+
+.exhibit-no-results { color: var(--drawing-muted); font-size: 13px; padding: 10px 0; }
 .exhibit-dialog { display: grid; gap: 12px; }
 .exhibit-dialog > div { display: flex; gap: 6px; flex-wrap: wrap; }
 
-@media (max-width: 780px) {
+@media (max-width: 960px) {
   .exhibit-header { flex-wrap: wrap; }
   .exhibit-header .exhibit-index-jump { display: inline-flex; order: 3; }
   .exhibit-layout { grid-template-columns: minmax(0, 1fr); }
   .exhibit-specimen { padding-right: 0; }
-  .exhibit-index { height: auto; border: 0; border-top: 1px solid var(--drawing-ink); padding: 18px 0 0; margin-top: 27px; }
-  .exhibit-index-list { max-height: 210px; }
+  .exhibit-index { border: 0; border-top: 1px solid var(--drawing-ink); padding: 20px 0 0; margin-top: 28px; }
   .exhibit-title { min-height: 110px; }
 }
 @media (max-width: 420px) {
@@ -188,8 +265,8 @@
   .exhibit-title .drawing-link { font-size: 11px; }
   .exhibit-instrument { min-height: 230px; }
   .exhibit-large-switch { transform: scale(3); }
+  .exhibit-blueprint-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .exhibit-surface { transition: background-color 200ms ease; }
 }
-
