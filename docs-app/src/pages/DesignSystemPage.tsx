@@ -1,17 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import tokenStyles from 'silica-ui/tokens.css?raw';
+import 'silica-ui/register';
+import { useState } from 'react';
+import { PACKAGE_INFO } from '../constants/packageInfo';
+import { rawValue } from '../data/cssBundles';
 import { DocumentationPage } from '../components/DocumentationShell';
 import { CatalogCode, ExampleCard, Preview } from '../components/DocumentationPreview';
+import { CssBundleImports, CssBundleInventory, CssClassReference } from '../components/CssBundleReference';
 import { DESIGN_SECTIONS } from '../data/documentation';
 import { FRAMEWORKS, type Framework } from '../data/catalogApi';
 import { SILICA_THEMES, type SilicaTheme } from '../data/themes';
 import { CopyIcon, CheckIcon } from '../components/Icons';
-import { watchThemeSpecimen } from '../utils/exhibitionThemes';
 import type { CodeLanguage } from '../utils/syntaxHighlight';
 import { usePageMeta } from '../utils/seo';
-
-const rawTokens = new Map(Array.from(tokenStyles.matchAll(/^\s*(--sil-raw-[\w-]+):\s*([^;]+);/gm), match => [match[1], match[2].trim()]));
-const rawValue = (name: string) => rawTokens.get('--sil-raw-' + name) ?? '';
 
 const COLORS = [
   ['Canvas', 'canvas'], ['Surface', 'surface'], ['Raised', 'raised'], ['Paper', 'paper'],
@@ -24,14 +23,11 @@ const colorToken = (name: string) => ['success', 'warning', 'danger'].includes(n
 const themeMarkup = `<sil-card>
   <strong slot="header">Workspace</strong>
   <sil-input label="Project" value="Silica Studio" size="sm"></sil-input>
-  <div slot="footer" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+  <div slot="footer" class="sil-split sil-gap-2">
     <sil-badge variant="success">Ready</sil-badge>
     <sil-button size="sm" variant="primary">Create</sil-button>
   </div>
 </sil-card>`;
-
-const themeOptions = SILICA_THEMES.map(theme => `<option value="${theme.id}">${theme.name}</option>`);
-const options = (indent: number) => themeOptions.map(option => ' '.repeat(indent) + option).join('\n');
 
 const themeSetup: Record<Framework, { language: CodeLanguage; filename: string; code: string }> = {
   'HTML / JS': {
@@ -39,116 +35,88 @@ const themeSetup: Record<Framework, { language: CodeLanguage; filename: string; 
     code: `<!doctype html>
 <html lang="en" data-theme="dark">
   <body>
-    <sil-select id="theme" value="dark" aria-label="Theme">
-${options(6)}
-    </sil-select>
+    <sil-theme-switch mode="all"
+      themes="light,dark,atelier,nocturne"
+      aria-label="Theme"></sil-theme-switch>
 
     <script type="module">
-      import 'silica-ui/tokens.css';
-      import 'silica-ui/register/select';
+      import 'silica-ui/all.css';
+      import 'silica-ui/register/theme-switch';
+      import { setTheme } from 'silica-ui';
 
-      const select = document.getElementById('theme');
-      select.addEventListener('sil-select-change', event => {
-        document.documentElement.dataset.theme = event.detail.value;
-      });
+      setTheme('dark');
+      document.querySelector('sil-theme-switch')
+        .addEventListener('sil-theme-change', event => {
+          console.log(event.detail.theme);
+        });
     </script>
   </body>
 </html>`,
   },
   React: {
     language: 'tsx', filename: 'ThemeSwitcher.jsx',
-    code: `import { useEffect, useState } from 'react';
-import { SilSelect } from 'silica-ui/react';
-import 'silica-ui/tokens.css';
+    code: `import { useEffect } from 'react';
+import { SilThemeSwitch } from 'silica-ui/react';
+import { setTheme } from 'silica-ui';
+import 'silica-ui/all.css';
 
 export default function ThemeSwitcher() {
-  const [theme, setTheme] = useState('dark');
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  useEffect(() => { setTheme('dark'); }, []);
 
   return (
-    <SilSelect
-      value={theme}
+    <SilThemeSwitch
+      mode="all"
+      themes={['light', 'dark', 'atelier', 'nocturne']}
       aria-label="Theme"
-      onChange={event => setTheme(event.detail.value)}
-    >
-${options(6)}
-    </SilSelect>
+      onSilThemeChange={event => console.log(event.detail.theme)}
+    />
   );
 }`,
   },
   Vue: {
     language: 'vue', filename: 'ThemeSwitcher.vue',
     code: `<script setup>
-import { onMounted, ref, watch } from 'vue';
-import { SilSelect } from 'silica-ui/vue';
-import 'silica-ui/tokens.css';
+import { onMounted } from 'vue';
+import { SilThemeSwitch } from 'silica-ui/vue';
+import { setTheme } from 'silica-ui';
+import 'silica-ui/all.css';
 
-const theme = ref('dark');
-
-onMounted(() => {
-  watch(theme, value => {
-    document.documentElement.dataset.theme = value;
-  }, { immediate: true });
-});
+onMounted(() => setTheme('dark'));
 </script>
 
 <template>
-  <SilSelect v-model="theme" aria-label="Theme">
-${options(4)}
-  </SilSelect>
+  <SilThemeSwitch mode="all"
+    :themes="['light', 'dark', 'atelier', 'nocturne']"
+    aria-label="Theme"
+  />
 </template>`,
   },
   Angular: {
     language: 'angular', filename: 'theme-switcher.component.ts',
-    code: `import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import 'silica-ui/register/select';
-
-type Theme = 'dark' | 'light' | 'atelier' | 'nocturne';
+    code: `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { setTheme } from 'silica-ui';
+import 'silica-ui/register/theme-switch';
 
 @Component({
   selector: 'app-theme-switcher',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
-    <sil-select [attr.value]="theme" aria-label="Theme"
-      (sil-select-change)="changeTheme($event)">
-${options(6)}
-    </sil-select>
+    <sil-theme-switch mode="all"
+      themes="light,dark,atelier,nocturne"
+      aria-label="Theme">
+    </sil-theme-switch>
   \`,
 })
 export class ThemeSwitcherComponent {
-  private document = inject(DOCUMENT);
-  theme: Theme = 'dark';
-
   constructor() {
-    this.applyTheme(this.theme);
-  }
-
-  changeTheme(event: Event) {
-    const { value } = (event as CustomEvent<{ value: Theme }>).detail;
-    this.applyTheme(value);
-  }
-
-  private applyTheme(theme: Theme) {
-    this.theme = theme;
-    this.document.documentElement.dataset.theme = theme;
+    setTheme('dark');
   }
 }`,
   },
 };
 
 function ThemeSpecimen({ theme }: { theme: SilicaTheme }) {
-  const scope = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!scope.current) return;
-    return watchThemeSpecimen(scope.current).disconnect;
-  }, [theme.id]);
-
   return (
     <article className="foundation-theme-card" data-theme-card={theme.id}>
       <div className="foundation-theme-heading">
@@ -156,7 +124,7 @@ function ThemeSpecimen({ theme }: { theme: SilicaTheme }) {
         <code>data-theme="{theme.id}"</code>
         <p>{theme.description}</p>
       </div>
-      <div ref={scope} className="foundation-theme-preview" data-theme={theme.id}>
+      <div className="foundation-theme-preview" data-theme={theme.id}>
         <Preview markup={themeMarkup} inheritTheme />
       </div>
       <div className="foundation-theme-palette" aria-label={`${theme.name} core palette`}>
@@ -180,7 +148,7 @@ function ThemeSetup() {
       <div className="catalog-framework-tabs" role="group" aria-label="Theme setup framework">
         {FRAMEWORKS.map(item => <button type="button" key={item} aria-pressed={framework === item} onClick={() => setFramework(item)}>{item}</button>)}
       </div>
-      {framework === 'Angular' && <CatalogCode language="css" filename="styles.css" code={`@import 'silica-ui/tokens.css';`} />}
+      {framework === 'Angular' && <CatalogCode language="css" filename="styles.css" code={`@import 'silica-ui/all.css';`} />}
       <CatalogCode language={example.language} filename={example.filename} code={example.code} />
     </>
   );
@@ -200,7 +168,7 @@ const SPACING = [
 ] as const;
 const RADII = ['sm', 'md', 'lg', 'card', 'raised', 'raised-outer', 'contour', 'item', 'icon', 'xl', 'pill'];
 
-const elevationMarkup = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+const elevationMarkup = `<div class="sil-grid sil-gap-4" style="--sil-grid-min:240px">
   <sil-card variant="glass">
     <strong slot="header">Resting surface</strong>
     <p>The default matte card surface.</p>
@@ -216,11 +184,11 @@ const elevationMarkup = `<div style="display:grid;grid-template-columns:repeat(a
   </sil-card>
 </div>`;
 
-const sizingMarkup = ['sm', 'md', 'lg'].map(size => `<div style="display:grid;gap:10px">
+const sizingMarkup = ['sm', 'md', 'lg'].map(size => `<div class="sil-stack sil-gap-3">
   <strong>${size.toUpperCase()} · ${rawValue('height-' + size)}</strong>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-    <sil-input size="${size}" placeholder="Input ${size}" style="flex:1;min-width:130px"></sil-input>
-    <sil-select size="${size}" value="a" aria-label="Select ${size}" style="flex:1;min-width:130px">
+  <div class="sil-row sil-gap-3">
+    <sil-input size="${size}" placeholder="Input ${size}" class="sil-flex-1" style="min-width:130px"></sil-input>
+    <sil-select size="${size}" value="a" aria-label="Select ${size}" class="sil-flex-1" style="min-width:130px">
       <option value="a">Option A</option>
       <option value="b">Option B</option>
     </sil-select>
@@ -228,7 +196,7 @@ const sizingMarkup = ['sm', 'md', 'lg'].map(size => `<div style="display:grid;ga
   </div>
 </div>`).join('\n');
 
-const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div style="display:grid;gap:8px">
+const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div class="sil-stack sil-gap-2">
   <strong>${speed} — ${speed === '0.4' ? 'Snappy' : speed === '0.8' ? 'Calibrated' : 'Unhurried'}</strong>
   <sil-tabs value="overview" speed="${speed}" size="md">
     <sil-tab-panel value="overview" label="Overview"></sil-tab-panel>
@@ -237,9 +205,59 @@ const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div style="display:gri
   </sil-tabs>
 </div>`).join('\n');
 
+const layoutFlexMarkup = `<div class="sil-card-matte sil-stack sil-gap-4">
+  <div class="sil-split">
+    <div class="sil-stack sil-gap-1">
+      <span class="sil-eyebrow">sil-split + sil-stack</span>
+      <h3 class="sil-heading">Project workspace</h3>
+      <p class="sil-subheading">Compose rows, stacks, and flex primitives with zero custom CSS.</p>
+    </div>
+    <div class="sil-row sil-gap-2">
+      <sil-badge variant="success">Live</sil-badge>
+      <sil-button size="sm" variant="primary">Deploy</sil-button>
+    </div>
+  </div>
+  <div class="sil-row sil-gap-3">
+    <sil-input class="sil-flex-1" placeholder="Search members..." aria-label="Search members"></sil-input>
+    <sil-button size="sm" variant="secondary">Invite</sil-button>
+  </div>
+</div>`;
+
+const layoutGridMarkup = `<div class="sil-grid sil-gap-4" style="--sil-grid-min:200px">
+  <div class="sil-stat">
+    <span class="sil-stat-label">Active users</span>
+    <span class="sil-stat-value">2,840</span>
+  </div>
+  <div class="sil-card-matte sil-stack sil-gap-2">
+    <span class="sil-eyebrow">sil-card-matte</span>
+    <p class="sil-subheading">Resting surface with Silica opposite-diagonal radii.</p>
+  </div>
+  <div class="sil-card-raised sil-stack sil-gap-2">
+    <span class="sil-eyebrow">sil-card-raised</span>
+    <p class="sil-subheading">Elevated surface with lip highlight and shadow.</p>
+  </div>
+</div>`;
+
+const utilityMarkup = `<div class="sil-panel sil-stack sil-gap-4">
+  <div class="sil-stack sil-gap-1">
+    <span class="sil-eyebrow">Workspace health</span>
+    <h3 class="sil-heading">System status</h3>
+    <p class="sil-caption">Theme-aware colors, typography and asymmetric radii.</p>
+  </div>
+  <div class="sil-grid sil-gap-2" style="--sil-grid-min:120px">
+    <div class="sil-success-soft sil-radius sil-p-3">Operational</div>
+    <div class="sil-warning-soft sil-radius sil-p-3">Maintenance</div>
+    <div class="sil-danger-soft sil-radius sil-p-3">Incident</div>
+  </div>
+  <div class="sil-surface sil-radius-lg sil-border sil-p-4 sil-stack sil-gap-2">
+    <strong class="sil-text-lg sil-font-semibold">99.98% uptime</strong>
+    <span class="sil-caption">Last 30 days</span>
+  </div>
+</div>`;
+
 export default function DesignSystemPage() {
   const [copied, setCopied] = useState<string | null>(null);
-  usePageMeta('Design system', 'Explore the exact Silica UI 1.1.0 themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
+  usePageMeta('Design system', 'Explore Silica UI ' + PACKAGE_INFO.version + ' themes, semantic colors, typography, spacing, radii, component sizes and motion tokens.');
 
   async function copyToken(token: string) {
     try {
@@ -251,7 +269,7 @@ export default function DesignSystemPage() {
   }
 
   return (
-    <DocumentationPage area="design-system" title="Design system" description="The foundations of Silica UI 1.1.0. Explore the packaged themes, semantic design tokens, and interactive component specimens." sections={DESIGN_SECTIONS}>
+    <DocumentationPage area="design-system" title="Design system" description={`The foundations of Silica UI ${PACKAGE_INFO.version}. Explore the packaged themes, semantic design tokens, and interactive component specimens.`} sections={DESIGN_SECTIONS}>
       <section id="theme-overview" className="catalog-detail-section foundation-section">
         <h2>Themes</h2>
         <p>Silica themes share the same component geometry, typography, and interaction patterns. Each palette sets its own surface, text, accent, and status colors through semantic tokens.</p>
@@ -292,7 +310,7 @@ export default function DesignSystemPage() {
 
       <section id="themes" className="catalog-detail-section foundation-section">
         <h2>Theme setup & tokens</h2>
-        <p>Import <code>silica-ui/tokens.css</code> once, then set <code>data-theme</code> on the document root. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne. Set the initial attribute on the HTML element before rendering to avoid a palette flash.</p>
+        <p>Import <code>silica-ui/all.css</code> once and initialize the root with <code>setTheme()</code>. The Theme Switch applies the selected palette and synchronizes with the document automatically. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne.</p>
         <ThemeSetup />
         <p>Use the semantic variables in your own styles so surrounding surfaces respond to the same theme as Silica components.</p>
         <CatalogCode language="css" filename="app.css" code={`body {
@@ -310,6 +328,42 @@ export default function DesignSystemPage() {
 .workspace:focus-visible {
   outline: 2px solid var(--sil-focus);
 }`} />
+      </section>
+
+      <section id="css-bundles" className="catalog-detail-section foundation-section">
+        <h2>CSS bundles</h2>
+        <p>Silica provides layout.css, utilities.css and all.css alongside tokens.css and styles.css. Base, layout and utility rules use cascade layers in that order, allowing your unlayered application styles to override them. Tokens can be imported on their own.</p>
+        <CssBundleImports />
+        <CssBundleInventory />
+      </section>
+
+      <section id="layout-utilities" className="catalog-detail-section foundation-section">
+        <h2>Layout &amp; utilities</h2>
+        <p>Combine semantic layout primitives with theme-aware surface and typography classes. These examples use the actual packaged stylesheets and can be copied for any supported framework.</p>
+        {[{ title: 'Flex, stack & split primitives', markup: layoutFlexMarkup }, { title: 'Responsive grid & surface archetypes', markup: layoutGridMarkup }, { title: 'Theme-aware utility classes', markup: utilityMarkup }].map(example => <div className="catalog-example-section" key={example.title}><h3>{example.title}</h3><ExampleCard example={example} wide /></div>)}
+        <div className="foundation-table" role="table" aria-label="Layout and utility classes">
+          <div className="foundation-type-row" role="row">
+            <div role="rowheader"><strong>Flex &amp; Stack</strong><span><code>.sil-flex</code>, <code>.sil-stack</code>, <code>.sil-row</code>, <code>.sil-split</code>, <code>.sil-center</code>, <code>.sil-flex-1</code></span></div>
+            <span role="cell" className="foundation-muted">Direction, wrapping &amp; alignment</span>
+            <code role="cell">layout.css</code>
+          </div>
+          <div className="foundation-type-row" role="row">
+            <div role="rowheader"><strong>Grid &amp; Columns</strong><span><code>.sil-grid</code>, <code>.sil-cols-2</code>, <code>.sil-cols-6</code>, <code>.sil-cols-12</code>, <code>.sil-cols-md-3</code>, <code>.sil-span-full</code></span></div>
+            <span role="cell" className="foundation-muted">Auto-fit or fixed columns. Responsive breakpoints at 640, 768 and 1024px.</span>
+            <code role="cell">layout.css</code>
+          </div>
+          <div className="foundation-type-row" role="row">
+            <div role="rowheader"><strong>Spacing</strong><span><code>.sil-gap-4</code>, <code>.sil-p-md</code>, <code>.sil-px-3</code>, <code>.sil-py-2</code>, <code>.sil-mt-2</code></span></div>
+            <span role="cell" className="foundation-muted">4px rhythm &amp; logical properties</span>
+            <code role="cell">layout.css</code>
+          </div>
+          <div className="foundation-type-row" role="row">
+            <div role="rowheader"><strong>Surfaces &amp; Type</strong><span><code>.sil-card-matte</code>, <code>.sil-card-raised</code>, <code>.sil-panel</code>, <code>.sil-stat</code>, <code>.sil-glass</code>, <code>.sil-eyebrow</code>, <code>.sil-heading</code>, <code>.sil-prose</code></span></div>
+            <span role="cell" className="foundation-muted">Theme-aware surfaces &amp; text</span>
+            <code role="cell">utilities.css</code>
+          </div>
+        </div>
+        <CssClassReference />
       </section>
 
       <section id="typography" className="catalog-detail-section foundation-section">
@@ -364,7 +418,7 @@ export default function DesignSystemPage() {
 
       <section id="motion" className="catalog-detail-section foundation-section">
         <h2>Motion & transitions</h2>
-        <p>Compare the speed values using the real tab component. Silica also respects the reduced-motion preference.</p>
+        <p>Silica UI uses lightweight native motion with zero runtime dependencies. Compare speed values using the tab component. All transitions respect the reduced-motion preference.</p>
         <ExampleCard example={{ title: 'Motion speed comparison', markup: motionMarkup }} wide />
       </section>
 

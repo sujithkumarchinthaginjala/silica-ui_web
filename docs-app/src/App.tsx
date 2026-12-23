@@ -1,53 +1,39 @@
-﻿import { Component, Suspense, lazy, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { SilButton } from './components/silicaBindings';
-import { SearchModal } from './components/SearchModal';
+﻿import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { SilicaLogoMark } from './components/SilicaLogoMark';
 import { isDocumentationArea } from './data/documentation';
+import catalogRoutes from './data/catalog-routes.json';
 import { observeOverlayLayers } from './utils/overlayLayers';
-import { usePageMeta } from './utils/seo';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const GettingStartedPage = lazy(() => import('./pages/GettingStartedPage'));
 const ComponentCatalog = lazy(() => import('./pages/ComponentCatalog'));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage'));
 const ExamplesPage = lazy(() => import('./pages/ExamplesPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const loadSearchModal = () => import('./components/SearchModal');
+const SearchModal = lazy(loadSearchModal);
 
-class DocsErrorBoundary extends Component<
-  { children: ReactNode },
-  { hasError: boolean; message: string }
-> {
-  constructor(props: { children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false, message: '' };
-  }
+class DocsErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, message: error.message || 'Unexpected rendering error.' };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Silica Docs boundary caught error:', error, info);
+    console.error('Silica UI documentation error:', error, info);
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <main style={{ maxWidth: 640, margin: '80px auto', padding: 24 }}>
-          <div className="silica-panel indexed">
-            <div className="doc-kicker">Runtime Recovery</div>
-            <h1 className="doc-title" style={{ marginTop: 8 }}>Unable to render documentation view</h1>
-            <p className="doc-lead" style={{ marginTop: 8 }}>{this.state.message}</p>
-            <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
-              <SilButton
-                variant="primary"
-                onSilClick={() => {
-                  this.setState({ hasError: false, message: '' });
-                  window.location.href = '/';
-                }}
-              >
-                Return Home
-              </SilButton>
-            </div>
+        <main className="route-state">
+          <h1>Unable to load this page</h1>
+          <p>Refresh to try again or return to the component catalog.</p>
+          <div className="route-state-actions">
+            <button type="button" onClick={() => window.location.reload()}>Try again</button>
+            <Link to="/components">Browse components</Link>
           </div>
         </main>
       );
@@ -60,107 +46,136 @@ function RouteScrollHandler() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
-    }
-
-    const id = hash.slice(1);
-    const attemptScroll = () => {
-      const target = document.getElementById(id);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const scrollToSection = () => {
+      if (!hash) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return true;
       }
-      return false;
+
+      let id = hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { /* Keep the original fragment. */ }
+      const target = document.getElementById(id);
+      if (!target) return false;
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return true;
     };
 
-    if (!attemptScroll()) {
-      const timer = setTimeout(attemptScroll, 140);
-      return () => clearTimeout(timer);
-    }
+    if (scrollToSection()) return;
+
+    // A deep link can arrive before its lazy documentation route is mounted.
+    const observer = new MutationObserver(() => {
+      if (scrollToSection()) observer.disconnect();
+    });
+    observer.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    const timeout = window.setTimeout(() => observer.disconnect(), 5000);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+    };
   }, [pathname, hash]);
 
   return null;
 }
 
-function NotFoundView() {
-  usePageMeta('Page not found', 'The requested Silica UI documentation page does not exist.');
-  return (
-    <main style={{ maxWidth: 680, margin: '80px auto', padding: 24 }}>
-      <div className="silica-panel indexed">
-        <div className="doc-kicker">404 · Route Not Found</div>
-        <h1 className="doc-title" style={{ marginTop: 8 }}>Page not found</h1>
-        <p className="doc-lead" style={{ marginTop: 8 }}>
-          The requested Silica UI documentation route does not exist.
-        </p>
-        <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
-          <Link to="/">
-            <SilButton variant="primary">Go Home</SilButton>
-          </Link>
-          <Link to="/components">
-            <SilButton variant="secondary">Browse Components</SilButton>
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+function ComponentRoute() {
+  const { '*': slug = '' } = useParams();
+  return catalogRoutes.componentSlugs.includes(slug.replace(/\/+$/, '')) ? <ComponentCatalog /> : <NotFoundPage />;
 }
 
 function PageLoader() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        minHeight: '50vh',
-        display: 'grid',
-        placeItems: 'center',
-        fontFamily: 'var(--font-family-mono)',
-        fontSize: 12,
-        color: 'var(--muted)',
-      }}
-    >
-      Loading Silica documentation…
+    <div role="status" className="route-loader">
+      <div className="route-loader-stage" aria-hidden="true">
+        <div className="route-loader-track" />
+        <div className="route-loader-mark"><SilicaLogoMark className="route-loader-logo" /></div>
+      </div>
+      <span className="route-loader-label">Loading Silica UI</span>
     </div>
   );
 }
 
 export default function App() {
   useEffect(() => observeOverlayLayers(), []);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchPhase, setSearchPhase] = useState<'closed' | 'open' | 'closing'>('closed');
+  const searchOpen = searchPhase !== 'closed';
+  const searchTrigger = useRef<HTMLElement | null>(null);
+  const searchDestination = useRef<string | null>(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isCatalog = isDocumentationArea(pathname);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!isCatalog && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
+    if (!searchOpen || isCatalog) return;
+    const root = document.documentElement;
+    root.setAttribute('data-search-open', '');
+    return () => root.removeAttribute('data-search-open');
+  }, [searchOpen, isCatalog]);
+
+  function openSearch() {
+    if (searchPhase !== 'closed') return;
+    searchTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    searchDestination.current = null;
+    setSearchPhase('open');
+  }
+
+  function closeSearch(to?: string) {
+    if (searchPhase !== 'open') return;
+    searchDestination.current = to ?? null;
+    setSearchPhase('closing');
+  }
+
+  const finishSearchClose = useCallback(() => {
+    const destination = searchDestination.current;
+    const trigger = searchTrigger.current;
+    searchDestination.current = null;
+    setSearchPhase('closed');
+    if (destination && destination !== pathname) navigate(destination);
+    else requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  }, [navigate, pathname]);
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+    // Warm the palette after the initial route has had time to load.
+    const timeout = window.setTimeout(() => { void loadSearchModal().catch(() => {}); }, 1000);
+    return () => window.clearTimeout(timeout);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (isCatalog) {
+      searchDestination.current = null;
+      setSearchPhase('closed');
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isCatalog && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (searchOpen) closeSearch();
+        else openSearch();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCatalog]);
+  }, [isCatalog, searchPhase]);
 
   return (
     <>
       <RouteScrollHandler />
-      <DocsErrorBoundary>
-        <Suspense fallback={pathname === '/' ? null : <PageLoader />}>
+      <DocsErrorBoundary key={pathname}>
+        <Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<HomePage onOpenSearch={openSearch} searchOpen={searchOpen} />} />
             <Route path="/getting-started" element={<GettingStartedPage />} />
-            <Route path="/components/*" element={<ComponentCatalog />} />
+            <Route path="/components/*" element={<ComponentRoute />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/examples" element={<ExamplesPage />} />
-            <Route path="*" element={<NotFoundView />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        {!isCatalog && searchOpen && (
+          <Suspense fallback={null}>
+            <SearchModal closing={searchPhase === 'closing'} onClose={closeSearch} onExited={finishSearchClose} />
+          </Suspense>
+        )}
       </DocsErrorBoundary>
-
-      {!isCatalog && <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
-

@@ -1,6 +1,6 @@
 # Silica UI
 
-Documentation and interactive component showcase for Silica UI 1.1.0.
+Documentation and interactive component showcase for Silica UI 1.2.1.
 
 **Website:** [silica-ui.space](https://silica-ui.space)
 
@@ -24,7 +24,7 @@ The development server runs at `http://127.0.0.1:5174`.
 | `npm run build` | Build the website into `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm test` | Build and run the browser tests |
-| `npm run catalog:types` | Regenerate component API metadata |
+| `npm run catalog:types` | Regenerate package metadata, CSS reference and sitemap |
 
 Install Chromium before running browser tests.
 
@@ -46,6 +46,8 @@ docs-app/
 
 The site uses the published Silica UI library package pinned in `vendor/`. Vite generates `dist/` for deployment.
 
+Development, typechecking and production builds generate the component reference, CSS bundle data, copyable JavaScript helpers and sitemap from the pinned package.
+
 ## Cloudflare Pages
 
 The [release workflow](../.github/workflows/publish.yml) publishes the production build when a matching release commit reaches `main`.
@@ -63,7 +65,7 @@ Use the version from `package.json` and `package-lock.json` in the release commi
 
 ```sh
 git add -A
-git commit -m "release: v1.1.0"
+git commit -m "release: v1.2.1"
 git push origin main
 ```
 

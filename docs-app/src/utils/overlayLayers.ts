@@ -10,7 +10,9 @@ const panelSelectors: Record<string, string> = {
   'sil-input': '[part~="popover"]',
   'sil-tooltip': '[part~="bubble"]',
   'sil-navigation-menu': '.nav-viewport',
-  'sil-prompt-input': '[data-model-menu]',
+  'sil-prompt-input': '[data-model-menu], [data-settings-popover], [data-slash-menu]',
+  'sil-popover': '[part~="content"]',
+  'sil-menu': '[part~="panel"]',
 };
 
 const hostSelector = Object.keys(panelSelectors).join(',');
@@ -120,23 +122,50 @@ function observePanel(host: HTMLElement, panel: HTMLElement) {
 }
 
 export function observeOverlayLayers() {
-  const panels = new Map<HTMLElement, ReturnType<typeof observePanel>>();
+  const panels = new Map<HTMLElement, { panel: HTMLElement; observer: ReturnType<typeof observePanel> }>();
+  const shadows = new Map<HTMLElement, MutationObserver>();
+  const pendingHosts = new Set<HTMLElement>();
   let scanFrame = 0;
 
   function scan() {
     scanFrame = 0;
-    for (const [host, observer] of panels) {
+    for (const [host, observer] of shadows) {
       if (!host.isConnected) {
+        observer.disconnect();
+        shadows.delete(host);
+      }
+    }
+    for (const [host, { panel, observer }] of panels) {
+      if (!host.isConnected || !panel.isConnected) {
         observer.disconnect();
         panels.delete(host);
       }
     }
-    document.querySelectorAll<HTMLElement>(hostSelector).forEach(host => {
-      if (panels.has(host)) return;
-      const panel = host.shadowRoot?.querySelector<HTMLElement>(panelSelectors[host.localName]);
-      if (panel) panels.set(host, observePanel(host, panel));
+    const hosts = Array.from(pendingHosts);
+    pendingHosts.clear();
+    hosts.forEach(host => {
+      if (!host.isConnected) return;
+      const shadow = host.shadowRoot;
+      if (!shadow) return;
+      if (!shadows.has(host)) {
+        const observer = new MutationObserver(() => {
+          pendingHosts.add(host);
+          scheduleScan();
+        });
+        observer.observe(shadow, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        shadows.set(host, observer);
+      }
+      const candidates = Array.from(shadow.querySelectorAll<HTMLElement>(panelSelectors[host.localName]));
+      const panel = candidates.find(candidate => !candidate.hidden && candidate.getClientRects().length) ?? candidates[0];
+      const current = panels.get(host);
+      if (current?.panel === panel) {
+        current?.observer.schedule();
+        return;
+      }
+      current?.observer.disconnect();
+      panels.delete(host);
+      if (panel) panels.set(host, { panel, observer: observePanel(host, panel) });
     });
-    panels.forEach(observer => observer.schedule());
   }
 
   function scheduleScan() {
@@ -144,26 +173,44 @@ export function observeOverlayLayers() {
   }
 
   function updateOpenPanels() {
-    for (const [host, observer] of panels) {
+    for (const [host, { observer }] of panels) {
       if (host.hasAttribute(openAttribute)) observer.schedule();
     }
   }
 
-  const changes = new MutationObserver(scheduleScan);
+  function discover(root: Element | Document) {
+    if (root instanceof HTMLElement && root.matches(hostSelector)) pendingHosts.add(root);
+    root.querySelectorAll<HTMLElement>(hostSelector).forEach(host => pendingHosts.add(host));
+  }
+
+  // Scan only the changed subtree and the affected shadow host. Rescanning
+  // every loaded preview for each new card forces unnecessary layout work.
+  const changes = new MutationObserver(records => {
+    let removed = false;
+    for (const record of records) {
+      if (record.type === 'attributes' && record.target instanceof Element) discover(record.target);
+      for (const node of record.addedNodes) if (node instanceof Element) discover(node);
+      if (Array.from(record.removedNodes).some(node => node instanceof Element)) removed = true;
+    }
+    if (pendingHosts.size || removed) scheduleScan();
+  });
   changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'inert'] });
   window.addEventListener('scroll', updateOpenPanels, { capture: true, passive: true });
   window.addEventListener('resize', updateOpenPanels);
   window.visualViewport?.addEventListener('resize', updateOpenPanels);
   window.visualViewport?.addEventListener('scroll', updateOpenPanels);
+  discover(document);
   scan();
 
   return () => {
     changes.disconnect();
+    pendingHosts.clear();
     cancelAnimationFrame(scanFrame);
     window.removeEventListener('scroll', updateOpenPanels, true);
     window.removeEventListener('resize', updateOpenPanels);
     window.visualViewport?.removeEventListener('resize', updateOpenPanels);
     window.visualViewport?.removeEventListener('scroll', updateOpenPanels);
-    panels.forEach(observer => observer.disconnect());
+    panels.forEach(({ observer }) => observer.disconnect());
+    shadows.forEach(observer => observer.disconnect());
   };
 }

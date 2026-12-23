@@ -1,15 +1,17 @@
-﻿import { ControlPrint } from './ControlPrint';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Preview } from './DocumentationPreview';
+import { MenuIcon } from './Icons';
+import { SilicaLogoMark } from './SilicaLogoMark';
 import { observeExhibitionThemes, randomExhibitionThemes } from '../utils/exhibitionThemes';
+import { observeExhibitionExpansion } from '../utils/exhibitionExpansion';
 import { CATALOG, CATALOG_CATEGORIES, type CatalogCategory, type CatalogComponent } from '../data/catalog';
 import '../styles/component-catalog.css';
 import '../styles/masonry-gallery.css';
 
-const wideSpecimens = new Set(['stepper', 'table']);
-const compactSpecimens = new Set(['activity-grid', 'bar-chart', 'line-chart', 'ring-chart', 'command', 'carousel', 'file-picker', 'accordion', 'resizable', 'header', 'footer', 'navigation-menu', 'conversation', 'prompt-input']);
-const exhibitionEntries = CATALOG.filter(entry => entry.id !== 'login');
+const wideSpecimens = new Set(['stepper', 'table', 'chat']);
+const compactSpecimens = new Set(['activity-grid', 'bar-chart', 'line-chart', 'ring-chart', 'command', 'carousel', 'file-picker', 'accordion', 'resizable', 'header', 'footer', 'navigation-menu', 'conversation', 'prompt-input', 'pagination', 'timeline', 'code-block']);
+const exhibitionEntries = CATALOG;
 
 const galleryAliases: Record<string, string> = { switch: 'toggle', select: 'dropdown', dialog: 'modal' };
 const galleryId = (id: string) => galleryAliases[id] ?? id;
@@ -119,7 +121,109 @@ export function ComponentsMasonryGallery({
     return observeExhibitionThemes(grid.current);
   }, [filtered]);
 
-  const renderCard = (entry: CatalogComponent, side: 'left' | 'right', tabletSide: 'left' | 'right') => {
+  useEffect(() => {
+    if (!grid.current || filterOpen) return;
+    return observeExhibitionExpansion(grid.current);
+  }, [filtered, filterOpen]);
+
+  useLayoutEffect(() => {
+    const element = grid.current;
+    if (!element) return;
+    const gallery = element;
+    const cards = Array.from(gallery.querySelectorAll<HTMLElement>('.bia-case-card'));
+    const rowElements = Array.from(gallery.querySelectorAll('.bia-row'));
+    const lastRow = rowElements[rowElements.length - 1];
+    const previousRow = rowElements[rowElements.length - 2];
+    const finalCards = cards.filter(card => card.parentElement === lastRow);
+    const incompleteRow = finalCards.length < 4 && finalCards.every(card => !card.classList.contains('bia-card-wide'));
+    const balancePrevious = incompleteRow && previousRow?.querySelector('.bia-card-wide');
+    const tailCategory = finalCards[finalCards.length - 1]?.dataset.category;
+    const tail = incompleteRow ? cards.filter(card =>
+      card.parentElement === lastRow || (balancePrevious && card.dataset.category === tailCategory)
+    ) : [];
+    let balanceFrame = 0;
+
+    function clearTail() {
+      tail.forEach(card => {
+        delete card.dataset.tail;
+        card.style.removeProperty('--gallery-tail-column');
+        card.style.removeProperty('--gallery-tail-row');
+        card.style.removeProperty('--gallery-tail-direction');
+      });
+    }
+
+    function balanceTail() {
+      balanceFrame = 0;
+      clearTail();
+      if (!tail.length || window.matchMedia('(max-width: 719px)').matches) return;
+      const columns = window.matchMedia('(max-width: 1120px)').matches ? 2 : 4;
+      const gap = parseFloat(getComputedStyle(gallery).columnGap);
+      const nextRows = Array<number>(columns).fill(1);
+      cards.filter(card => !tail.includes(card)).forEach(card => {
+        const column = Number(getComputedStyle(card).gridColumnStart) - 1;
+        const span = card.classList.contains('bia-card-wide') ? 2 : 1;
+        // Layout dimensions exclude the active card's visual hover transform.
+        const end = Math.ceil(card.offsetTop + card.offsetHeight + gap) + 1;
+        for (let i = column; i < column + span; i++) nextRows[i] = Math.max(nextRows[i], end);
+      });
+      function pack(wideColumn: number) {
+        const heights = [...nextRows];
+        const ordered = [...tail.filter(card => card.classList.contains('bia-card-wide')), ...tail.filter(card => !card.classList.contains('bia-card-wide'))];
+        let gaps = 0;
+        const positions = ordered.map(card => {
+          const span = card.classList.contains('bia-card-wide') ? 2 : 1;
+          const column = span === 2 ? wideColumn : heights.indexOf(Math.min(...heights));
+          const row = Math.max(...heights.slice(column, column + span));
+          const end = row + Math.ceil(card.offsetHeight + gap);
+          for (let i = column; i < column + span; i++) {
+            gaps += row - heights[i];
+            heights[i] = end;
+          }
+          return { card, column, row };
+        });
+        return { positions, score: Math.max(...heights) - Math.min(...heights) + gaps };
+      }
+      const left = pack(0);
+      const right = columns === 4 && tail.some(card => card.classList.contains('bia-card-wide')) ? pack(2) : left;
+      const { positions } = right.score < left.score ? right : left;
+      positions.forEach(({ card, column, row }) => {
+        card.dataset.tail = String(columns);
+        card.style.setProperty('--gallery-tail-column', String(column + 1));
+        card.style.setProperty('--gallery-tail-row', String(row));
+        card.style.setProperty('--gallery-tail-direction', column < columns / 2 ? '-1' : '1');
+      });
+    }
+
+    function scheduleBalance() {
+      if (!balanceFrame) balanceFrame = requestAnimationFrame(balanceTail);
+    }
+
+    function measure(card: HTMLElement, height: number, gap: number) {
+      const rows = String(Math.ceil(height + gap));
+      if (card.style.getPropertyValue('--gallery-rows') !== rows) card.style.setProperty('--gallery-rows', rows);
+    }
+    const observer = new ResizeObserver(entries => {
+      const gap = parseFloat(getComputedStyle(gallery).columnGap);
+      entries.forEach(({ target, borderBoxSize }) => {
+        const card = target as HTMLElement;
+        measure(card, borderBoxSize?.[0]?.blockSize ?? card.offsetHeight, gap);
+      });
+      scheduleBalance();
+    });
+    const gap = parseFloat(getComputedStyle(gallery).columnGap);
+    cards.forEach(card => {
+      measure(card, card.offsetHeight, gap);
+      observer.observe(card, { box: 'border-box' });
+    });
+    scheduleBalance();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(balanceFrame);
+      clearTail();
+    };
+  }, [filtered]);
+
+  const renderCard = (entry: CatalogComponent, column: number, smallIndex: number) => {
     const id = galleryId(entry.id);
     const wide = wideSpecimens.has(entry.id);
     const theme = initialThemes[entries.indexOf(entry)];
@@ -128,10 +232,15 @@ export function ComponentsMasonryGallery({
       <article
         key={entry.id}
         data-demo={id}
-        data-side={side}
-        data-tablet-side={tabletSide}
+        data-category={entry.category}
+        data-side={column < 2 ? 'left' : 'right'}
+        data-tablet-side={smallIndex % 2 === 0 ? 'left' : 'right'}
         data-dimmed={filterOpen && preview !== null && preview !== entry.category || undefined}
         className={`bia-case-card ${wide ? 'bia-card-wide' : 'bia-card-square'}${compactSpecimens.has(entry.id) ? ' bia-card-compact' : ''}`}
+        style={{
+          '--gallery-column': column + 1,
+          '--gallery-tablet-column': wide ? 1 : smallIndex % 2 + 1,
+        } as CSSProperties}
       >
         <div className="bia-card-heading">
           <Link
@@ -163,13 +272,9 @@ export function ComponentsMasonryGallery({
       className="bia-gallery-section"
       aria-label="Silica UI exported components gallery"
     >
-      {showHeader && (
+      {showHeader && (headerSlot || selectedCategory !== 'All') && (
         <div className="bia-gallery-topbar">
-          {headerSlot ?? (
-            <div className="bia-topbar-heading">
-              <h2 className="home-band-title">Component exhibition</h2>
-            </div>
-          )}
+          {headerSlot}
 
           {selectedCategory !== 'All' && (
             <div className="bia-filter-actions">
@@ -188,11 +293,10 @@ export function ComponentsMasonryGallery({
             <div className="bia-row" inert={filterOpen} key={row.map(entry => entry.id).join('-')}>
               {row.map(entry => {
                 const wide = wideSpecimens.has(entry.id);
-                const side = column < 2 ? 'left' : 'right';
-                const tabletSide = smallIndex % 2 === 0 ? 'left' : 'right';
+                const card = renderCard(entry, column, smallIndex);
                 column += wide ? 2 : 1;
                 if (!wide) smallIndex++;
-                return renderCard(entry, side, tabletSide);
+                return card;
               })}
             </div>
           );
@@ -200,14 +304,13 @@ export function ComponentsMasonryGallery({
 
         <div className="bia-center-track">
           <div className="bia-center-content">
-            <nav ref={index} id={indexId} className="bia-index" inert={!filterOpen} aria-label="Component categories">
+            <nav ref={index} id={indexId} className="bia-index" data-lenis-prevent inert={!filterOpen} aria-label="Component categories">
               <button className="bia-index-all" onClick={() => choose('All')}>
                 All components
               </button>
               {CATALOG_CATEGORIES.map(category => {
                 const items = entries.filter(entry => entry.category === category);
                 if (!items.length) return null;
-                const print = items.find(item => item.id === 'toggle' || item.id === 'toast') ?? items[0];
                 return (
                   <details className="bia-index-row" key={category} name={indexId}
                     onPointerEnter={event => {
@@ -223,16 +326,13 @@ export function ComponentsMasonryGallery({
                       if (row.open) row.scrollIntoView({ block: 'nearest' });
                     }}>
                     <summary>
-                      <ControlPrint id={galleryId(print.id)} small />
                       <span>{category}</span>
                       <span className="index-cross" aria-hidden="true" />
                     </summary>
                     <div className="bia-index-details">
                       {items.map(item => (
                         <Link key={item.id} to={`/components/${item.id}`}>
-                          <ControlPrint id={galleryId(item.id)} small />
                           <strong>{item.name}</strong>
-                          <span>{item.summary}</span>
                         </Link>
                       ))}
                       <button type="button" onClick={() => choose(category)}>
@@ -259,8 +359,10 @@ export function ComponentsMasonryGallery({
                     : 'Open categorized component filter menu'
                 }
               >
-                <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M5 10h10M8 15h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                <span>{filterOpen ? 'Close' : 'Filter'}</span>
+                <span className="bia-orb-icon" aria-hidden="true">
+                  <SilicaLogoMark className="bia-orb-logo" />
+                  <MenuIcon className="bia-orb-menu" />
+                </span>
               </button>
             </div>
           </div>

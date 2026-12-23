@@ -9,9 +9,9 @@ for (const width of [390, 1440]) {
     await expect(page.locator('.catalog-preview sil-snackbar').first()).toHaveAttribute('inline', '');
     await page.screenshot({ path: testInfo.outputPath('snackbar.png') });
     const installation = page.locator('#installation');
-    await expect(installation.locator('pre').first()).toContainText('npm install silica-ui@1.1.0');
+    await expect(installation.locator('pre').first()).toContainText('npm install silica-ui@1.2.1');
     await installation.getByRole('button', { name: 'pnpm', exact: true }).click();
-    await expect(installation.locator('pre').first()).toContainText('pnpm add silica-ui@1.1.0');
+    await expect(installation.locator('pre').first()).toContainText('pnpm add silica-ui@1.2.1');
     const usage = page.locator('#usage');
     for (const [framework, text] of [['HTML / JS', 'silica-ui/register/snackbar'], ['React', 'silica-ui/react'], ['Vue', 'silica-ui/vue'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
       await usage.getByRole('button', { name: framework, exact: true }).click();

@@ -343,7 +343,7 @@ export function HeroSection() {
             </p>
           </div>
           <Link to="/components" className="water-hero-browse-link">
-            Explore Components &rarr;
+            Explore Components
           </Link>
         </div>
       </div>

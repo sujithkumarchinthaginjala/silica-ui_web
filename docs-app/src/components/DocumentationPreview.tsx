@@ -1,32 +1,17 @@
-﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { CheckIcon, ChevronDownIcon, CopyIcon } from './Icons';
-import { SILICA_THEMES, exampleThemeColors, type SilicaThemeId } from '../data/themes';
-import { watchThemeSpecimen } from '../utils/exhibitionThemes';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { SilCopyButton, SilThemeSwitch } from 'silica-ui/react';
+import type { SilicaThemeId } from '../data/themes';
 import { CATALOG_VERSION, type CatalogExample } from '../data/catalog';
 import { FRAMEWORKS, usageCode, type Framework } from '../data/catalogApi';
-import { bindActions } from '../data/previewActions.js';
+import { bindActions } from '../data/previewActions';
 import { tokenizeCode, type CodeLanguage } from '../utils/syntaxHighlight';
 function CopyCode({ code }: { code: string }) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setStatus('copied');
-    } catch {
-      setStatus('failed');
-    }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus('idle'), 1800);
-  }
-
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [code]);
   return (
-    <button className="catalog-copy" type="button" onClick={copy} aria-label={status === 'copied' ? 'Copied' : 'Copy code'}>
-      {status === 'copied' ? <CheckIcon /> : <CopyIcon />}
-      <span>{status === 'copied' ? 'Copied' : status === 'failed' ? 'Select to copy' : 'Copy'}</span>
-    </button>
+    <SilCopyButton className="catalog-copy" value={code} size="sm"
+      label={failed ? 'Select to copy' : 'Copy code'} copiedLabel="Copied"
+      onSilCopy={event => setFailed(!event.detail.ok)} />
   );
 }
 
@@ -66,7 +51,7 @@ export function FrameworkCode({ markup, theme }: { markup: string; theme?: Silic
   const [framework, setFramework] = useState<Framework>('React');
   const code = usageCode(markup, framework, theme);
   const language: CodeLanguage = framework === 'React' ? 'tsx' : framework === 'Vue' ? 'vue' : framework === 'Angular' ? 'angular' : 'html';
-  const filename = framework === 'React' ? 'Example.jsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
+  const filename = framework === 'React' ? 'Example.tsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
   return (
     <div className="catalog-framework-code">
       <div className="catalog-framework-tabs" role="group" aria-label="Choose framework">
@@ -77,6 +62,31 @@ export function FrameworkCode({ markup, theme }: { markup: string; theme?: Silic
   );
 }
 
+const pendingPreviews = new Map<Element, () => void>();
+let previewObserver: IntersectionObserver | undefined;
+
+function observePreview(element: HTMLElement, reveal: () => void) {
+  // One observer batches the cards approaching the viewport into a React update.
+  previewObserver ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      pendingPreviews.get(entry.target)?.();
+      pendingPreviews.delete(entry.target);
+      previewObserver?.unobserve(entry.target);
+    }
+  }, { rootMargin: '360px' });
+  pendingPreviews.set(element, reveal);
+  previewObserver.observe(element);
+  return () => {
+    pendingPreviews.delete(element);
+    previewObserver?.unobserve(element);
+    if (!pendingPreviews.size) {
+      previewObserver?.disconnect();
+      previewObserver = undefined;
+    }
+  };
+}
+
 export function Preview({ markup, wide = false, lazy = false, inheritTheme = false, theme }: { markup: string; wide?: boolean; lazy?: boolean; inheritTheme?: boolean; theme?: SilicaThemeId }) {
   const surface = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!lazy);
@@ -84,14 +94,7 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
 
   useEffect(() => {
     if (visible || !surface.current) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '160px' });
-    observer.observe(surface.current);
-    return () => observer.disconnect();
+    return observePreview(surface.current, () => setVisible(true));
   }, [visible]);
 
   useEffect(() => {
@@ -100,21 +103,15 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
     return bindActions(root);
   }, [visible, markup]);
 
-  useEffect(() => {
-    if (!surface.current || !theme) return;
-    return watchThemeSpecimen(surface.current).disconnect;
-  }, [theme]);
-
   return (
     <div ref={surface} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}
-      data-theme={inheritTheme ? undefined : theme ?? 'dark'}
-      style={theme ? exampleThemeColors(theme) as CSSProperties : undefined}>
+      data-theme={inheritTheme ? undefined : theme ?? 'dark'}>
       {visible && <div className="catalog-preview-body" dangerouslySetInnerHTML={previewMarkup} />}
     </div>
   );
 }
 
-export function ExampleCard({ example, wide, initialTab = 'preview', themeable = false }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
+export function ExampleCard({ example, wide, initialTab = 'preview', themeable = true }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
   const [tab, setTab] = useState<'preview' | 'code'>(initialTab);
   const [theme, setTheme] = useState<SilicaThemeId>('dark');
   return (
@@ -125,12 +122,9 @@ export function ExampleCard({ example, wide, initialTab = 'preview', themeable =
           <button type="button" aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>
         </div>
         {themeable ? (
-          <div className="catalog-theme-select">
-            <select aria-label={`Theme for ${example.title}`} value={theme} onChange={event => setTheme(event.target.value as SilicaThemeId)}>
-              {SILICA_THEMES.map(palette => <option key={palette.id} value={palette.id}>{palette.name}</option>)}
-            </select>
-            <ChevronDownIcon />
-          </div>
+          <SilThemeSwitch className="catalog-theme-switch" mode="all" size="sm" noApply noSync
+            aria-label={`Theme for ${example.title}`} value={theme}
+            onSilThemeChange={event => setTheme(event.detail.theme)} />
         ) : <span className="catalog-preview-theme"><i /> Graphite</span>}
       </div>
       <div hidden={tab !== 'preview'}><Preview markup={example.markup} wide={wide} theme={themeable ? theme : undefined} /></div>

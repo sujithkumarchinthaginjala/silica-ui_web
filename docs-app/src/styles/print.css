@@ -1,6 +1,0 @@
-/* Neutral paper and ink for the gallery and component index. */
-:is(.bia-case-card, .overview-poster) {
-  --stock: #181818;
-  --ink: #f3f3f3;
-  --print: #b6b6b6;
-}
