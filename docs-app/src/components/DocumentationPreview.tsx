@@ -1,10 +1,9 @@
-﻿import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { SilCopyButton, SilThemeSwitch } from './silicaBindings';
-import { exampleThemeColors, type SilicaThemeId } from '../data/themes';
-import { watchThemeSpecimen } from '../utils/exhibitionThemes';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { SilCopyButton, SilThemeSwitch } from 'silica-ui/react';
+import type { SilicaThemeId } from '../data/themes';
 import { CATALOG_VERSION, type CatalogExample } from '../data/catalog';
 import { FRAMEWORKS, usageCode, type Framework } from '../data/catalogApi';
-import { bindActions } from '../data/previewActions.js';
+import { bindActions } from '../data/previewActions';
 import { tokenizeCode, type CodeLanguage } from '../utils/syntaxHighlight';
 function CopyCode({ code }: { code: string }) {
   const [failed, setFailed] = useState(false);
@@ -52,7 +51,7 @@ export function FrameworkCode({ markup, theme }: { markup: string; theme?: Silic
   const [framework, setFramework] = useState<Framework>('React');
   const code = usageCode(markup, framework, theme);
   const language: CodeLanguage = framework === 'React' ? 'tsx' : framework === 'Vue' ? 'vue' : framework === 'Angular' ? 'angular' : 'html';
-  const filename = framework === 'React' ? 'Example.jsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
+  const filename = framework === 'React' ? 'Example.tsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
   return (
     <div className="catalog-framework-code">
       <div className="catalog-framework-tabs" role="group" aria-label="Choose framework">
@@ -63,6 +62,31 @@ export function FrameworkCode({ markup, theme }: { markup: string; theme?: Silic
   );
 }
 
+const pendingPreviews = new Map<Element, () => void>();
+let previewObserver: IntersectionObserver | undefined;
+
+function observePreview(element: HTMLElement, reveal: () => void) {
+  // One observer batches the cards approaching the viewport into a React update.
+  previewObserver ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      pendingPreviews.get(entry.target)?.();
+      pendingPreviews.delete(entry.target);
+      previewObserver?.unobserve(entry.target);
+    }
+  }, { rootMargin: '360px' });
+  pendingPreviews.set(element, reveal);
+  previewObserver.observe(element);
+  return () => {
+    pendingPreviews.delete(element);
+    previewObserver?.unobserve(element);
+    if (!pendingPreviews.size) {
+      previewObserver?.disconnect();
+      previewObserver = undefined;
+    }
+  };
+}
+
 export function Preview({ markup, wide = false, lazy = false, inheritTheme = false, theme }: { markup: string; wide?: boolean; lazy?: boolean; inheritTheme?: boolean; theme?: SilicaThemeId }) {
   const surface = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!lazy);
@@ -70,14 +94,7 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
 
   useEffect(() => {
     if (visible || !surface.current) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '160px' });
-    observer.observe(surface.current);
-    return () => observer.disconnect();
+    return observePreview(surface.current, () => setVisible(true));
   }, [visible]);
 
   useEffect(() => {
@@ -86,15 +103,9 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
     return bindActions(root);
   }, [visible, markup]);
 
-  useEffect(() => {
-    if (!surface.current || !theme) return;
-    return watchThemeSpecimen(surface.current).disconnect;
-  }, [theme]);
-
   return (
     <div ref={surface} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}
-      data-theme={inheritTheme ? undefined : theme ?? 'dark'}
-      style={theme ? exampleThemeColors(theme) as CSSProperties : undefined}>
+      data-theme={inheritTheme ? undefined : theme ?? 'dark'}>
       {visible && <div className="catalog-preview-body" dangerouslySetInnerHTML={previewMarkup} />}
     </div>
   );

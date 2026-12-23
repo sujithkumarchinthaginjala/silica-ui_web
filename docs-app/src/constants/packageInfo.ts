@@ -1,6 +1,8 @@
+import catalogPackage from '../data/catalog-package.json';
+
 export const PACKAGE_INFO = {
   name: 'silica-ui',
-  version: '1.1.1',
+  version: catalogPackage.version,
   license: 'MIT',
   description:
     'Framework-agnostic Spatial Optical Glass Web Components for Vanilla JS, React 18 & 19, Vue 3, and Angular 17+',

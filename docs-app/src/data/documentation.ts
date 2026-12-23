@@ -1,17 +1,25 @@
-﻿export type DocumentationArea = 'getting-started' | 'components' | 'design-system' | 'examples';
+import { matchRoutes } from 'react-router-dom';
+import catalogRoutes from './catalog-routes.json';
+
+export type DocumentationArea = 'getting-started' | 'components' | 'design-system' | 'examples';
 
 export interface DocSection { id: string; label: string }
 
 export const START_SECTIONS: DocSection[] = [
   { id: 'installation', label: 'Installation' },
   { id: 'usage', label: 'Usage' },
+  { id: 'css-bundles', label: 'CSS bundles' },
   { id: 'theming', label: 'Theme & styling' },
+  { id: 'events-and-helpers', label: 'Events and JavaScript helpers' },
 ];
 
 export const DESIGN_SECTIONS: DocSection[] = [
   { id: 'theme-overview', label: 'Themes' },
   { id: 'colors', label: 'Colors & palettes' },
   { id: 'themes', label: 'Theme setup & tokens' },
+  { id: 'css-bundles', label: 'CSS bundles' },
+  { id: 'layout-utilities', label: 'Layout & utilities' },
+  { id: 'css-class-reference', label: 'CSS class reference' },
   { id: 'typography', label: 'Typography' },
   { id: 'spacing', label: 'Spacing scale' },
   { id: 'border-radius', label: 'Border radius' },
@@ -29,9 +37,14 @@ export const EXAMPLE_SECTIONS: DocSection[] = [
   { id: 'support-workspace', label: 'AI & support workspace' },
 ];
 
+const documentationRoutes = catalogRoutes.pages.filter(page => page !== '/').map(page => ({
+  path: page === '/components' ? '/components/*' : page,
+}));
+
 export function isDocumentationArea(pathname: string) {
-  const route = pathname.replace(/\/+$/, '');
-  return route === '/components' || route.startsWith('/components/') ||
-    route === '/getting-started' || route === '/design-system' || route === '/examples';
+  const match = matchRoutes(documentationRoutes, pathname)?.[0];
+  if (!match) return false;
+  if (match.route.path !== '/components/*') return true;
+  return catalogRoutes.componentSlugs.includes((match.params['*'] ?? '').replace(/\/+$/, ''));
 }
 

@@ -31,12 +31,3 @@
 
 export type SilicaTheme = (typeof SILICA_THEMES)[number];
 export type SilicaThemeId = SilicaTheme['id'];
-
-// Bind the semantic roles used by the application HTML to its selected package palette.
-export function exampleThemeColors(id: SilicaThemeId) {
-  const { palette } = SILICA_THEMES.find(theme => theme.id === id) ?? SILICA_THEMES[0];
-  return Object.fromEntries(['canvas', 'surface', 'line', 'text', 'muted'].map(role => [
-    `--sil-${role}`, `var(--sil-raw-${palette}-${role})`,
-  ]));
-}
-

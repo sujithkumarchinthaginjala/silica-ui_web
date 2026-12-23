@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://silica-ui.space/sitemap.xml

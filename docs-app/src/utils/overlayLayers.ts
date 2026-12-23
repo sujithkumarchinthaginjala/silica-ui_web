@@ -124,6 +124,7 @@ function observePanel(host: HTMLElement, panel: HTMLElement) {
 export function observeOverlayLayers() {
   const panels = new Map<HTMLElement, { panel: HTMLElement; observer: ReturnType<typeof observePanel> }>();
   const shadows = new Map<HTMLElement, MutationObserver>();
+  const pendingHosts = new Set<HTMLElement>();
   let scanFrame = 0;
 
   function scan() {
@@ -140,23 +141,31 @@ export function observeOverlayLayers() {
         panels.delete(host);
       }
     }
-    document.querySelectorAll<HTMLElement>(hostSelector).forEach(host => {
+    const hosts = Array.from(pendingHosts);
+    pendingHosts.clear();
+    hosts.forEach(host => {
+      if (!host.isConnected) return;
       const shadow = host.shadowRoot;
       if (!shadow) return;
       if (!shadows.has(host)) {
-        const observer = new MutationObserver(scheduleScan);
+        const observer = new MutationObserver(() => {
+          pendingHosts.add(host);
+          scheduleScan();
+        });
         observer.observe(shadow, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
         shadows.set(host, observer);
       }
       const candidates = Array.from(shadow.querySelectorAll<HTMLElement>(panelSelectors[host.localName]));
       const panel = candidates.find(candidate => !candidate.hidden && candidate.getClientRects().length) ?? candidates[0];
       const current = panels.get(host);
-      if (current?.panel === panel) return;
+      if (current?.panel === panel) {
+        current?.observer.schedule();
+        return;
+      }
       current?.observer.disconnect();
       panels.delete(host);
       if (panel) panels.set(host, { panel, observer: observePanel(host, panel) });
     });
-    panels.forEach(({ observer }) => observer.schedule());
   }
 
   function scheduleScan() {
@@ -169,16 +178,33 @@ export function observeOverlayLayers() {
     }
   }
 
-  const changes = new MutationObserver(scheduleScan);
+  function discover(root: Element | Document) {
+    if (root instanceof HTMLElement && root.matches(hostSelector)) pendingHosts.add(root);
+    root.querySelectorAll<HTMLElement>(hostSelector).forEach(host => pendingHosts.add(host));
+  }
+
+  // Scan only the changed subtree and the affected shadow host. Rescanning
+  // every loaded preview for each new card forces unnecessary layout work.
+  const changes = new MutationObserver(records => {
+    let removed = false;
+    for (const record of records) {
+      if (record.type === 'attributes' && record.target instanceof Element) discover(record.target);
+      for (const node of record.addedNodes) if (node instanceof Element) discover(node);
+      if (Array.from(record.removedNodes).some(node => node instanceof Element)) removed = true;
+    }
+    if (pendingHosts.size || removed) scheduleScan();
+  });
   changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'inert'] });
   window.addEventListener('scroll', updateOpenPanels, { capture: true, passive: true });
   window.addEventListener('resize', updateOpenPanels);
   window.visualViewport?.addEventListener('resize', updateOpenPanels);
   window.visualViewport?.addEventListener('scroll', updateOpenPanels);
+  discover(document);
   scan();
 
   return () => {
     changes.disconnect();
+    pendingHosts.clear();
     cancelAnimationFrame(scanFrame);
     window.removeEventListener('scroll', updateOpenPanels, true);
     window.removeEventListener('resize', updateOpenPanels);

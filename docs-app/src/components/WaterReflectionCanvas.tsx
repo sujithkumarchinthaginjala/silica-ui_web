@@ -217,6 +217,7 @@ uniform float uSpecular;
 uniform float uScrollProgress;
 uniform float uReducedMotion;
 uniform float uIsPlunging;
+uniform int uLetterCount;
 uniform vec4 uLetterStatic[8];
 uniform vec4 uLetterMotion[8];
 
@@ -291,6 +292,7 @@ void main() {
     submergedText = vec3(r, g, b);
   } else {
     for (int i = 0; i < 8; i++) {
+      if (i >= uLetterCount) break;
       vec4 st = uLetterStatic[i];
       vec4 mo = uLetterMotion[i];
       float centerU = st.x;
@@ -493,7 +495,11 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       if (!ctx2d) return;
 
       let raf2d = 0;
+      let fallbackRunning = false;
+      let inView2d = true;
+
       const drawFallback = (t: number) => {
+        if (!fallbackRunning) return;
         const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(1, Math.floor(rect.width * dpr));
@@ -524,7 +530,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
           const letterBoxes = anchor.querySelectorAll('.silica-letter-box');
           const style = window.getComputedStyle(anchor);
           const fontSize = parseFloat(style.fontSize) * dpr;
-          ctx2d.font = `700 ${fontSize}px "Archivo", sans-serif`;
+          ctx2d.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
           ctx2d.textAlign = 'center';
           ctx2d.textBaseline = 'alphabetic';
           ctx2d.fillStyle = 'rgba(215, 225, 240, 0.58)';
@@ -553,8 +559,38 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
         ctx2d.restore();
         raf2d = requestAnimationFrame(drawFallback);
       };
-      raf2d = requestAnimationFrame(drawFallback);
-      return () => cancelAnimationFrame(raf2d);
+
+      const startFallback = () => {
+        if (fallbackRunning || !inView2d || document.hidden) return;
+        fallbackRunning = true;
+        raf2d = requestAnimationFrame(drawFallback);
+      };
+
+      const stopFallback = () => {
+        fallbackRunning = false;
+        cancelAnimationFrame(raf2d);
+        raf2d = 0;
+      };
+
+      const io2d = new IntersectionObserver(entries => {
+        inView2d = entries.some(entry => entry.isIntersecting);
+        if (inView2d && !document.hidden) startFallback();
+        else stopFallback();
+      });
+      io2d.observe(canvas);
+
+      const onVis2d = () => {
+        if (document.hidden) stopFallback();
+        else if (inView2d) startFallback();
+      };
+      document.addEventListener('visibilitychange', onVis2d);
+      startFallback();
+
+      return () => {
+        io2d.disconnect();
+        document.removeEventListener('visibilitychange', onVis2d);
+        stopFallback();
+      };
     }
 
     gl.getExtension('EXT_color_buffer_float');
@@ -655,6 +691,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       uScrollProgress: gl.getUniformLocation(renderProgram, 'uScrollProgress'),
       uReducedMotion: gl.getUniformLocation(renderProgram, 'uReducedMotion'),
       uIsPlunging: gl.getUniformLocation(renderProgram, 'uIsPlunging'),
+      uLetterCount: gl.getUniformLocation(renderProgram, 'uLetterCount'),
       uLetterStatic: gl.getUniformLocation(renderProgram, 'uLetterStatic'),
       uLetterMotion: gl.getUniformLocation(renderProgram, 'uLetterMotion'),
     };
@@ -662,6 +699,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
     let canvasCssW = 1;
     let canvasCssH = 1;
     let aspect = 2;
+    let letterCount = 0;
     const letterStaticData = new Float32Array(32);
     const letterMotionData = new Float32Array(32);
     for (let i = 0; i < 8; i++) {
@@ -711,6 +749,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
           visibleBoxes.push({ ch, br });
         });
 
+        letterCount = Math.min(8, visibleBoxes.length);
         const maxTex = (gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) || 4096;
         const desiredCellW = Math.max(72, Math.floor(maxBoxCssW * 1.9 * dpr));
         const cellW = Math.min(Math.floor(maxTex / 8), desiredCellW);
@@ -725,14 +764,14 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
         letterCtx.fillRect(0, 0, letterCanvas.width, letterCanvas.height);
 
         reflCtx.save();
-        reflCtx.font = `700 ${fontSize}px "Archivo", sans-serif`;
+        reflCtx.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
         reflCtx.textAlign = 'center';
         reflCtx.textBaseline = 'alphabetic';
         reflCtx.shadowColor = 'rgba(235, 242, 255, 0.42)';
         reflCtx.shadowBlur = 16 * dpr;
 
         letterCtx.save();
-        letterCtx.font = `700 ${fontSize}px "Archivo", sans-serif`;
+        letterCtx.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
         letterCtx.textAlign = 'center';
         letterCtx.textBaseline = 'alphabetic';
         letterCtx.shadowColor = 'rgba(235, 242, 255, 0.42)';
@@ -866,6 +905,8 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
     let readTarget = targetA;
     let writeTarget = targetB;
     let rafId = 0;
+    let running = false;
+    let inView = true;
     const startTime = performance.now();
 
     const frame = (now: number) => {
@@ -940,6 +981,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       const plungingActive = isPlungingRef.current;
       gl.uniform1f(renderUniforms.uIsPlunging, plungingActive ? 1.0 : 0.0);
       if (plungingActive) {
+        gl.uniform1i(renderUniforms.uLetterCount, letterCount);
         const invH = 1.0 / Math.max(1, canvasCssH);
         const states = letterStatesRef.current;
         for (let i = 0; i < 8; i++) {
@@ -954,14 +996,40 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
+      if (running) rafId = requestAnimationFrame(frame);
+    };
+
+    const startLoop = () => {
+      if (running || !inView || document.hidden) return;
+      running = true;
       rafId = requestAnimationFrame(frame);
     };
 
-    rafId = requestAnimationFrame(frame);
+    const stopLoop = () => {
+      running = false;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const visibilityObserver = new IntersectionObserver(entries => {
+      inView = entries.some(entry => entry.isIntersecting);
+      if (inView && !document.hidden) startLoop();
+      else stopLoop();
+    });
+    visibilityObserver.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else if (inView) startLoop();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startLoop();
 
     return () => {
       fontReadyCancelled = true;
-      cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      stopLoop();
       resizeObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);

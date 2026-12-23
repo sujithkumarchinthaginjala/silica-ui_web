@@ -4,28 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>silica-ui</title>
+    <link rel="canonical" href="https://silica-ui.space/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Silica UI" />
+    <meta property="og:title" content="Silica UI" />
+    <meta property="og:url" content="https://silica-ui.space/" />
     <meta
       name="description"
       content="Official documentation and component showcase for Silica UI: framework-agnostic Spatial Optical Glass Web Components with React, Vue, Angular, and Vanilla JS adapters."
     />
     <link rel="icon" type="image/png" sizes="128x128" href="/src/assets/brand/silica-icon.png" />
+    <link rel="stylesheet" href="/src/styles/loader.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
       rel="stylesheet"
     />
-    <script>
-      try {
-        var savedTheme = localStorage.getItem('silica-docs-theme-v2');
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          document.documentElement.setAttribute('data-theme', savedTheme);
-        }
-      } catch (e) {}
-    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div role="status" class="route-loader">
+        <div class="route-loader-stage" aria-hidden="true">
+          <div class="route-loader-track"></div>
+          <div class="route-loader-mark"><img src="/src/assets/brand/silica-icon.png" class="route-loader-logo" width="128" height="128" alt="" /></div>
+        </div>
+        <span class="route-loader-label">Loading Silica UI</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

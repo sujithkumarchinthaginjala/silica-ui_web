@@ -32,7 +32,7 @@ for (const width of [390, 1366]) {
   });
 }
 
-test('every 1.1.1 family opens a detail page with registered elements', async ({ page }) => {
+test('every 1.2.1 family opens a detail page with registered elements', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -41,9 +41,7 @@ test('every 1.1.1 family opens a detail page with registered elements', async ({
   await expect(links).toHaveCount(59);
   const routes = await links.evaluateAll(items => items.map(item => item.pathname));
   expect(new Set(routes).size).toBe(59);
-  const newFamilies = ['copy-button', 'collapsible', 'divider', 'menu', 'pagination', 'theme-switch', 'code-block', 'kbd', 'timeline', 'popover', 'chat'];
-  await expect(page.locator('.catalog-index-link .catalog-new-label')).toHaveCount(newFamilies.length);
-  for (const id of newFamilies) expect(routes).toContain('/components/' + id);
+  await expect(page.locator('.catalog-index-link .catalog-new-label')).toHaveCount(0);
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator('.catalog-detail h1')).toBeVisible();
@@ -54,7 +52,7 @@ test('every 1.1.1 family opens a detail page with registered elements', async ({
   expect(errors).toEqual([]);
 });
 
-test('new 1.1.1 menu, popover and pagination previews are interactive', async ({ page }) => {
+test('menu, popover and pagination previews are interactive', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 720 });
   await page.goto('/components/menu');
   const menu = page.locator('.catalog-detail > .catalog-example-card sil-menu');
