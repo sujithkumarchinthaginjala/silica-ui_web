@@ -1,19 +1,67 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PACKAGE_INFO } from '../constants/packageInfo';
+import { CATALOG } from '../data/catalog';
 
-export function usePageMeta(title: string, description?: string) {
+const routeMetadata: Record<string, { title: string; description: string }> = {
+  '/': {
+    title: 'Silica UI \u2013 Web Components for React, Vue, Angular & HTML',
+    description: 'Explore Silica UI, an MIT-licensed Web Components library for React, Vue, Angular and HTML. Browse live examples, framework setup and API references.',
+  },
+  '/getting-started': {
+    title: 'Getting Started \u2013 Install & Setup | Silica UI',
+    description: 'Install Silica UI and use framework-agnostic Web Components in HTML, React, Vue, or Angular with zero runtime dependencies.',
+  },
+  '/components': {
+    title: 'Web Components Catalog \u2013 All 59 Families | Silica UI',
+    description: 'Browse all 59 Silica UI Web Component families with live interactive previews, framework code snippets, and API references.',
+  },
+  '/design-system': {
+    title: 'Design System \u2013 Themes, Tokens & Layout Utilities | Silica UI',
+    description: 'Explore Silica UI themes, semantic color tokens, typography, spacing, border radii, elevation, and modular layout utilities.',
+  },
+  '/examples': {
+    title: 'Application Examples & Workflows | Silica UI',
+    description: 'Explore complete Silica UI application workflows including analytics dashboards, workspace settings, onboarding, forms, and AI support.',
+  },
+  '/components/dialog': {
+    title: 'Dialog Web Component \u2013 Usage & API | Silica UI',
+    description: 'Install and use the Silica UI Dialog web component. Explore live modal and sheet examples, framework setup, properties, events, slots and CSS parts.',
+  },
+  ...Object.fromEntries(
+    CATALOG.filter(item => item.id !== 'dialog').map(item => [
+      `/components/${item.id}`,
+      {
+        title: `${item.name} Web Component \u2013 Usage & API | Silica UI`,
+        description: `Install and use the Silica UI ${item.name} web component. ${item.summary} Explore live examples, framework setup, properties, events, slots and CSS parts.`,
+      },
+    ])
+  ),
+};
+
+export function getPageMeta(pathname: string, title: string = PACKAGE_INFO.name, description: string = PACKAGE_INFO.description) {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return {
+    title: routeMetadata[path]?.title ?? (title === PACKAGE_INFO.name ? title : PACKAGE_INFO.name + ' | ' + title),
+    description: routeMetadata[path]?.description ?? description,
+    canonical: 'https://silica-ui.space' + path,
+    robots: /not found/i.test(title) ? 'noindex, follow' : 'index, follow',
+  };
+}
+
+export function usePageMeta(title: string = PACKAGE_INFO.name, description?: string) {
   const { pathname } = useLocation();
   useEffect(() => {
-    document.title = title === PACKAGE_INFO.name ? PACKAGE_INFO.name : PACKAGE_INFO.name + ' | ' + title;
-    const canonicalUrl = 'https://silica-ui.space' + (pathname.replace(/\/+$/, '') || '/');
+    const page = getPageMeta(pathname, title, description);
+    document.title = page.title;
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.rel = 'canonical';
       document.head.appendChild(canonical);
     }
-    canonical.href = canonicalUrl;
+    canonical.href = page.canonical;
+
     function setMeta(attribute: 'name' | 'property', key: string, value: string) {
       let meta = document.querySelector('meta[' + attribute + '="' + key + '"]');
       if (!meta) {
@@ -23,10 +71,10 @@ export function usePageMeta(title: string, description?: string) {
       }
       meta.setAttribute('content', value);
     }
-    setMeta('name', 'description', description ?? PACKAGE_INFO.description);
-    setMeta('property', 'og:title', document.title);
-    setMeta('property', 'og:description', description ?? PACKAGE_INFO.description);
-    setMeta('property', 'og:url', canonicalUrl);
-    setMeta('name', 'robots', /not found/i.test(title) ? 'noindex, follow' : 'index, follow');
+    setMeta('name', 'description', page.description);
+    setMeta('property', 'og:title', page.title);
+    setMeta('property', 'og:description', page.description);
+    setMeta('property', 'og:url', page.canonical);
+    setMeta('name', 'robots', page.robots);
   }, [title, description, pathname]);
 }

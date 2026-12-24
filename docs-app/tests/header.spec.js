@@ -81,7 +81,7 @@ test('getting started uses the minimal shared sidebar and copyable setup', async
 
 test('brand icon and dynamic tab names match the current page', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('silica-ui');
+  await expect(page).toHaveTitle('Silica UI – Web Components for React, Vue, Angular & HTML');
   const favicon = page.locator('link[rel=icon]');
   await expect(favicon).toHaveAttribute('type', 'image/png');
   const href = await favicon.evaluate(el => el.href);
@@ -105,7 +105,7 @@ test('brand icon and dynamic tab names match the current page', async ({ page })
   await page.getByRole('link', { name: 'Getting started', exact: true }).click();
   await expect(page).toHaveTitle('silica-ui | Getting started');
   await page.getByRole('navigation', { name: 'Website links' }).getByRole('link', { name: 'Home' }).click();
-  await expect(page).toHaveTitle('silica-ui');
+  await expect(page).toHaveTitle('Silica UI – Web Components for React, Vue, Angular & HTML');
 });
 
 test('home search is discoverable and opens the versioned documentation', async ({ page }, testInfo) => {

@@ -8,15 +8,11 @@ import { InstallButton } from '../components/Header';
 import { HeroSection } from '../components/HeroSection';
 import { ComponentsMasonryGallery } from '../components/ComponentsMasonryGallery';
 import { usePageMeta } from '../utils/seo';
-import { PACKAGE_INFO } from '../constants/packageInfo';
 import { SilicaLogoMark } from '../components/SilicaLogoMark';
 import { SearchIcon } from '../components/Icons';
 
 export default function HomePage({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; searchOpen: boolean }) {
-  usePageMeta(
-    PACKAGE_INFO.name,
-    'Still, until lifted. Then a trace of light. Explore Silica UI Web Components, React wrappers, Chalk & Graphite design tokens, and interactive examples.'
-  );
+  usePageMeta();
 
   useEffect(() => {
     if (searchOpen) return;

@@ -227,6 +227,8 @@
   .catalog-index-link svg { grid-column: 2; grid-row: 1 / span 2; }
 }
 
+.catalog-preview-body sil-dialog:not(:defined) { display: none; }
+
 /* Shared documentation foundations and application examples */
 .foundation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .foundation-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

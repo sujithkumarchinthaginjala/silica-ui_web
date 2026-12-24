@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SilCopyButton, SilThemeSwitch } from 'silica-ui/react';
 import type { SilicaThemeId } from '../data/themes';
 import { CATALOG_VERSION, type CatalogExample } from '../data/catalog';
@@ -47,8 +47,13 @@ export function PackageInstall() {
   );
 }
 
+// Framework-specific snippets use the browser HTML parser.
+const noSubscription = () => () => {};
+
 export function FrameworkCode({ markup, theme }: { markup: string; theme?: SilicaThemeId }) {
   const [framework, setFramework] = useState<Framework>('React');
+  const client = useSyncExternalStore(noSubscription, () => true, () => false);
+  if (!client) return <CatalogCode code={markup} language="html" filename="HTML markup" />;
   const code = usageCode(markup, framework, theme);
   const language: CodeLanguage = framework === 'React' ? 'tsx' : framework === 'Vue' ? 'vue' : framework === 'Angular' ? 'angular' : 'html';
   const filename = framework === 'React' ? 'Example.tsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
