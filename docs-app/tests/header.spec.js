@@ -92,18 +92,18 @@ test('brand icon and dynamic tab names match the current page', async ({ page })
   await expect(homeMark).toBeVisible();
   expect(await homeMark.evaluate(el => el.src)).toBe(href);
   await page.locator('.home-header').getByRole('link', { name: 'Components', exact: true }).click();
-  await expect(page).toHaveTitle('silica-ui | Components');
+  await expect(page).toHaveTitle('Web Components Catalog \u2013 All 59 Families | Silica UI');
   expect(await page.locator('.catalog-brand-mark').evaluate(el => el.src)).toBe(href);
   await page.locator('.catalog-index-link[href="/components/button"]').click();
-  await expect(page).toHaveTitle('silica-ui | Button');
+  await expect(page).toHaveTitle('Button Web Component \u2013 Usage & API | Silica UI');
   await page.goBack();
-  await expect(page).toHaveTitle('silica-ui | Components');
+  await expect(page).toHaveTitle('Web Components Catalog \u2013 All 59 Families | Silica UI');
   await page.getByRole('link', { name: 'Design system', exact: true }).click();
-  await expect(page).toHaveTitle('silica-ui | Design system');
+  await expect(page).toHaveTitle('Design System \u2013 Themes, Tokens & Layout Utilities | Silica UI');
   await page.getByRole('link', { name: 'Examples', exact: true }).click();
-  await expect(page).toHaveTitle('silica-ui | Examples');
+  await expect(page).toHaveTitle('Application Examples & Workflows | Silica UI');
   await page.getByRole('link', { name: 'Getting started', exact: true }).click();
-  await expect(page).toHaveTitle('silica-ui | Getting started');
+  await expect(page).toHaveTitle('Getting Started \u2013 Install & Setup | Silica UI');
   await page.getByRole('navigation', { name: 'Website links' }).getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveTitle('Silica UI – Web Components for React, Vue, Angular & HTML');
 });
@@ -235,14 +235,14 @@ test('branded loader is present before the app boots and during lazy route loadi
     await boot;
     await route.continue();
   });
-  await page.route(/\/assets\/GettingStartedPage-[^/]+\.js$/, async route => {
+  await page.route(/\/assets\/HomePage-[^/]+\.js$/, async route => {
     routeRequested();
     await routeReady;
     await route.continue();
   });
 
   try {
-    await page.goto('/getting-started', { waitUntil: 'commit' });
+    await page.goto('/', { waitUntil: 'commit' });
     const loader = page.locator('.route-loader');
     const mark = loader.locator('.route-loader-logo');
     const track = loader.locator('.route-loader-track');
@@ -265,7 +265,7 @@ test('branded loader is present before the app boots and during lazy route loadi
     releaseBoot();
     releaseRoute();
   }
-  await expect(page.getByRole('heading', { name: 'Getting started', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SILICA UI' })).toBeVisible();
   await expect(page.locator('.route-loader')).toHaveCount(0);
 });
 

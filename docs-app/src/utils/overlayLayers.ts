@@ -127,6 +127,8 @@ export function observeOverlayLayers() {
   const pendingHosts = new Set<HTMLElement>();
   let scanFrame = 0;
 
+  const pendingUpgrade = new Set<string>();
+
   function scan() {
     scanFrame = 0;
     for (const [host, observer] of shadows) {
@@ -146,7 +148,17 @@ export function observeOverlayLayers() {
     hosts.forEach(host => {
       if (!host.isConnected) return;
       const shadow = host.shadowRoot;
-      if (!shadow) return;
+      if (!shadow) {
+        if (!pendingUpgrade.has(host.localName)) {
+          pendingUpgrade.add(host.localName);
+          void customElements.whenDefined(host.localName).then(() => {
+            pendingUpgrade.delete(host.localName);
+            discover(document);
+            scheduleScan();
+          });
+        }
+        return;
+      }
       if (!shadows.has(host)) {
         const observer = new MutationObserver(() => {
           pendingHosts.add(host);
