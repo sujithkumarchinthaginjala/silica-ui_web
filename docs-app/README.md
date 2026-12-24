@@ -44,7 +44,7 @@ docs-app/
   vendor/     Pinned Silica UI package
 ```
 
-The site uses the published Silica UI library package pinned in `vendor/`. Vite generates `dist/` for deployment.
+The site uses the published Silica UI library package pinned in `vendor/`. Vite generates `dist/` for deployment. The build pre-renders the Dialog pilot to `dist/components/dialog.html` and hydrates the same React page for live demos. The browser tests cover both the JavaScript-disabled response and hydration.
 
 Development, typechecking and production builds generate the component reference, CSS bundle data, copyable JavaScript helpers and sitemap from the pinned package.
 

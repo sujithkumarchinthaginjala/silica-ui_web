@@ -57,6 +57,7 @@ for (const width of [390, 1440]) {
 test('normal-motion dialog closes without shrinking its surface underneath visible content', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/components/dialog');
+  await page.evaluate(() => customElements.whenDefined('sil-dialog'));
   const card = page.locator('.catalog-detail > .catalog-example-card');
   const source = card.locator('sil-button').filter({ hasText: 'Open dialog' });
   await source.click();
@@ -88,3 +89,57 @@ test('normal-motion dialog closes without shrinking its surface underneath visib
   await expect(source).toBeFocused();
 });
 
+
+test.describe('pre-rendered Dialog documentation', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('publishes the installation and API reference in the initial HTML', async ({ page }) => {
+    const response = await page.goto('/components/dialog');
+    expect(response.status()).toBe(200);
+    await expect(page).toHaveTitle('Dialog Web Component \u2013 Usage & API | Silica UI');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Silica UI Dialog web component/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://silica-ui.space/components/dialog');
+    await expect(page.getByRole('heading', { name: 'Dialog', level: 1 })).toBeVisible();
+    await expect(page.locator('#installation pre').first()).toContainText('npm install silica-ui@1.2.1');
+    await expect(page.getByRole('heading', { name: 'API reference', exact: true })).toBeVisible();
+    await expect(page.locator('#api table').first()).toBeVisible();
+    await expect(page.locator('.route-loader')).toHaveCount(0);
+  });
+});
+
+test('direct Dialog visits hydrate the pre-rendered content and activate the demo', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  let release;
+  const boot = new Promise(resolve => { release = resolve; });
+  await page.route(/\/assets\/index-[^/]+\.js$/, async route => {
+    await boot;
+    await route.continue();
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  let initialMain;
+  try {
+    await page.goto('/components/dialog#usage', { waitUntil: 'commit' });
+    const main = page.locator('#catalog-main');
+    await expect(main.getByRole('heading', { name: 'Dialog', level: 1 })).toBeVisible();
+    initialMain = await main.elementHandle();
+  } finally {
+    release();
+  }
+
+  await page.waitForLoadState('domcontentloaded');
+  await expect(page.getByRole('group', { name: 'Choose framework' })).toBeVisible({ timeout: 15000 });
+  expect(await initialMain.evaluate(element => element === document.getElementById('catalog-main'))).toBe(true);
+  const demo = page.locator('.catalog-detail > .catalog-example-card');
+  const dialog = demo.locator('sil-dialog');
+  await demo.locator('sil-button').filter({ hasText: 'Open dialog' }).click();
+  await expect(dialog).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('open', '');
+  await expect(page).toHaveTitle('Dialog Web Component \u2013 Usage & API | Silica UI');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://silica-ui.space/components/dialog');
+  expect(errors).toEqual([]);
+});

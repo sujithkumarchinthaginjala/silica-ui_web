@@ -10,7 +10,7 @@
   "scripts": {
     "catalog:types": "node scripts/catalog-api-types.mjs",
     "dev": "vite --host 127.0.0.1 --port 5174",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/build.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4174",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && playwright test",
