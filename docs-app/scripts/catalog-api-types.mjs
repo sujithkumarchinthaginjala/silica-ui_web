@@ -79,18 +79,21 @@ writeFileSync(new URL('../src/data/catalog-package.json', import.meta.url), JSON
 // Generate the route sitemap from the same source used by the component catalog.
 const catalog = ts.createSourceFile('catalog.ts', readFileSync(new URL('../src/data/catalog.ts', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const componentIds = [];
-const componentAliases = [];
+const componentAliases = {};
 function findComponents(node) {
   if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'component' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) componentIds.push(node.arguments[0].text);
   if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'CATALOG_ALIASES' && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
     for (const property of node.initializer.properties) {
-      if (ts.isPropertyAssignment(property) && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) componentAliases.push(property.name.text);
+      if (ts.isPropertyAssignment(property) && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) && ts.isStringLiteral(property.initializer)) {
+        componentAliases[property.name.text] = property.initializer.text;
+      }
     }
   }
   ts.forEachChild(node, findComponents);
 }
 findComponents(catalog);
-const pages = ['/', '/getting-started', '/components', '/design-system', '/examples'];
+const guides = JSON.parse(readFileSync(new URL('../src/data/guides.json', import.meta.url), 'utf8'));
+const pages = ['/', '/getting-started', '/components', '/design-system', '/examples', '/guides', ...guides.map(guide => '/guides/' + guide.slug)];
 const paths = [...pages, ...componentIds.map(id => '/components/' + id)];
-writeFileSync(new URL('../src/data/catalog-routes.json', import.meta.url), JSON.stringify({ pages, componentSlugs: ['', ...componentIds, ...componentAliases, 'login'] }) + '\n');
+writeFileSync(new URL('../src/data/catalog-routes.json', import.meta.url), JSON.stringify({ pages, componentAliases, componentSlugs: ['', ...componentIds, ...Object.keys(componentAliases), 'login'] }) + '\n');
 writeFileSync(new URL('../public/sitemap.xml', import.meta.url), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + paths.map(path => '  <url><loc>https://silica-ui.space' + path + '</loc></url>').join('\n') + '\n</urlset>\n');

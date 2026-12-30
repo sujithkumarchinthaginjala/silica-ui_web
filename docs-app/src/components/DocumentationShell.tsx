@@ -2,8 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Link, Navigate, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { CATALOG, CATALOG_CATEGORIES, CATALOG_VERSION, catalogMatches } from '../data/catalog';
 import type { DocumentationArea, DocSection } from '../data/documentation';
+import guides from '../data/guides.json';
 import { ExternalLinkIcon, MenuIcon, SearchIcon } from './Icons';
 import { PACKAGE_INFO } from '../constants/packageInfo';
+import { useClientReady } from './DocumentationPreview';
 import { SilicaLogoMark } from './SilicaLogoMark';
 import '../styles/component-catalog.css';
 
@@ -92,6 +94,7 @@ export function DocumentationShell({ area, children, query: controlledQuery, set
   const searchRef = useRef<HTMLInputElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
+  const interactive = useClientReady();
   const componentArea = area === 'components';
   const activeId = useActiveSection(pageSections, pathname, open);
   const result = CATALOG.filter(entry => catalogMatches(entry, query));
@@ -150,22 +153,27 @@ export function DocumentationShell({ area, children, query: controlledQuery, set
             <span>Silica<span className="catalog-brand-ui"> UI</span></span>
           </Link>
           <span className="catalog-version">v{CATALOG_VERSION}</span>
-          <button className="catalog-mobile-toggle" type="button" aria-label={componentArea ? 'Toggle component navigation' : 'Toggle documentation navigation'} aria-expanded={open} onClick={() => setOpen(!open)}><MenuIcon /></button>
+          <button className="catalog-mobile-toggle" type="button" disabled={!interactive} aria-label={componentArea ? 'Toggle component navigation' : 'Toggle documentation navigation'} aria-expanded={open} onClick={() => setOpen(!open)}><MenuIcon /></button>
         </div>
         <div className={`catalog-sidebar-content${open ? ' is-open' : ''}`}>
           <label className="catalog-search">
             <SearchIcon />
-            <input ref={searchRef} type="search" aria-label={componentArea ? 'Search components' : 'Search sections'} placeholder={componentArea ? 'Search components…' : 'Search sections…'} value={query} onChange={event => changeQuery(event.target.value)} />
+            <input ref={searchRef} type="search" disabled={!interactive} aria-label={componentArea ? 'Search components' : 'Search sections'} placeholder={componentArea ? 'Search components…' : 'Search sections…'} value={query} onChange={event => changeQuery(event.target.value)} />
             {!query && <kbd>Ctrl K</kbd>}
           </label>
           <nav ref={navRef} aria-label={componentArea ? 'Component navigation' : 'Documentation navigation'} className="catalog-nav">
             <div className="catalog-nav-top">
               <NavLink end to="/getting-started" onClick={close}>Getting started</NavLink>
+              <NavLink end to="/guides" onClick={close}>Developer guides</NavLink>
               <NavLink end to="/components" onClick={close}>All components</NavLink>
               <NavLink end to="/design-system" onClick={close}>Design system</NavLink>
               <Link to="/design-system#css-bundles" onClick={close}>CSS bundles</Link>
               <NavLink end to="/examples" onClick={close}>Examples</NavLink>
             </div>
+            {area === 'guides' && pathname !== '/guides' && <div className="catalog-nav-group">
+              <p>Guides</p>
+              {guides.map(guide => <NavLink key={guide.slug} to={'/guides/' + guide.slug} onClick={close}>{guide.title}</NavLink>)}
+            </div>}
             {componentArea ? CATALOG_CATEGORIES.map(category => {
               const entries = result.filter(entry => entry.category === category);
               return entries.length > 0 && <div key={category} className="catalog-nav-group">
@@ -179,7 +187,7 @@ export function DocumentationShell({ area, children, query: controlledQuery, set
               </div>;
             }) : (
               <div className="catalog-nav-group">
-                <p>{area === 'getting-started' ? 'Guide' : area === 'design-system' ? 'Foundations' : 'Application patterns'}</p>
+                <p>{area === 'guides' ? 'On this page' : area === 'getting-started' ? 'Guide' : area === 'design-system' ? 'Foundations' : 'Application patterns'}</p>
                 {sections.map(section => <SectionLink key={section.id} section={section} onClick={close} />)}
               </div>
             )}

@@ -1,7 +1,7 @@
 import { matchRoutes } from 'react-router-dom';
 import catalogRoutes from './catalog-routes.json';
 
-export type DocumentationArea = 'getting-started' | 'components' | 'design-system' | 'examples';
+export type DocumentationArea = 'getting-started' | 'components' | 'design-system' | 'examples' | 'guides';
 
 export interface DocSection { id: string; label: string }
 

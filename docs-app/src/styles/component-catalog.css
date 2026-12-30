@@ -80,6 +80,14 @@
 .catalog-filter-row button { padding: 8px 1px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--catalog-muted); font-size: 13px; }
 .catalog-filter-row button:hover { color: #fff; }
 .catalog-filter-row button[aria-pressed="true"] { color: #fff; border-color: #e7e7e7; font-weight: 600; }
+.guide-index .catalog-page-intro { margin-bottom: 32px; }
+.guide-index .catalog-group { scroll-margin-top: 80px; }
+.guide-submit { align-self: start; padding: 10px 16px; border: 1px solid #444; border-radius: 8px; background: #202020; color: #fff; cursor: pointer; }
+.guide-submit:hover { background: #303030; }
+@media (max-width: 500px) {
+  .guide-article .catalog-pagination { flex-direction: column; }
+  .guide-article .catalog-pagination a:last-child { text-align: left; }
+}
 .catalog-group { display: grid; grid-template-columns: minmax(126px, 168px) minmax(0, 1fr); gap: 24px; align-items: start; padding: 25px 0; border-top: 1px solid var(--catalog-line); }
 .catalog-group > h2 { padding-top: 10px; font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: -.35px; }
 .catalog-index-list { list-style: none; margin: 0; padding: 0; min-width: 0; }

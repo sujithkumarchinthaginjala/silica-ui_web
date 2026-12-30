@@ -1,0 +1,50 @@
+[
+  {
+    "group": "setup",
+    "slug": "install-web-components",
+    "title": "Install Silica UI in an HTML project",
+    "description": "Set up a Vite project, register custom elements and load the Silica UI stylesheet in plain HTML and JavaScript."
+  },
+  {
+    "group": "frameworks",
+    "slug": "custom-elements-in-react",
+    "title": "Use custom elements in React",
+    "description": "Import Silica UI React wrappers, pass props and connect custom events to state in a TypeScript project."
+  },
+  {
+    "group": "frameworks",
+    "slug": "web-components-in-vue",
+    "title": "Use web components in Vue",
+    "description": "Use Silica UI in a Vue 3 single-file component with script setup, reactive state and template event bindings."
+  },
+  {
+    "group": "frameworks",
+    "slug": "web-components-in-angular",
+    "title": "Use web components in Angular",
+    "description": "Register custom elements in a standalone Angular app, configure CUSTOM_ELEMENTS_SCHEMA and bind events in a template."
+  },
+  {
+    "group": "styling",
+    "slug": "css-themes",
+    "title": "Style a page with CSS tokens and themes",
+    "description": "Load the Silica UI CSS bundles, scope a theme to a section and use design tokens for colors and spacing."
+  },
+  {
+    "group": "interaction",
+    "slug": "custom-events",
+    "title": "Handle custom events in JavaScript",
+    "description": "Listen for custom element events, read the event detail and update a live preview as a user types."
+  },
+  {
+    "group": "interaction",
+    "slug": "form-validation",
+    "title": "Build and validate an HTML form",
+    "description": "Combine Silica UI fields with native form validation and read submitted values with FormData."
+  },
+  {
+    "group": "examples",
+    "slug": "otp-input-html",
+    "title": "Build an OTP input with HTML",
+    "description": "Create a six-digit verification field, respond to completion events and prepare the code for server verification."
+  }
+]

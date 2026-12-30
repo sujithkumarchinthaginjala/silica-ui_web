@@ -61,7 +61,7 @@ try {
   await build({
     configFile: false,
     plugins: [react()],
-    ssr: { noExternal: ['silica-ui'] },
+    ssr: { noExternal: ['silica-ui', 'gsap', 'lenis'] },
     build: {
       ssr: 'src/entry-prerender.tsx',
       outDir: serverOut,
@@ -69,26 +69,31 @@ try {
       rollupOptions: { output: { entryFileNames: 'entry.mjs', chunkFileNames: '[name]-[hash].mjs' } },
     },
   });
-    const { renderPage, getPageMeta, PRERENDER_ROUTES } = await import(pathToFileURL(join(serverOut, 'entry.mjs')).href);
-    for (const { pathname, moduleId } of PRERENDER_ROUTES) {
-      const content = await renderPage(pathname);
-      const styles = routeStyles(manifest, moduleId, template);
-      const html = template
-        .replace(headSlot, () => renderHead(getPageMeta(pathname), true))
-        .replace('</head>', () => '  ' + styles + '\n  </head>')
-        .replace('<div id="root">', `<div id="root" data-prerendered="${escapeHtml(pathname)}">`)
-        .replace(contentSlot, () => content);
-      const output = join(outDir, pathname.slice(1) + '.html');
-      await mkdir(dirname(output), { recursive: true });
-      await writeFile(output, html);
-      console.log('Pre-rendered ' + pathname);
-    }
-
-    // Pages uses index.html as the SPA fallback. Canonical URLs belong to the
-    // specific pre-rendered page or to the client route after navigation.
-    await writeFile(indexPath, template.replace(headSlot, () => renderHead(getPageMeta('/'), false)));
-    await unlink(manifestPath);
-  } finally {
-    const target = await realpath(serverOut);
-    if (dirname(target) === await realpath(cacheDir)) await rm(target, { recursive: true, force: true });
+  const { renderPage, getPageMeta, PRERENDER_ROUTES } = await import(pathToFileURL(join(serverOut, 'entry.mjs')).href);
+  for (const { pathname, moduleId } of PRERENDER_ROUTES) {
+    const content = await renderPage(pathname);
+    const styles = routeStyles(manifest, moduleId, template);
+    const html = template
+      .replace(headSlot, () => renderHead(getPageMeta(pathname), true))
+      .replace('</head>', () => '  ' + styles + '\n  </head>')
+      .replace('<div id="root">', `<div id="root" data-prerendered="${escapeHtml(pathname)}">`)
+      .replace(contentSlot, () => content);
+    const output = pathname === '/' ? indexPath : join(outDir, pathname.slice(1) + '.html');
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, html);
+    console.log('Pre-rendered ' + pathname);
   }
+
+  // A dedicated fallback keeps the homepage out of missing-URL responses on Pages.
+  const missing = getPageMeta('/404', 'Page not found', 'The requested Silica UI page does not exist.');
+  const renderPageContent = await renderPage('/404');
+  const errorPage = template
+    .replace(headSlot, () => renderHead(missing, false) + '\n    <meta name="robots" content="noindex, follow" />')
+    .replace('</head>', () => '  ' + routeStyles(manifest, 'src/pages/NotFoundPage.tsx', template) + '\n  </head>')
+    .replace(contentSlot, () => renderPageContent);
+  await writeFile(join(outDir, '404.html'), errorPage);
+  await unlink(manifestPath);
+} finally {
+  const target = await realpath(serverOut);
+  if (dirname(target) === await realpath(cacheDir)) await rm(target, { recursive: true, force: true });
+}

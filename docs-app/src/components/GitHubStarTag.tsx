@@ -49,7 +49,7 @@ function formatStarCount(count: number): string {
 }
 
 export function useGitHubStars(): number | null {
-  const [stars, setStars] = useState<number | null>(() => readCachedStars());
+  const [stars, setStars] = useState<number | null>(null);
 
   useEffect(() => {
     const cached = readCachedStars();

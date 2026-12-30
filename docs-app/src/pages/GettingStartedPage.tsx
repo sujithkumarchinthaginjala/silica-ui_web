@@ -4,6 +4,7 @@ import { DocumentationPage } from '../components/DocumentationShell';
 import { CatalogCode, ExampleCard, PackageInstall } from '../components/DocumentationPreview';
 import { CssBundleImports, CssBundleLinks } from '../components/CssBundleReference';
 import { START_SECTIONS } from '../data/documentation';
+
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { usePageMeta } from '../utils/seo';
 
@@ -37,6 +38,9 @@ export default function GettingStartedPage() {
         <h3>Start a new project</h3>
         <CatalogCode language="bash" filename="Terminal" code={`npm create vite@6 my-silica-app -- --template vanilla-ts\ncd my-silica-app\nnpm install\nnpm install silica-ui@${PACKAGE_INFO.version}\nnpm run dev`} />
         <p>Replace the starter markup in <code>index.html</code> with the example's HTML elements, keeping the Vite module script that loads <code>src/main.ts</code>. Replace the starter JavaScript in that file with the example's script contents. For an existing React or Vue project, paste the chosen component into a TSX file or Vue single-file component and render it in your application.</p>
+        <h3>Developer guides</h3>
+        <p>Start with <Link className="docs-inline-link" to="/guides/install-web-components">HTML and JavaScript</Link> or choose a framework guide for <Link className="docs-inline-link" to="/guides/custom-elements-in-react">React</Link>, <Link className="docs-inline-link" to="/guides/web-components-in-vue">Vue</Link> or <Link className="docs-inline-link" to="/guides/web-components-in-angular">Angular</Link>. Each guide shows where to put the imports and how to check your first interaction.</p>
+        <p>Once your app is running, <Link className="docs-inline-link" to="/guides/css-themes">apply a theme</Link>, <Link className="docs-inline-link" to="/guides/custom-events">handle custom events</Link> or <Link className="docs-inline-link" to="/guides/form-validation">validate a form</Link>. <Link className="docs-inline-link" to="/guides">Browse all developer guides</Link>.</p>
         <h3>Framework integration</h3>
         <ul>
           <li>React 18 and 19 use <code>silica-ui/react</code>. Listen through wrapper event props such as <code>onSilClick</code>.</li>

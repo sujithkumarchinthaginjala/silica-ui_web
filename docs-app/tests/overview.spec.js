@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
       await expect(usage.locator('pre')).toContainText(text);
     }
     await usage.getByRole('button', { name: 'Copy code' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('CUSTOM_ELEMENTS_SCHEMA');
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('CUSTOM_ELEMENTS_SCHEMA');
     await expect(page.locator('#api')).toContainText('sil-snackbar-dismiss');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });

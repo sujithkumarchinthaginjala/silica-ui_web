@@ -29,7 +29,7 @@ export default function NotFoundPage() {
   const bobStart = useRef(0);
   const runoff = useRef<RunoffHandle>(null);
   const ripple = useRef<((x: number, strength: number) => void) | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
