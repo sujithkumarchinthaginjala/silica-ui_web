@@ -3,14 +3,18 @@ import catalogRoutes from '../src/data/catalog-routes.json' with { type: 'json' 
 const pages = new Set(catalogRoutes.pages);
 const componentSlugs = new Set(catalogRoutes.componentSlugs);
 
-function isKnownPage(pathname) {
+function canonicalPage(pathname) {
   try {
     const path = pathname.split('/').map(segment => decodeURIComponent(segment).replaceAll('/', '%2F')).join('/').replace(/\/+$/, '') || '/';
-    if (pages.has(path.toLowerCase())) return true;
+    if (pages.has(path.toLowerCase())) return path.toLowerCase();
     const component = /^\/components\/(.*)$/i.exec(path);
-    return component !== null && componentSlugs.has(component[1].replaceAll('%2F', '/').replace(/\/+$/, ''));
+    if (!component) return null;
+    const slug = component[1].replaceAll('%2F', '/').replace(/\/+$/, '');
+    if (!componentSlugs.has(slug)) return null;
+    if (!slug || slug === 'login') return '/components';
+    return '/components/' + (catalogRoutes.componentAliases[slug] ?? slug);
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -22,8 +26,13 @@ export async function onRequest(context) {
     return Response.redirect(url.toString(), 301);
   }
 
+  const canonical = canonicalPage(url.pathname);
+  if (canonical && canonical !== url.pathname && ['GET', 'HEAD'].includes(context.request.method)) {
+    url.pathname = canonical;
+    return Response.redirect(url.toString(), 301);
+  }
   const response = await context.next();
-  if (response.status === 200 && response.headers.get('content-type')?.includes('text/html') && !isKnownPage(url.pathname)) {
+  if (response.status === 200 && response.headers.get('content-type')?.includes('text/html') && !canonical) {
     return new Response(response.body, { status: 404, headers: response.headers });
   }
   return response;

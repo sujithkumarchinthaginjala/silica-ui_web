@@ -31,6 +31,7 @@ export function CatalogCode({ code, language = 'tsx', filename }: { code: string
 
 export function PackageInstall() {
   const [manager, setManager] = useState('npm');
+  const interactive = useClientReady();
   const commands: Record<string, string> = {
     npm: `npm install silica-ui@${CATALOG_VERSION}`,
     pnpm: `pnpm add silica-ui@${CATALOG_VERSION}`,
@@ -40,7 +41,7 @@ export function PackageInstall() {
   return (
     <>
       <div className="catalog-framework-tabs" role="group" aria-label="Package manager">
-        {Object.keys(commands).map(item => <button key={item} type="button" aria-pressed={item === manager} onClick={() => setManager(item)}>{item}</button>)}
+        {Object.keys(commands).map(item => <button key={item} type="button" disabled={!interactive} aria-pressed={item === manager} onClick={() => setManager(item)}>{item}</button>)}
       </div>
       <CatalogCode code={commands[manager]} language="bash" filename="Terminal" />
     </>
@@ -50,9 +51,14 @@ export function PackageInstall() {
 // Framework-specific snippets use the browser HTML parser.
 const noSubscription = () => () => {};
 
+// Pre-rendered controls become actionable once React can handle user input.
+export function useClientReady() {
+  return useSyncExternalStore(noSubscription, () => true, () => false);
+}
+
 export function FrameworkCode({ markup, theme }: { markup: string; theme?: SilicaThemeId }) {
   const [framework, setFramework] = useState<Framework>('React');
-  const client = useSyncExternalStore(noSubscription, () => true, () => false);
+  const client = useClientReady();
   if (!client) return <CatalogCode code={markup} language="html" filename="HTML markup" />;
   const code = usageCode(markup, framework, theme);
   const language: CodeLanguage = framework === 'React' ? 'tsx' : framework === 'Vue' ? 'vue' : framework === 'Angular' ? 'angular' : 'html';
@@ -95,6 +101,7 @@ function observePreview(element: HTMLElement, reveal: () => void) {
 export function Preview({ markup, wide = false, lazy = false, inheritTheme = false, theme }: { markup: string; wide?: boolean; lazy?: boolean; inheritTheme?: boolean; theme?: SilicaThemeId }) {
   const surface = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!lazy);
+  const [interactive, setInteractive] = useState(false);
   const previewMarkup = useMemo(() => ({ __html: markup }), [markup]);
 
   useEffect(() => {
@@ -105,11 +112,13 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
   useEffect(() => {
     const root = surface.current;
     if (!root || !visible) return;
-    return bindActions(root);
+    const cleanup = bindActions(root);
+    setInteractive(true);
+    return cleanup;
   }, [visible, markup]);
 
   return (
-    <div ref={surface} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}
+    <div ref={surface} inert={!interactive} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}
       data-theme={inheritTheme ? undefined : theme ?? 'dark'}>
       {visible && <div className="catalog-preview-body" dangerouslySetInnerHTML={previewMarkup} />}
     </div>
@@ -118,13 +127,14 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
 
 export function ExampleCard({ example, wide, initialTab = 'preview', themeable = true }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
   const [tab, setTab] = useState<'preview' | 'code'>(initialTab);
+  const interactive = useClientReady();
   const [theme, setTheme] = useState<SilicaThemeId>('dark');
   return (
     <div className="catalog-example-card">
       <div className="catalog-example-toolbar">
         <div className="catalog-example-tabs" role="group" aria-label={`${example.title} view`}>
-          <button type="button" aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
-          <button type="button" aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>
+          <button type="button" disabled={!interactive} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
+          <button type="button" disabled={!interactive} aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>
         </div>
         {themeable ? (
           <SilThemeSwitch className="catalog-theme-switch" mode="all" size="sm" noApply noSync

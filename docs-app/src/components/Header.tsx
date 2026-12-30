@@ -6,7 +6,7 @@ import '../styles/header.css';
 
 const command = 'npm i ' + PACKAGE_INFO.name;
 
-export function InstallButton() {
+export function InstallButton({ disabled = false }: { disabled?: boolean }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -17,7 +17,7 @@ export function InstallButton() {
     timer.current = window.setTimeout(() => setCopied(false), 1800);
   }
   return (
-    <button type="button" className="install-command" aria-label={`Copy ${command}`}
+    <button type="button" disabled={disabled} className="install-command" aria-label={`Copy ${command}`}
       data-copied={copied} onClick={copy} title={`Copy ${command}`}>
       {copied ? <CheckIcon /> : (
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">

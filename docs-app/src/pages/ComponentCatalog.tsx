@@ -5,7 +5,7 @@ import { ArrowRightIcon } from '../components/Icons';
 import { DocumentationShell, OnThisPage } from '../components/DocumentationShell';
 import { CATALOG, CATALOG_ALIASES, CATALOG_CATEGORIES, CATALOG_VERSION, catalogMatches, type CatalogComponent } from '../data/catalog';
 import { componentApi } from '../data/catalogApi';
-import { ExampleCard, FrameworkCode, PackageInstall } from '../components/DocumentationPreview';
+import { ExampleCard, FrameworkCode, PackageInstall, useClientReady } from '../components/DocumentationPreview';
 import { CssBundleImports, ExampleCssClasses } from '../components/CssBundleReference';
 import { usePageMeta } from '../utils/seo';
 
@@ -14,6 +14,7 @@ const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
 function Overview({ query }: { query: string }) {
   const [params, setParams] = useSearchParams();
+  const interactive = useClientReady();
   const category = params.get('category') ?? 'All';
   const matching = CATALOG.filter(entry => catalogMatches(entry, query));
   const visible = matching.filter(entry => category === 'All' || entry.category === category);
@@ -30,7 +31,7 @@ function Overview({ query }: { query: string }) {
       </div>
       <div className="catalog-filter-row" role="group" aria-label="Filter by category">
         {['All', ...CATALOG_CATEGORIES].map(item => (
-          <button type="button" key={item} aria-pressed={category === item} onClick={() => selectCategory(item)}>{item}</button>
+          <button type="button" key={item} disabled={!interactive} aria-pressed={category === item} onClick={() => selectCategory(item)}>{item}</button>
         ))}
       </div>
       {visible.length === 0 && <div className="catalog-empty"><h2>No matching components</h2><p>Try another search or category.</p><button onClick={() => setParams({})}>Clear filters</button></div>}

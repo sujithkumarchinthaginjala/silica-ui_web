@@ -10,6 +10,7 @@ const GettingStartedPage = lazy(() => import('./pages/GettingStartedPage'));
 const ComponentCatalog = lazy(() => import('./pages/ComponentCatalog'));
 const DesignSystemPage = lazy(() => import('./pages/DesignSystemPage'));
 const ExamplesPage = lazy(() => import('./pages/ExamplesPage'));
+const GuidePage = lazy(() => import('./pages/GuidePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const loadSearchModal = () => import('./components/SearchModal');
 const SearchModal = lazy(loadSearchModal);
@@ -80,6 +81,11 @@ function RouteScrollHandler() {
 function ComponentRoute() {
   const { '*': slug = '' } = useParams();
   return catalogRoutes.componentSlugs.includes(slug.replace(/\/+$/, '')) ? <ComponentCatalog /> : <NotFoundPage />;
+}
+
+function GuideRoute() {
+  const { slug } = useParams();
+  return catalogRoutes.pages.includes('/guides/' + slug) ? <GuidePage /> : <NotFoundPage />;
 }
 
 function PageLoader() {
@@ -167,6 +173,8 @@ export default function App() {
             <Route path="/components/*" element={<ComponentRoute />} />
             <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/examples" element={<ExamplesPage />} />
+            <Route path="/guides" element={<GuidePage />} />
+            <Route path="/guides/:slug" element={<GuideRoute />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

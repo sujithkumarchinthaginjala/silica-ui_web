@@ -2,19 +2,20 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { CATALOG } from '../data/catalog';
+import guides from '../data/guides.json';
 
 const routeMetadata: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Silica UI \u2013 Web Components for React, Vue, Angular & HTML',
-    description: 'Explore Silica UI, an MIT-licensed Web Components library for React, Vue, Angular and HTML. Browse live examples, framework setup and API references.',
+    description: 'Silica UI is an open-source Web Components library for React, Vue, Angular and HTML. Explore 59 component families, live demos, usage examples and API references.',
   },
   '/getting-started': {
     title: 'Getting Started \u2013 Install & Setup | Silica UI',
     description: 'Install Silica UI and use framework-agnostic Web Components in HTML, React, Vue, or Angular with zero runtime dependencies.',
   },
   '/components': {
-    title: 'Web Components Catalog \u2013 All 59 Families | Silica UI',
-    description: 'Browse all 59 Silica UI Web Component families with live interactive previews, framework code snippets, and API references.',
+    title: `Web Components Catalog \u2013 All ${CATALOG.length} Families | Silica UI`,
+    description: `Browse all ${CATALOG.length} Silica UI Web Component families with live interactive previews, framework code snippets, and API references.`,
   },
   '/design-system': {
     title: 'Design System \u2013 Themes, Tokens & Layout Utilities | Silica UI',
@@ -28,6 +29,13 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: 'Dialog Web Component \u2013 Usage & API | Silica UI',
     description: 'Install and use the Silica UI Dialog web component. Explore live modal and sheet examples, framework setup, properties, events, slots and CSS parts.',
   },
+  '/guides': {
+    title: 'Developer guides for HTML, React, Vue and Angular | Silica UI',
+    description: 'Learn how to install Silica UI, integrate web components with your framework, apply CSS themes, handle events and validate forms.',
+  },
+  ...Object.fromEntries(guides.map(guide => [
+    '/guides/' + guide.slug, { title: guide.title + ' | Silica UI', description: guide.description },
+  ])),
   ...Object.fromEntries(
     CATALOG.filter(item => item.id !== 'dialog').map(item => [
       `/components/${item.id}`,

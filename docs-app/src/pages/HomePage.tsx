@@ -1,5 +1,5 @@
 import 'silica-ui/register';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { Footer } from '../components/Footer';
@@ -13,6 +13,8 @@ import { SearchIcon } from '../components/Icons';
 
 export default function HomePage({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; searchOpen: boolean }) {
   usePageMeta();
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   useEffect(() => {
     if (searchOpen) return;
@@ -49,7 +51,7 @@ export default function HomePage({ onOpenSearch, searchOpen }: { onOpenSearch: (
           <Link to="/design-system">Design System</Link>
           <Link to="/examples">Examples</Link>
         </nav>
-        <div className="home-install"><button type="button" className="home-search" aria-label="Search documentation" title="Search documentation (Ctrl / Cmd + K)" onClick={onOpenSearch}><SearchIcon /></button><InstallButton /></div>
+        <div className="home-install"><button type="button" className="home-search" disabled={!interactive} aria-label="Search documentation" title="Search documentation (Ctrl / Cmd + K)" onClick={onOpenSearch}><SearchIcon /></button><InstallButton disabled={!interactive} /></div>
       </header>
 
       <main className="home-drafting-shell" id="home-main">

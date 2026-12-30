@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CSS_BUNDLES, CSS_CLASS_GROUPS, usedCssClasses } from '../data/cssBundles';
-import { CatalogCode } from './DocumentationPreview';
+import { CatalogCode, useClientReady } from './DocumentationPreview';
 import { CheckIcon, CopyIcon, PlusIcon, SearchIcon } from './Icons';
 import { copyToClipboard } from '../utils/clipboard';
 
@@ -14,13 +14,14 @@ export function CssBundleLinks() {
 }
 
 export function CssBundleImports({ registration }: { registration?: string }) {
+  const interactive = useClientReady();
   const [mode, setMode] = useState<'full' | 'modular' | 'tokens'>('full');
   const imports = mode === 'full' ? "import 'silica-ui/all.css';" : mode === 'modular'
     ? "import 'silica-ui/styles.css';\nimport 'silica-ui/layout.css';\nimport 'silica-ui/utilities.css';"
     : "import 'silica-ui/tokens.css';";
   return <div className="css-bundle-imports">
     <div className="catalog-framework-tabs" role="group" aria-label="CSS import strategy">
-      {([['full', 'Full bundle'], ['modular', 'Modular bundles'], ['tokens', 'Tokens only']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}
+      {([['full', 'Full bundle'], ['modular', 'Modular bundles'], ['tokens', 'Tokens only']] as const).map(([id, label]) => <button key={id} type="button" disabled={!interactive} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}
     </div>
     <CatalogCode language="ts" filename="main.js" code={`${imports}${registration ? `\nimport 'silica-ui/register/${registration}';` : ''}`} />
     <p>{mode === 'full' ? 'Recommended for the examples on this site.' : mode === 'modular' ? 'Use styles.css for tokens and base defaults, then add layout and utilities as needed.' : 'Use tokens.css for component-only projects and custom application styles. Layout and utility classes require their respective bundles.'}</p>
@@ -51,6 +52,7 @@ function groupName(label: string) {
 
 export function CssClassReference() {
   const [query, setQuery] = useState('');
+  const interactive = useClientReady();
   const [filter, setFilter] = useState<'all' | typeof CLASS_BUNDLES[number]>('all');
   const [copied, setCopied] = useState<string | null>(null);
   const term = query.trim().toLowerCase().replace(/^\./, '');
@@ -66,11 +68,11 @@ export function CssClassReference() {
     <p>Browse {classCount(CSS_CLASS_GROUPS)} packaged classes. Select a class to copy its name.</p>
     <div className="css-directory-toolbar">
       <div className="css-directory-filters" role="group" aria-label="Filter CSS bundles">
-        {(['all', ...CLASS_BUNDLES] as const).map(bundle => <button key={bundle} type="button" aria-pressed={filter === bundle} onClick={() => setFilter(bundle)}>{bundle === 'all' ? 'All' : bundle}<span>{classCount(CSS_CLASS_GROUPS.filter(group => bundle === 'all' || group.bundle === bundle))}</span></button>)}
+        {(['all', ...CLASS_BUNDLES] as const).map(bundle => <button key={bundle} type="button" disabled={!interactive} aria-pressed={filter === bundle} onClick={() => setFilter(bundle)}>{bundle === 'all' ? 'All' : bundle}<span>{classCount(CSS_CLASS_GROUPS.filter(group => bundle === 'all' || group.bundle === bundle))}</span></button>)}
       </div>
       <label className="css-directory-search">
         <SearchIcon />
-        <input type="search" aria-label="Search CSS classes" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search classes…" />
+        <input type="search" disabled={!interactive} aria-label="Search CSS classes" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search classes…" />
       </label>
     </div>
     <div className="css-directory" data-single={bundles.length === 1 || undefined}>
@@ -78,7 +80,7 @@ export function CssClassReference() {
         <div className="css-directory-heading"><code>{bundle}</code><span aria-live="polite">{classCount(bundleGroups)} {classCount(bundleGroups) === 1 ? 'class' : 'classes'}</span></div>
         {bundleGroups.map(group => <details key={group.label} open={term ? true : undefined}>
           <summary><strong>{groupName(group.label)}</strong><span>{group.classes.length}</span><PlusIcon /></summary>
-          <div className="css-class-list">{group.classes.map(name => <button type="button" key={name} aria-label={`Copy ${name}`} title={`Copy ${name}`} onClick={() => void copyClass(name)}><code>.{name}</code>{copied === name ? <CheckIcon /> : <CopyIcon />}</button>)}</div>
+          <div className="css-class-list">{group.classes.map(name => <button type="button" disabled={!interactive} key={name} aria-label={`Copy ${name}`} title={`Copy ${name}`} onClick={() => void copyClass(name)}><code>.{name}</code>{copied === name ? <CheckIcon /> : <CopyIcon />}</button>)}</div>
         </details>)}
       </section>)}
       {!groups.length && <div className="css-directory-empty">No matching CSS classes. <button type="button" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button></div>}

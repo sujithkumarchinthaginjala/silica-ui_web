@@ -339,7 +339,7 @@ export function HeroSection() {
         <div ref={introBlockRef} className="water-hero-editorial">
           <div className="water-hero-copy">
             <p className="water-hero-lead">
-              Accessible web components for forms, interfaces, data visualization, and AI experiences. Built for React, Vue, Angular, and native HTML.
+              Silica UI is an open-source web component library for forms, data visualization, and AI interfaces. Use it with React, Vue, Angular, or native HTML.
             </p>
           </div>
           <Link to="/components" className="water-hero-browse-link">

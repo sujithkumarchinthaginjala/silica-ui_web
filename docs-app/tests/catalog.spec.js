@@ -35,6 +35,7 @@ for (const width of [390, 1366]) {
 test('every 1.2.1 family opens a detail page with registered elements', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/components');
   const links = page.locator('.catalog-index-link');
@@ -47,7 +48,8 @@ test('every 1.2.1 family opens a detail page with registered elements', async ({
     await expect(page.locator('.catalog-detail h1')).toBeVisible();
     await expect(page.locator('#api .catalog-api-item').first()).toBeAttached();
     const tag = (await page.locator('.catalog-tag').textContent()).replace(/[<>]/g, '');
-    expect(await page.evaluate(name => Boolean(customElements.get(name)), tag)).toBe(true);
+    // Static HTML is visible before the component registration chunk finishes loading.
+    await expect.poll(() => page.evaluate(name => Boolean(customElements.get(name)), tag), { message: route }).toBe(true);
   }
   expect(errors).toEqual([]);
 });

@@ -1,4 +1,5 @@
 ﻿import { CATALOG } from './catalog';
+import guides from './guides.json';
 import { START_SECTIONS, DESIGN_SECTIONS, EXAMPLE_SECTIONS, type DocSection } from './documentation';
 
 interface SearchEntry {
@@ -21,6 +22,8 @@ export const SEARCH_INDEX: SearchEntry[] = [
   { title: 'Components', to: '/components', group: 'Documentation', keywords: 'catalog browse directory' },
   { title: 'Design system', to: '/design-system', group: 'Documentation', keywords: 'themes tokens colors typography spacing radii' },
   { title: 'Examples', to: '/examples', group: 'Documentation', keywords: 'workflows dashboard forms chat' },
+  { title: 'Developer guides', to: '/guides', group: 'Guides', keywords: 'tutorials web components setup styling events forms' },
+  ...guides.map(guide => ({ title: guide.title, to: '/guides/' + guide.slug, group: 'Guides', keywords: guide.description })),
   ...sections('/getting-started', 'Getting started', START_SECTIONS, {
     installation: 'npm pnpm yarn bun install package exports',
     usage: 'registration React Vue Angular HTML TypeScript',

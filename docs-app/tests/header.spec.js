@@ -15,7 +15,7 @@ test('home keeps the title and copy button visible while scrolling', async ({ pa
   await expect(command).toBeVisible();
   await expect(command).toHaveCSS('height', '36px');
   await command.click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(command).toBeInViewport();
@@ -24,7 +24,7 @@ test('home keeps the title and copy button visible while scrolling', async ({ pa
   expect(Math.abs((await header.boundingBox()).y)).toBeLessThan(1);
   await page.evaluate(() => navigator.clipboard.writeText(''));
   await command.click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(command).toBeInViewport();
   await page.setViewportSize({width: 390, height: 844});
@@ -222,7 +222,7 @@ test('search palette scrolls internally, aligns the close control and locks the 
   await expect(trigger).toBeFocused();
 });
 
-test('branded loader is present before the app boots and during lazy route loading', async ({ page }, testInfo) => {
+test('branded loader is present during lazy loading of a missing route', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1280, height: 800 });
   let releaseBoot;
@@ -235,14 +235,16 @@ test('branded loader is present before the app boots and during lazy route loadi
     await boot;
     await route.continue();
   });
-  await page.route(/\/assets\/HomePage-[^/]+\.js$/, async route => {
+  await page.route(/\/assets\/NotFoundPage-[^/]+\.js$/, async route => {
     routeRequested();
     await routeReady;
     await route.continue();
   });
 
   try {
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/missing-page', { waitUntil: 'commit' });
+    releaseBoot();
+    await requested;
     const loader = page.locator('.route-loader');
     const mark = loader.locator('.route-loader-logo');
     const track = loader.locator('.route-loader-track');
@@ -251,9 +253,6 @@ test('branded loader is present before the app boots and during lazy route loadi
     await expect.poll(() => mark.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect.poll(() => track.evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('route-loader-orbit');
     await page.screenshot({ path: testInfo.outputPath('site-loader.png') });
-    releaseBoot();
-    await requested;
-    await expect(loader).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect.poll(() => track.evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
     await page.setViewportSize({ width: 320, height: 568 });
@@ -265,7 +264,7 @@ test('branded loader is present before the app boots and during lazy route loadi
     releaseBoot();
     releaseRoute();
   }
-  await expect(page.getByRole('heading', { name: 'SILICA UI' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('.route-loader')).toHaveCount(0);
 });
 
@@ -316,12 +315,10 @@ test('deployed routing middleware agrees with the site routes and preserves stat
   const { readFileSync } = await import('node:fs');
   const { onRequest } = await import('../functions/_middleware.js');
   const catalogRoutes = JSON.parse(readFileSync(new URL('../src/data/catalog-routes.json', import.meta.url), 'utf8'));
-  const validRoutes = [...catalogRoutes.pages, ...catalogRoutes.componentSlugs.filter(Boolean).map(slug => '/components/' + slug)];
+  const validRoutes = [...catalogRoutes.pages, ...catalogRoutes.componentSlugs.filter(slug => slug && slug !== 'login' && !catalogRoutes.componentAliases[slug]).map(slug => '/components/' + slug)];
   const cases = [
     ...validRoutes.map(route => [route, 'text/html', 200]),
-    ['/Components/button/', 'text/html', 200],
-    ['/components/%62utton', 'text/html', 200],
-    ['/components/button%2F', 'text/html', 200],
+
     ['/missing-page', 'text/html', 404],
     ['/components/missing-component', 'text/html', 404],
     ['/components/button/unknown', 'text/html', 404],
@@ -338,6 +335,20 @@ test('deployed routing middleware agrees with the site routes and preserves stat
     });
     expect(response.status, route).toBe(status);
     expect(await response.text()).toBe('response');
+  }
+  for (const [from, to] of [
+    ['/Components/button/', '/components/button'],
+    ['/components/%62utton', '/components/button'],
+    ['/components/button%2F', '/components/button'],
+    ['/components/modal?source=docs', '/components/dialog?source=docs'],
+    ['/components/login', '/components'],
+  ]) {
+    const redirect = await onRequest({
+      request: new Request('https://silica-ui.space' + from),
+      next: async () => { throw new Error('Unexpected asset request'); },
+    });
+    expect(redirect.status).toBe(301);
+    expect(redirect.headers.get('location')).toBe('https://silica-ui.space' + to);
   }
   const redirect = await onRequest({
     request: new Request('https://silica-ui.pages.dev/unknown'),

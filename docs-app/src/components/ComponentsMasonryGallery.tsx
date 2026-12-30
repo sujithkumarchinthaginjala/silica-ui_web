@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Preview } from './DocumentationPreview';
 import { MenuIcon } from './Icons';
 import { SilicaLogoMark } from './SilicaLogoMark';
-import { observeExhibitionThemes, randomExhibitionThemes } from '../utils/exhibitionThemes';
+import { observeExhibitionThemes } from '../utils/exhibitionThemes';
+import { SILICA_THEMES } from '../data/themes';
 import { observeExhibitionExpansion } from '../utils/exhibitionExpansion';
 import { CATALOG, CATALOG_CATEGORIES, type CatalogCategory, type CatalogComponent } from '../data/catalog';
 import '../styles/component-catalog.css';
@@ -87,7 +88,8 @@ export function ComponentsMasonryGallery({
     return entries.filter((entry) => entry.category === selectedCategory);
   }, [entries, selectedCategory]);
 
-  const initialThemes = useMemo(() => randomExhibitionThemes(entries.map(() => undefined)), [entries]);
+  // The first paint must use the same palettes on the server and in the browser.
+  // The gallery observer randomizes subsequent transitions.
 
   const rows = useMemo(() => {
     const remaining = [...filtered];
@@ -226,7 +228,7 @@ export function ComponentsMasonryGallery({
   const renderCard = (entry: CatalogComponent, column: number, smallIndex: number) => {
     const id = galleryId(entry.id);
     const wide = wideSpecimens.has(entry.id);
-    const theme = initialThemes[entries.indexOf(entry)];
+    const theme = SILICA_THEMES[entries.indexOf(entry) % SILICA_THEMES.length];
 
     return (
       <article
