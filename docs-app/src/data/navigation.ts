@@ -27,7 +27,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
   ...sections('/getting-started', 'Getting started', START_SECTIONS, {
     installation: 'npm pnpm yarn bun install package exports',
     usage: 'registration React Vue Angular HTML TypeScript',
-    theming: 'data-theme setTheme dark light atelier nocturne',
+    theming: 'setupTheme getThemeController getThemeInitScript SILICA_THEME_PREFERENCES storageKey system dark light atelier nocturne',
     'events-and-helpers': 'event detail Toast Snackbar registerIcons',
   }),
   ...sections('/design-system', 'Design system', DESIGN_SECTIONS, {

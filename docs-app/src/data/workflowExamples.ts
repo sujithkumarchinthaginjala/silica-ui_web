@@ -6,7 +6,7 @@ export interface WorkflowExample extends CatalogExample {
   components: string[];
 }
 
-// Uses Silica UI 1.2.1 modular layout & utility bundle classes (silica-ui/all.css).
+// Uses Silica UI modular layout & utility bundle classes (silica-ui/all.css).
 const grid = 'sil-stack sil-gap-3';
 const columns = 'sil-grid sil-gap-3';
 const row = 'sil-split sil-gap-3';

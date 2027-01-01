@@ -1,79 +1,370 @@
-.home-install .install-command {
-  display: flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 20px;
-  gap: 10px;
-  background: #fff;
-  color: #111;
-  border: 1px solid #fff;
-  border-radius: 8px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.install-command code { font: 500 15px var(--font-family-mono); min-width: 15ch; text-align: left; }
-.install-command > svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-.home-install .install-command:hover { background: #e9e9e9; border-color: #e9e9e9; }
-.install-command:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 3px; }
-
-@media (max-width: 460px) {
-  .home-install .install-command { padding-inline: 10px; gap: 6px; height: 34px; }
-  .install-command code { font-size: 12px; }
-  .install-command > svg { width: 16px; height: 16px; }
-}
-
 .home-header {
-  --home-header-height: calc(62px + env(safe-area-inset-top, 0px));
+  --header-height: 64px;
+  --header-inset: clamp(22px, 3.6vw, 64px);
+  --header-ink: var(--text);
+  --header-muted: var(--muted);
+  --header-glint: light-dark(#476c92, #bad9ff);
+  --motion: cubic-bezier(.22, .9, .22, 1);
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   z-index: 60;
+  width: 100%;
+  height: var(--header-height);
+  margin: 0 auto calc(-1 * var(--header-height));
+  padding-inline: var(--header-inset);
+  color: var(--header-ink);
+  background: var(--canvas);
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  height: var(--home-header-height);
-  margin-bottom: calc(-1 * var(--home-header-height));
-  padding: env(safe-area-inset-top, 0px) clamp(16px,3vw,48px) 0;
-  background: rgba(5, 5, 7, .64);
-  -webkit-backdrop-filter: blur(18px) saturate(1.18);
-  backdrop-filter: blur(18px) saturate(1.18);
-  border-bottom: 1px solid rgba(255,255,255,.09);
 }
+
+.home-header[data-scrolled] {
+  --header-height: 48px;
+  --pill: light-dark(rgb(255 255 255 / 46%), rgb(14 17 23 / 37%));
+  --stroke: light-dark(#64708647, #ffffff38);
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  width: min(850px, 100% - 24px);
+  padding: 0;
+  background: transparent;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  isolation: isolate;
+}
+
+.home-header[data-scrolled]::before,
+.home-header[data-scrolled] > * {
+  border-radius: 999px;
+  background:
+    linear-gradient(170deg, light-dark(#ffffffb3, #ffffff21), transparent 52%, #ffffff0d),
+    var(--pill);
+  box-shadow:
+    inset 0 1px 1px #ffffff66,
+    inset 0 -1px 3px #ffffff17,
+    inset 0 0 0 1px var(--stroke),
+    0 5px 18px #0002;
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+}
+
+.home-header[data-scrolled]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .home-header[data-scrolled] { --pill: light-dark(#ffffffeb, #12151ae6); }
+}
+
+.home-header[data-scrolled] > * { height: 48px; }
+.home-header[data-scrolled] .home-title {
+  padding: 0 18px 0 12px;
+  cursor: pointer;
+  border: none;
+}
+
+.home-header[data-scrolled] .home-brand-mark { width: 26px; height: 26px; }
+.home-header[data-scrolled] .silica-wordmark { font-size: 18px; }
+.home-header[data-scrolled] .water-hero-nav {
+  justify-self: center;
+  justify-content: space-evenly;
+  width: calc(100% - 16px);
+  gap: 0;
+  overflow: clip;
+}
+
+.home-header[data-scrolled] .home-install { padding: 0 8px; gap: 0; }
+.home-header[data-scrolled] .install-command {
+  height: 32px;
+  border-radius: 99px;
+  margin-left: 4px;
+  padding-inline: 11px;
+  gap: 8px;
+}
+
+.home-header[data-collapsed] {
+  width: 206px;
+  grid-template-columns: minmax(0, 1fr) 0 auto;
+}
+
+.home-header[data-collapsed]::before { opacity: 1; }
+.home-header[data-collapsed] > * {
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.home-header[data-collapsed] .home-title { padding-right: 0; }
+.home-header[data-collapsed] .water-hero-nav,
+.home-header[data-collapsed] .install-command {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.home-header[data-collapsed] .install-command {
+  width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+
 .home-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   justify-self: start;
-  color: white;
-  font-size: clamp(21px, 2vw, 26px);
-  font-weight: 700;
-  line-height: 40px;
-  letter-spacing: -.07em;
+  gap: 9px;
+  color: inherit;
   text-decoration: none;
+}
+
+.home-title:hover { text-decoration: none; }
+.home-menu-toggle { font: inherit; color: inherit; }
+.home-header[data-scrolled] .home-title:focus-visible { outline-offset: -3px; }
+
+.home-mark {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.home-title .home-brand-mark {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.home-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, #fff8 50%, transparent 68%);
+  transform: translateX(-110%);
+}
+
+.water-hero-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.8vw, 48px);
   white-space: nowrap;
 }
-.home-title .home-brand-mark { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; }
-.home-title:hover { text-decoration: none; }
-.home-install { justify-self: end; }
-@media (max-width: 820px) {
-  .home-header {
-    --home-header-height: calc(88px + env(safe-area-inset-top, 0px));
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 44px minmax(0, 1fr);
-    row-gap: 0;
-  }
-  .home-install { grid-row: 1; grid-column: 2; }
-  .home-title .home-brand-mark { width: 26px; height: 26px; }
-  .home-header .water-hero-nav { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: clamp(8px,3vw,20px); }
+
+.water-hero-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 510;
+  letter-spacing: -.018em;
+  color: var(--header-muted);
+  text-decoration: none;
 }
 
+.water-hero-nav a:is(:hover, :focus-visible) {
+  color: var(--header-ink);
+  text-decoration: none;
+}
 
-.home-install { display: flex; align-items: center; gap: 8px; }
-.home-search { display: grid; place-items: center; color: #e4e4e7; border: 1px solid #ffffff29; background: #ffffff0b; border-radius: 8px; width: 36px; height: 36px; flex-shrink: 0; cursor: pointer; }
-.home-search:hover, .home-search:focus-visible { background: #ffffff1c; color: #fff; }
-.home-search svg { width: 19px; height: 19px; }
-@media (max-width: 460px) { .home-install { gap: 5px; } .home-search { width: 34px; height: 34px; } .home-title { font-size: 20px; } }
-@media (max-width: 350px) { .home-header { padding-inline: 9px; } .home-title { font-size: 18px; gap: 4px; } .home-title .home-brand-mark { width: 23px; height: 23px; } .home-install .install-command { padding-inline: 7px; } }
+.water-hero-nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  height: 2px;
+  width: var(--highlight-width, 0px);
+  transform: translateX(var(--highlight-x, 0px));
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--header-glint) 48%, transparent);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--header-glint) 34%, transparent);
+}
+
+.water-hero-nav:has(a:hover, a:focus-visible)::after { opacity: 1; }
+
+.home-install {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.home-search {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.home-search svg { width: 20px; height: 20px; }
+.home-search:hover { color: var(--header-glint); }
+
+.home-install .theme-toggle { color: inherit; }
+.home-install .theme-toggle:hover { background: transparent; border-color: transparent; color: var(--header-glint); }
+
+.install-command {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  margin-left: 12px;
+  padding: 0 13px;
+  gap: 15px;
+  color: inherit;
+  background: light-dark(#ffffff80, #ffffff06);
+  border: 1px solid light-dark(#cdd4dd, #393b42);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-command code {
+  font: 500 13px var(--font-family-mono);
+  letter-spacing: -.025em;
+  min-width: 15ch;
+  text-align: left;
+}
+
+.install-command:hover,
+.install-command[data-copied="true"] {
+  background: light-dark(#fff, #16181c);
+  border-color: var(--header-glint);
+}
+
+.install-symbol { display: grid; place-items: center; color: var(--header-muted); }
+.install-symbol svg { grid-area: 1 / 1; width: 16px; height: 16px; }
+.install-symbol svg:last-child,
+.install-command[data-copied="true"] .install-symbol svg:first-child { opacity: 0; }
+.install-command[data-copied="true"] .install-symbol svg:last-child { opacity: 1; color: var(--text); }
+
+.home-header :is(a, button):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-header {
+    transition: width 460ms var(--motion), height 400ms var(--motion), margin-bottom 400ms var(--motion),
+      top 360ms var(--motion), border-radius 350ms var(--motion), background 280ms ease, border-color 280ms ease;
+  }
+
+  .home-header[data-scrolled]::before { transition: opacity 240ms ease; }
+  .home-header[data-scrolled] > * { transition: background 260ms ease, box-shadow 260ms ease; }
+  .home-header[data-scrolled] .water-hero-nav,
+  .home-header[data-scrolled] .install-command {
+    transition: opacity 200ms ease 120ms, visibility 0s, background 260ms ease, box-shadow 260ms ease;
+  }
+  .home-header[data-collapsed] .water-hero-nav,
+  .home-header[data-collapsed] .install-command {
+    transition: opacity 100ms ease, visibility 0s 100ms, background 220ms ease, box-shadow 220ms ease;
+  }
+
+  .home-header[data-scrolled]:not([data-collapsed]) .water-hero-nav a {
+    animation: pill-item 400ms var(--motion) both;
+    animation-delay: calc(90ms + var(--delay, 0ms));
+  }
+  .water-hero-nav a:nth-child(2) { --delay: 30ms; }
+  .water-hero-nav a:nth-child(3) { --delay: 60ms; }
+  .water-hero-nav a:nth-child(4) { --delay: 90ms; }
+  @keyframes pill-item {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .home-header:not([data-scrolled]) :is(.home-title, .home-install, .water-hero-nav a) {
+    animation: header-enter 540ms cubic-bezier(.2,.85,.2,1) both;
+  }
+
+  .home-header:not([data-scrolled]) .water-hero-nav a { animation-delay: var(--delay, 0ms); }
+  .home-install { animation-delay: 160ms; }
+
+  @keyframes header-enter {
+    from { transform: translateY(-7px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .home-title:is(:hover, :focus-visible) .home-mark::after {
+    animation: mark-light 620ms ease-out;
+  }
+
+  @keyframes mark-light { to { transform: translateX(110%); } }
+
+  .water-hero-nav a {
+    transition: color 180ms ease, translate 220ms ease;
+  }
+  .water-hero-nav a:is(:hover, :focus-visible) { translate: 0 -2px; }
+  .water-hero-nav::after {
+    transition: transform 340ms cubic-bezier(.2,.8,.2,1), width 340ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease;
+  }
+  .home-search svg { transition: transform 240ms ease; }
+  .home-search:hover svg { transform: scale(1.12); }
+  .install-command { transition: background 200ms ease, border-color 200ms ease; }
+  .install-symbol svg { transition: opacity 160ms ease, transform 220ms ease; }
+  .install-command:hover .install-symbol svg:first-child { transform: translateY(-1px); }
+  .install-symbol svg:last-child { transform: scale(.55); }
+  .install-command[data-copied="true"] .install-symbol svg:last-child { transform: scale(1); }
+}
+
+@media (min-width: 821px) and (max-width: 1080px) {
+  .home-header { --header-inset: 20px; }
+  .water-hero-nav { gap: 18px; }
+  .water-hero-nav a { font-size: 13px; }
+  .home-install { gap: 0; }
+  .install-command { margin-left: 6px; padding-inline: 9px; gap: 8px; }
+  .install-command code { font-size: 12px; }
+}
+
+@media (max-width: 820px) {
+  .home-header { --header-height: 82px; --header-inset: 18px; }
+  .home-header:not([data-collapsed]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 56% 44%;
+    gap: 0;
+  }
+  .home-header[data-scrolled]:not([data-collapsed]) {
+    --header-height: 104px;
+    grid-template-rows: 48px 48px;
+    gap: 8px;
+  }
+  .home-header[data-scrolled]:not([data-collapsed]) .water-hero-nav { width: 100%; }
+  .home-header[data-scrolled]:not([data-collapsed]) .home-title { padding-right: 12px; }
+  .home-header[data-scrolled]:not([data-collapsed]) .home-install { padding-inline: 6px; }
+  .home-title .home-brand-mark { width: 26px; height: 26px; }
+  .home-install { grid-row: 1; grid-column: 2; }
+  .water-hero-nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .water-hero-nav a { font-size: 13px; min-height: 38px; }
+}
+
+@media (max-width: 460px) {
+  .home-header { --header-inset: 15px; }
+  .home-title { gap: 6px; }
+  .home-title .silica-wordmark { font-size: clamp(16px, 5vw, 21px); letter-spacing: -.045em; }
+  .home-install { gap: 0; }
+  .home-search { width: 34px; height: 34px; }
+  .install-command { margin-left: 5px; height: 34px; padding-inline: 9px; gap: 8px; }
+  .install-command code { font-size: 12px; }
+  .install-symbol svg { width: 14px; height: 14px; }
+}
+
+@media (max-width: 375px) {
+  .home-header { --header-inset: 10px; }
+  .home-title .home-brand-mark { width: 23px; height: 23px; }
+  .home-header[data-scrolled]:not([data-collapsed]) .install-command { padding-inline: 7px; }
+  .home-header[data-scrolled]:not([data-collapsed]) .home-title .silica-wordmark { display: none; }
+  .install-command { padding-inline: 6px; gap: 5px; }
+  .water-hero-nav a { font-size: 12px; }
+}

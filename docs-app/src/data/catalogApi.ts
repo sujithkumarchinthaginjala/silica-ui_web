@@ -5,7 +5,6 @@ import publishedTypes from './catalog-api-types.json';
 import publishedReactProps from './catalog-react-props.json';
 import publishedEventTypes from './catalog-event-types.json';
 import type { CatalogComponent } from './catalog';
-import type { SilicaThemeId } from './themes';
 
 interface ApiEntry {
   name: string;
@@ -201,15 +200,17 @@ function containerLayoutClass(markup: string): string {
   return allInline ? 'sil-row sil-gap-3' : 'sil-stack sil-gap-3';
 }
 
-export function usageCode(markup: string, framework: Framework, theme?: SilicaThemeId) {
-  const themeAttribute = `data-theme="${theme ?? 'dark'}"`;
+export function usageCode(markup: string, framework: Framework) {
+  const themeSetup = markup.includes('<sil-theme-switch')
+    ? `import { setupTheme } from 'silica-ui';\n\n// Run once in the browser entry point.\nsetupTheme({ default: 'system', storageKey: 'my-app:theme' });`
+    : '';
+  const stylesImport = "import 'silica-ui/all.css';" + (themeSetup ? '\n' + themeSetup : '');
   const layoutClass = containerLayoutClass(markup);
   const registration = registrationsFor(markup).map(id => `import 'silica-ui/register/${id}';`).join('\n');
   const wrappers = wrappersFor(markup).join(', ');
   const interactive = markup.includes('data-preview-action') || markup.includes('data-preview-form');
-  const stylesImport = "import 'silica-ui/all.css';";
   if (framework === 'HTML / JS') {
-    return `<div id="example" ${themeAttribute} class="${layoutClass}">
+    return `<div id="example" class="${layoutClass}">
 ${indent(markup)}
 </div>
 
@@ -228,7 +229,7 @@ ${interactive ? '\n' + typedActionCode + '\n' : ''}
 
 export default function Example() {
 ${interactive ? '  const root = useRef<HTMLDivElement>(null);\n  useEffect(() => bindActions(root.current), []);\n\n' : ''}  return (
-    <div ${themeAttribute} className="${layoutClass}"${interactive ? ' ref={root}' : ''}>
+    <div className="${layoutClass}"${interactive ? ' ref={root}' : ''}>
 ${indent(reactMarkup, 6)}
     </div>
   );
@@ -242,7 +243,7 @@ ${interactive ? '\n\n' + actionCode + '\n\nconst root = ref(null);\nlet cleanup;
 </script>
 
 <template>
-  <div ${themeAttribute} class="${layoutClass}"${interactive ? ' ref="root"' : ''}>
+  <div class="${layoutClass}"${interactive ? ' ref="root"' : ''}>
 ${indent(formatMarkup(markup, 'Vue'), 4)}
   </div>
 </template>`;
@@ -250,7 +251,7 @@ ${indent(formatMarkup(markup, 'Vue'), 4)}
   const angularMarkup = markup.replace(/@/g, '&#64;').replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
   return `import { Component, CUSTOM_ELEMENTS_SCHEMA${interactive ? ', ElementRef, AfterViewInit, OnDestroy' : ''} } from '@angular/core';
 // Add @import 'silica-ui/all.css'; to your global styles.css.
-${registration}
+${registration}${themeSetup ? '\n' + themeSetup : ''}
 ${interactive ? '\n' + typedActionCode + '\n' : ''}
 
 
@@ -259,7 +260,7 @@ ${interactive ? '\n' + typedActionCode + '\n' : ''}
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
-    <div ${themeAttribute} class="${layoutClass}">
+    <div class="${layoutClass}">
 ${indent(angularMarkup, 6)}
     </div>
   \`,

@@ -1,0 +1,123 @@
+@property --wave-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.theme-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.theme-orbit {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  transform: rotate(-45deg);
+}
+
+.theme-disc,
+.theme-orbit::before {
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.theme-disc {
+  width: 15px;
+  height: 15px;
+  mask-image: radial-gradient(circle 7px at calc(50% + 3px) calc(50% - 4px), transparent 94%, black 100%);
+  mask-size: 300% 300%;
+  mask-position: center;
+}
+
+.theme-orbit::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 -9px 0 -4px, 0 9px 0 -4px, 9px 0 0 -4px, -9px 0 0 -4px,
+    6.4px 6.4px 0 -4px, -6.4px -6.4px 0 -4px, 6.4px -6.4px 0 -4px, -6.4px 6.4px 0 -4px;
+  opacity: 0;
+  transform: scale(.45);
+}
+
+html:is([data-theme="light"], [data-theme="atelier"]) .theme-orbit { transform: rotate(0); }
+html:is([data-theme="light"], [data-theme="atelier"]) .theme-orbit::before { opacity: 1; transform: scale(1); }
+html:is([data-theme="light"], [data-theme="atelier"]) .theme-disc {
+  width: 10px;
+  height: 10px;
+  mask-position: left bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-orbit { transition: transform 360ms cubic-bezier(.2,.8,.2,1); }
+  .theme-orbit::before { transition: transform 350ms ease, opacity 220ms ease; }
+  .theme-disc { transition: width 320ms ease, height 320ms ease, mask-position 350ms ease; }
+  .theme-toggle:hover .theme-orbit { rotate: 18deg; }
+  .theme-toggle:active .theme-orbit { scale: .84; }
+
+  html[data-theme-reveal] .theme-orbit { view-transition-name: theme-orbit; }
+  html[data-theme-reveal]::view-transition { pointer-events: none; }
+  html[data-theme-reveal]::view-transition-group(root) { animation-duration: 620ms; }
+  html[data-theme-reveal]::view-transition-image-pair(root) { isolation: auto; }
+  html[data-theme-reveal]::view-transition-old(root),
+  html[data-theme-reveal]::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+
+  /* A soft wave front trails the expanding edge of the new palette. */
+  html[data-theme-reveal]::view-transition-new(root) {
+    mask-image: radial-gradient(circle at var(--reveal-center),
+      black calc(var(--wave-radius) - 38px),
+      #000b calc(var(--wave-radius) - 20px),
+      #000e calc(var(--wave-radius) - 12px),
+      transparent var(--wave-radius));
+    animation: theme-reveal 620ms cubic-bezier(.32,.66,.18,1) both;
+  }
+
+  html[data-theme-reveal]::view-transition-old(theme-orbit) {
+    animation: orbit-out 210ms ease-in both;
+  }
+
+  html[data-theme-reveal]::view-transition-new(theme-orbit) {
+    animation: orbit-in 480ms cubic-bezier(.18,.9,.28,1) both;
+  }
+
+  @keyframes theme-reveal {
+    from { --wave-radius: 0px; }
+    to { --wave-radius: calc(var(--reveal-radius) + 40px); }
+  }
+
+  @keyframes orbit-out {
+    to { transform: rotate(65deg) scale(.5); opacity: 0; }
+  }
+
+  @keyframes orbit-in {
+    0% { transform: rotate(-90deg) scale(.45); opacity: 0; }
+    65% { transform: rotate(8deg) scale(1.12); opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+}
+
+@media (forced-colors: active) {
+  .theme-disc, .theme-orbit::before { forced-color-adjust: none; color: ButtonText; }
+}
+
+@media (max-width: 460px) {
+  .theme-toggle { width: 34px; height: 34px; }
+}

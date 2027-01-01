@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { SilButton, SilInput, SilOtp } from 'silica-ui/react';
+import { SilButton, SilInput, SilOtp, SilThemeSwitch } from 'silica-ui/react';
 import { DocumentationShell, OnThisPage } from '../components/DocumentationShell';
 import { CatalogCode, PackageInstall, useClientReady } from '../components/DocumentationPreview';
 import { ArrowRightIcon } from '../components/Icons';
@@ -53,11 +53,10 @@ function Counter() {
 }
 
 function ThemeExample() {
-  const [dark, setDark] = useState(false);
-  return <div data-theme={dark ? 'dark' : 'light'} className="sil-stack sil-gap-3 sil-p-4 sil-radius-lg"
+  return <div className="sil-stack sil-gap-3 sil-p-4 sil-radius-lg"
     style={{ background: 'var(--sil-surface)', color: 'var(--sil-text)' }}>
     <strong>Workspace settings</strong>
-    <SilButton className="sil-self-start" onSilClick={() => setDark(value => !value)}>Switch theme</SilButton>
+    <SilThemeSwitch mode="system" aria-label="Appearance" />
   </div>;
 }
 
@@ -204,28 +203,26 @@ bootstrapApplication(App);` },
   },
   'css-themes': {
     setup: htmlProject,
-    explanation: 'Use all.css for the complete set of tokens, base styles, layout classes and utilities. Put data-theme on the document root for an app-wide theme or on a container to limit its scope. Use variables such as --sil-text for your own markup so it follows the same palette.',
+    explanation: 'Start the theme controller before rendering your app. System follows the operating system appearance and the storage key remembers a manual choice. Use semantic variables such as --sil-text on your own HTML so it changes with the components.',
     files: [{ filename: 'index.html', language: 'html', code: `<style>
   .panel {
     background: var(--sil-surface);
     color: var(--sil-text);
   }
 </style>
-<section class="panel sil-stack sil-gap-3 sil-p-4 sil-radius-lg" data-theme="light">
+<section class="panel sil-stack sil-gap-3 sil-p-4 sil-radius-lg">
   <strong>Workspace settings</strong>
-  <sil-button class="sil-self-start">Switch theme</sil-button>
+  <sil-theme-switch mode="system" aria-label="Appearance"></sil-theme-switch>
 </section>
 <script type="module">
   import 'silica-ui/all.css';
-  import 'silica-ui/register/button';
+  import 'silica-ui/register/theme-switch';
+  import { setupTheme } from 'silica-ui';
 
-  const panel = document.querySelector('.panel');
-  panel.querySelector('sil-button').addEventListener('sil-click', () => {
-    panel.dataset.theme = panel.dataset.theme === 'light' ? 'dark' : 'light';
-  });
+  setupTheme({ default: 'system', storageKey: 'my-app:theme' });
 </script>` }],
     Demo: ThemeExample,
-    check: 'Switch themes twice. The panel and its contents should change colors together, while the surrounding page keeps its theme. Inspect the panel in your browser to see how sil-gap-3 sets the space between rows and sil-p-4 adds padding.',
+    check: 'Choose Dark and reload your app to check that the setting persists. Open a second tab and choose Light. Both tabs should update. Select System and change your operating system appearance to see the page follow it. The live switch applies your choice to this entire site.',
     next: { to: '/design-system#css-bundles', label: 'Compare CSS bundles and explore the class reference' },
   },
   'custom-events': {

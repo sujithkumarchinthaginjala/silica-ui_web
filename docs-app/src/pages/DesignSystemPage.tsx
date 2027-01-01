@@ -1,5 +1,6 @@
 import 'silica-ui/register';
 import { useState } from 'react';
+import { SilThemeSwitch } from 'silica-ui/react';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { rawValue } from '../data/cssBundles';
 import { DocumentationPage } from '../components/DocumentationShell';
@@ -33,68 +34,48 @@ const themeSetup: Record<Framework, { language: CodeLanguage; filename: string; 
   'HTML / JS': {
     language: 'html', filename: 'index.html (bundler)',
     code: `<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <body>
-    <sil-theme-switch mode="all"
-      themes="light,dark,atelier,nocturne"
-      aria-label="Theme"></sil-theme-switch>
-
+    <sil-theme-switch mode="all" include-system aria-label="Theme"></sil-theme-switch>
     <script type="module">
       import 'silica-ui/all.css';
       import 'silica-ui/register/theme-switch';
-      import { setTheme } from 'silica-ui';
+      import { setupTheme, getThemeController, SILICA_THEME_PREFERENCES } from 'silica-ui';
 
-      setTheme('dark');
-      document.querySelector('sil-theme-switch')
-        .addEventListener('sil-theme-change', event => {
-          console.log(event.detail.theme);
-        });
+      setupTheme({ default: 'system', storageKey: 'my-app:theme' });
+      const control = document.querySelector('sil-theme-switch');
+      console.log(SILICA_THEME_PREFERENCES, getThemeController()?.getPreference());
+      control.addEventListener('sil-theme-preference-change', event => {
+        console.log(event.detail.preference);
+      });
+      control.addEventListener('sil-theme-change', event => {
+        console.log(event.detail.theme);
+      });
     </script>
   </body>
 </html>`,
   },
   React: {
-    language: 'tsx', filename: 'ThemeSwitcher.jsx',
-    code: `import { useEffect } from 'react';
-import { SilThemeSwitch } from 'silica-ui/react';
-import { setTheme } from 'silica-ui';
-import 'silica-ui/all.css';
+    language: 'tsx', filename: 'ThemeSwitcher.tsx',
+    code: `import { SilThemeSwitch } from 'silica-ui/react';
 
 export default function ThemeSwitcher() {
-  useEffect(() => { setTheme('dark'); }, []);
-
-  return (
-    <SilThemeSwitch
-      mode="all"
-      themes={['light', 'dark', 'atelier', 'nocturne']}
-      aria-label="Theme"
-      onSilThemeChange={event => console.log(event.detail.theme)}
-    />
-  );
+  return <SilThemeSwitch mode="all" includeSystem aria-label="Theme" />;
 }`,
   },
   Vue: {
     language: 'vue', filename: 'ThemeSwitcher.vue',
     code: `<script setup>
-import { onMounted } from 'vue';
 import { SilThemeSwitch } from 'silica-ui/vue';
-import { setTheme } from 'silica-ui';
-import 'silica-ui/all.css';
-
-onMounted(() => setTheme('dark'));
 </script>
 
 <template>
-  <SilThemeSwitch mode="all"
-    :themes="['light', 'dark', 'atelier', 'nocturne']"
-    aria-label="Theme"
-  />
+  <SilThemeSwitch mode="all" includeSystem aria-label="Theme" />
 </template>`,
   },
   Angular: {
     language: 'angular', filename: 'theme-switcher.component.ts',
     code: `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { setTheme } from 'silica-ui';
 import 'silica-ui/register/theme-switch';
 
 @Component({
@@ -102,17 +83,10 @@ import 'silica-ui/register/theme-switch';
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: \`
-    <sil-theme-switch mode="all"
-      themes="light,dark,atelier,nocturne"
-      aria-label="Theme">
-    </sil-theme-switch>
+    <sil-theme-switch mode="all" include-system aria-label="Theme"></sil-theme-switch>
   \`,
 })
-export class ThemeSwitcherComponent {
-  constructor() {
-    setTheme('dark');
-  }
-}`,
+export class ThemeSwitcherComponent {}`,
   },
 };
 
@@ -121,11 +95,8 @@ function ThemeSpecimen({ theme }: { theme: SilicaTheme }) {
     <article className="foundation-theme-card" data-theme-card={theme.id}>
       <div className="foundation-theme-heading">
         <div className="foundation-theme-name"><h3>{theme.name}</h3><span>{theme.scheme}</span></div>
-        <code>data-theme="{theme.id}"</code>
+        <code>theme.set('{theme.id}')</code>
         <p>{theme.description}</p>
-      </div>
-      <div className="foundation-theme-preview" data-theme={theme.id}>
-        <Preview markup={themeMarkup} inheritTheme />
       </div>
       <div className="foundation-theme-palette" aria-label={`${theme.name} core palette`}>
         {(['canvas', 'surface', 'text', 'accent'] as const).map(role => (
@@ -148,7 +119,13 @@ function ThemeSetup() {
       <div className="catalog-framework-tabs" role="group" aria-label="Theme setup framework">
         {FRAMEWORKS.map(item => <button type="button" key={item} aria-pressed={framework === item} onClick={() => setFramework(item)}>{item}</button>)}
       </div>
-      {framework === 'Angular' && <CatalogCode language="css" filename="styles.css" code={`@import 'silica-ui/all.css';`} />}
+      {framework !== 'HTML / JS' && (
+        <CatalogCode language="ts" filename={framework === 'React' ? 'main.tsx' : 'main.ts'} code={`import 'silica-ui/all.css';
+import { setupTheme } from 'silica-ui';
+
+// Run once before mounting the app.
+setupTheme({ default: 'system', storageKey: 'my-app:theme' });`} />
+      )}
       <CatalogCode language={example.language} filename={example.filename} code={example.code} />
     </>
   );
@@ -176,7 +153,7 @@ const elevationMarkup = `<div class="sil-grid sil-gap-4" style="--sil-grid-min:2
   </sil-card>
   <sil-card variant="elevated">
     <strong slot="header">Elevated surface</strong>
-    <p>Open the select to inspect its overlay and contour.</p>
+    <p>Open the select to inspect its overlay.</p>
     <sil-select value="studio" aria-label="Workspace">
       <option value="studio">Silica Studio</option>
       <option value="archive">Archive</option>
@@ -196,14 +173,9 @@ const sizingMarkup = ['sm', 'md', 'lg'].map(size => `<div class="sil-stack sil-g
   </div>
 </div>`).join('\n');
 
-const motionMarkup = ['0.4', '0.8', '1.2'].map(speed => `<div class="sil-stack sil-gap-2">
-  <strong>${speed} — ${speed === '0.4' ? 'Snappy' : speed === '0.8' ? 'Calibrated' : 'Unhurried'}</strong>
-  <sil-tabs value="overview" speed="${speed}" size="md">
-    <sil-tab-panel value="overview" label="Overview"></sil-tab-panel>
-    <sil-tab-panel value="activity" label="Activity"></sil-tab-panel>
-    <sil-tab-panel value="settings" label="Settings"></sil-tab-panel>
-  </sil-tabs>
-</div>`).join('\n');
+const motionMarkup = `<button type="button" class="sil-card-matte sil-p-4 sil-transition sil-hover-accent sil-focus-ring">
+  Hover or focus this surface
+</button>`;
 
 const layoutFlexMarkup = `<div class="sil-card-matte sil-stack sil-gap-4">
   <div class="sil-split">
@@ -272,7 +244,9 @@ export default function DesignSystemPage() {
     <DocumentationPage area="design-system" title="Design system" description={`The foundations of Silica UI ${PACKAGE_INFO.version}. Explore the packaged themes, semantic design tokens, and interactive component specimens.`} sections={DESIGN_SECTIONS}>
       <section id="theme-overview" className="catalog-detail-section foundation-section">
         <h2>Themes</h2>
-        <p>Silica themes share the same component geometry, typography, and interaction patterns. Each palette sets its own surface, text, accent, and status colors through semantic tokens.</p>
+        <p>Choose a preference to change the entire page. System follows your device's light or dark appearance. The swatches below show each palette's packaged colors.</p>
+        <SilThemeSwitch mode="all" includeSystem aria-label="Site appearance" className="foundation-theme-switch" />
+        <Preview markup={themeMarkup} />
         <div className="foundation-theme-grid">
           {SILICA_THEMES.map(theme => <ThemeSpecimen key={theme.id} theme={theme} />)}
         </div>
@@ -310,7 +284,8 @@ export default function DesignSystemPage() {
 
       <section id="themes" className="catalog-detail-section foundation-section">
         <h2>Theme setup & tokens</h2>
-        <p>Import <code>silica-ui/all.css</code> once and initialize the root with <code>setTheme()</code>. The Theme Switch applies the selected palette and synchronizes with the document automatically. Use <code>light</code> for Chalk, <code>dark</code> for Graphite, <code>atelier</code> for Atelier, or <code>nocturne</code> for Nocturne.</p>
+        <p>Initialize <code>setupTheme()</code> once at startup. It sets <code>data-theme</code> and <code>color-scheme</code> on <code>document.documentElement</code>. All components inherit the active palette. For a shorter selector, use <code>mode="system"</code> to offer System, Light and Dark.</p>
+        <p>Use <code>SILICA_THEME_PREFERENCES</code> for the available choices and <code>getThemeController()</code> to access the active controller. <code>theme.getPreference()</code> returns the user's choice and <code>theme.getTheme()</code> returns the resolved palette. Subscribe with <code>theme.subscribe()</code> to react to changes.</p>
         <ThemeSetup />
         <p>Use the semantic variables in your own styles so surrounding surfaces respond to the same theme as Silica components.</p>
         <CatalogCode language="css" filename="app.css" code={`body {
@@ -406,7 +381,7 @@ export default function DesignSystemPage() {
 
       <section id="elevation" className="catalog-detail-section foundation-section">
         <h2>Elevation & contours</h2>
-        <p>Compare resting and elevated card variants. Open the select menu to see the actual overlay surface and contour behavior.</p>
+        <p>Compare resting and elevated card variants. Open the select menu to see how its overlay is raised above the card.</p>
         <ExampleCard example={{ title: 'Surface elevation', markup: elevationMarkup }} wide />
       </section>
 
@@ -418,8 +393,8 @@ export default function DesignSystemPage() {
 
       <section id="motion" className="catalog-detail-section foundation-section">
         <h2>Motion & transitions</h2>
-        <p>Silica UI uses lightweight native motion with zero runtime dependencies. Compare speed values using the tab component. All transitions respect the reduced-motion preference.</p>
-        <ExampleCard example={{ title: 'Motion speed comparison', markup: motionMarkup }} wide />
+        <p>Use <code>sil-transition</code> to animate changes in color, border, shadow and opacity over 150ms. Combine it with <code>sil-hover-accent</code> and <code>sil-focus-ring</code> for interactive surfaces. The utility respects reduced motion.</p>
+        <ExampleCard example={{ title: 'Hover and focus transitions', markup: motionMarkup }} wide />
       </section>
 
     </DocumentationPage>

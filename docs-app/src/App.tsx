@@ -119,7 +119,11 @@ export default function App() {
 
   function openSearch() {
     if (searchPhase !== 'closed') return;
-    searchTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Keep the search button as the return target when the shortcut starts from the page.
+    const focused = document.activeElement;
+    searchTrigger.current = focused instanceof HTMLElement && focused !== document.body
+      ? focused
+      : document.querySelector<HTMLButtonElement>('.home-search');
     searchDestination.current = null;
     setSearchPhase('open');
   }
