@@ -289,11 +289,10 @@
   --shadow-glass-overlay: var(--shadow-raised);
 
   /* Motion */
-  --motion-speed: var(--ui-motion-speed, 0.8);
 
 }
 
-html[data-theme="light"], [data-theme="light"] {
+html[data-theme="light"] {
 
   color-scheme: light;
 
@@ -336,7 +335,7 @@ html[data-theme="light"], [data-theme="light"] {
 
 }
 
-html[data-theme="dark"], [data-theme="dark"] {
+html[data-theme="dark"] {
 
   color-scheme: dark;
 
@@ -383,4 +382,39 @@ html[data-theme="dark"], [data-theme="dark"] {
   background-color: var(--color-surface-canvas);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
+}
+
+/* Warm palettes use the packaged root tokens. */
+html:is([data-theme="atelier"], [data-theme="nocturne"]) {
+  --_sc-canvas: var(--sil-canvas);
+  --_sc-surface: var(--sil-surface);
+  --_sc-raised: var(--sil-raised);
+  --_sc-paper: var(--sil-paper);
+  --_sc-line: var(--sil-line);
+  --_sc-edge-solid: var(--sil-edge-solid);
+  --_sc-text: var(--sil-text);
+  --_sc-muted: var(--sil-muted);
+  --_sc-accent: var(--sil-accent);
+  --_sc-accent-hover: var(--sil-accent-hover);
+  --_sc-accent-soft: var(--sil-accent-soft);
+  --_sc-on-accent: var(--sil-on-accent);
+  --_sc-focus: var(--sil-focus);
+  --_sc-index: var(--sil-index);
+  --_sc-sleeve: var(--sil-sleeve);
+  --_sc-membrane: var(--sil-membrane);
+  --_sc-scrim: var(--sil-scrim);
+  --_sc-backdrop: var(--sil-color-backdrop);
+  --_sc-shadow: var(--sil-_sc-shadow);
+  --_sc-contour-a: var(--sil-contour-a);
+  --_sc-contour-b: var(--sil-contour-b);
+  --_sc-contour-soft: var(--sil-contour-soft);
+  --_sc-success: var(--sil-color-status-success);
+  --_sc-success-soft: var(--sil-color-status-success-soft);
+  --_sc-success-ring: var(--sil-color-status-success-ring);
+  --_sc-warning: var(--sil-color-status-warning);
+  --_sc-warning-soft: var(--sil-color-status-warning-soft);
+  --_sc-warning-ring: var(--sil-color-status-warning-ring);
+  --_sc-danger: var(--sil-color-status-danger);
+  --_sc-danger-soft: var(--sil-color-status-danger-soft);
+  --_sc-danger-ring: var(--sil-color-status-danger-ring);
 }

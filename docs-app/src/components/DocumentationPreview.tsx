@@ -1,6 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { SilCopyButton, SilThemeSwitch } from 'silica-ui/react';
-import type { SilicaThemeId } from '../data/themes';
+import { SilCopyButton } from 'silica-ui/react';
 import { CATALOG_VERSION, type CatalogExample } from '../data/catalog';
 import { FRAMEWORKS, usageCode, type Framework } from '../data/catalogApi';
 import { bindActions } from '../data/previewActions';
@@ -56,11 +55,11 @@ export function useClientReady() {
   return useSyncExternalStore(noSubscription, () => true, () => false);
 }
 
-export function FrameworkCode({ markup, theme }: { markup: string; theme?: SilicaThemeId }) {
+export function FrameworkCode({ markup }: { markup: string }) {
   const [framework, setFramework] = useState<Framework>('React');
   const client = useClientReady();
   if (!client) return <CatalogCode code={markup} language="html" filename="HTML markup" />;
-  const code = usageCode(markup, framework, theme);
+  const code = usageCode(markup, framework);
   const language: CodeLanguage = framework === 'React' ? 'tsx' : framework === 'Vue' ? 'vue' : framework === 'Angular' ? 'angular' : 'html';
   const filename = framework === 'React' ? 'Example.tsx' : framework === 'Vue' ? 'Example.vue' : framework === 'Angular' ? 'example.component.ts' : 'index.html (bundler)';
   return (
@@ -98,7 +97,7 @@ function observePreview(element: HTMLElement, reveal: () => void) {
   };
 }
 
-export function Preview({ markup, wide = false, lazy = false, inheritTheme = false, theme }: { markup: string; wide?: boolean; lazy?: boolean; inheritTheme?: boolean; theme?: SilicaThemeId }) {
+export function Preview({ markup, wide = false, lazy = false }: { markup: string; wide?: boolean; lazy?: boolean }) {
   const surface = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!lazy);
   const [interactive, setInteractive] = useState(false);
@@ -118,17 +117,15 @@ export function Preview({ markup, wide = false, lazy = false, inheritTheme = fal
   }, [visible, markup]);
 
   return (
-    <div ref={surface} inert={!interactive} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}
-      data-theme={inheritTheme ? undefined : theme ?? 'dark'}>
+    <div ref={surface} inert={!interactive} className={`catalog-preview${wide ? ' catalog-preview-wide' : ''}`}>
       {visible && <div className="catalog-preview-body" dangerouslySetInnerHTML={previewMarkup} />}
     </div>
   );
 }
 
-export function ExampleCard({ example, wide, initialTab = 'preview', themeable = true }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code'; themeable?: boolean }) {
+export function ExampleCard({ example, wide, initialTab = 'preview' }: { example: CatalogExample; wide?: boolean; initialTab?: 'preview' | 'code' }) {
   const [tab, setTab] = useState<'preview' | 'code'>(initialTab);
   const interactive = useClientReady();
-  const [theme, setTheme] = useState<SilicaThemeId>('dark');
   return (
     <div className="catalog-example-card">
       <div className="catalog-example-toolbar">
@@ -136,14 +133,9 @@ export function ExampleCard({ example, wide, initialTab = 'preview', themeable =
           <button type="button" disabled={!interactive} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
           <button type="button" disabled={!interactive} aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>
         </div>
-        {themeable ? (
-          <SilThemeSwitch className="catalog-theme-switch" mode="all" size="sm" noApply noSync
-            aria-label={`Theme for ${example.title}`} value={theme}
-            onSilThemeChange={event => setTheme(event.detail.theme)} />
-        ) : <span className="catalog-preview-theme"><i /> Graphite</span>}
       </div>
-      <div hidden={tab !== 'preview'}><Preview markup={example.markup} wide={wide} theme={themeable ? theme : undefined} /></div>
-      {tab === 'code' && <FrameworkCode markup={example.markup} theme={themeable ? theme : undefined} />}
+      <div hidden={tab !== 'preview'}><Preview markup={example.markup} wide={wide} /></div>
+      {tab === 'code' && <FrameworkCode markup={example.markup} />}
     </div>
   );
 }

@@ -32,7 +32,7 @@ for (const width of [390, 1366]) {
   });
 }
 
-test('every 1.2.1 family opens a detail page with registered elements', async ({ page }) => {
+test('every 1.3.0 family opens a detail page with registered elements', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));

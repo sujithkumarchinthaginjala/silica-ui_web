@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import './styles/site-tokens.css';
 import 'silica-ui/all.css';
+import './theme';
 import App from './App';
 import './styles/global.css';
 

@@ -34,7 +34,7 @@ export default function GettingStartedPage() {
         <h2>Usage</h2>
         <p>Choose your framework to copy a working button example. React and Vue wrappers register their own components; native HTML and Angular use the registration imports.</p>
         <ExampleCard example={firstComponent} initialTab="code" />
-        <p>Use individual registration imports for the components you need, or import <code>silica-ui/register</code> to register the full library.</p>
+        <p>Use individual registration imports for the components you need, or import <code>silica-ui/register</code> to register the full library. The package reports {PACKAGE_INFO.registrationSize.minified} minified and {PACKAGE_INFO.registrationSize.gzip} gzipped for full registration in a production Vite build, excluding framework runtimes.</p>
         <h3>Start a new project</h3>
         <CatalogCode language="bash" filename="Terminal" code={`npm create vite@6 my-silica-app -- --template vanilla-ts\ncd my-silica-app\nnpm install\nnpm install silica-ui@${PACKAGE_INFO.version}\nnpm run dev`} />
         <p>Replace the starter markup in <code>index.html</code> with the example's HTML elements, keeping the Vite module script that loads <code>src/main.ts</code>. Replace the starter JavaScript in that file with the example's script contents. For an existing React or Vue project, paste the chosen component into a TSX file or Vue single-file component and render it in your application.</p>
@@ -60,10 +60,26 @@ export default function GettingStartedPage() {
 
       <section id="theming" className="catalog-detail-section">
         <h2>Theme &amp; styling</h2>
-        <p>Load the tokens once and use the public theme helpers to select Graphite, Chalk, Atelier or Nocturne. The system option reads the current light or dark preference each time it is called. Call it again when the system preference changes to keep the theme synchronized.</p>
-        <CatalogCode language="ts" filename="main.js" code={`import 'silica-ui/all.css';\nimport { setTheme, getTheme, toggleTheme } from 'silica-ui';\n\nsetTheme('dark'); // light | dark | atelier | nocturne | system\nconsole.log(getTheme());\n// toggleTheme() switches the current light/dark polarity.`} />
-        <p>Add a <Link className="docs-inline-link" to="/components/theme-switch">Theme Switch</Link> for a built-in palette selector. See the <Link className="docs-inline-link" to="/design-system#themes">design system</Link> for framework setup and semantic CSS tokens.</p>
-        <p>Use a nested element with a different <code>data-theme</code> to create an independent themed area. Both components and CSS utilities inherit the nearest theme.</p>
+        <p>Initialize <code>setupTheme()</code> once before mounting your app. The controller applies the palette to <code>document.documentElement</code> for the entire app. With <code>system</code> as the default, it follows changes to the operating system appearance.</p>
+        <CatalogCode language="ts" filename="theme.ts" code={`import 'silica-ui/all.css';
+import { setupTheme } from 'silica-ui';
+
+export const theme = setupTheme({
+  default: 'system',
+  storageKey: 'my-app:theme',
+});`} />
+        <p>With 1.3.0, use one controller at the document root. Remove per-component theme attributes and any target argument from earlier theme calls.</p>
+        <p>Import this file from your browser entry point. The storage key restores the last choice on reload and synchronizes open tabs. Omit it for an in-memory preference.</p>
+        <p>For HTML, import <code>silica-ui/register/theme-switch</code> in your entry point and place a <Link className="docs-inline-link" to="/components/theme-switch">Theme Switch</Link> on your settings page. It connects to the controller automatically.</p>
+        <CatalogCode language="html" filename="index.html" code={`<sil-theme-switch mode="system" aria-label="Theme"></sil-theme-switch>`} />
+        <p>Use the same options for the first paint and the runtime controller. Generate the script during your build and load it in the document head before the styles.</p>
+        <CatalogCode language="ts" filename="theme-init.ts" code={`import { getThemeInitScript } from 'silica-ui';
+
+export const initScript = getThemeInitScript({
+  default: 'system',
+  storageKey: 'my-app:theme',
+});`} />
+        <p>See the <Link className="docs-inline-link" to="/design-system#themes">framework examples</Link> and the <Link className="docs-inline-link" to="/guides/css-themes">CSS theme guide</Link>.</p>
       </section>
 
       <section id="events-and-helpers" className="catalog-detail-section">

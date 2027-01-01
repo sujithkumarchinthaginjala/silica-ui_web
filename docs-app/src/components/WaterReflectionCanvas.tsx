@@ -216,6 +216,7 @@ uniform float uRefraction;
 uniform float uSpecular;
 uniform float uScrollProgress;
 uniform float uReducedMotion;
+uniform float uDaylight;
 uniform float uIsPlunging;
 uniform int uLetterCount;
 uniform vec4 uLetterStatic[8];
@@ -245,7 +246,7 @@ void main() {
   float shoreWave = sin(vUv.x * 5.0 + uTime * 0.55) * 0.0055
                   + sin(vUv.x * 11.0 - uTime * 0.85) * 0.0025;
   float simShore = sampleHeight(vec2(vUv.x, 0.9091)) * 0.014;
-  float horizonY = 0.9091 + (shoreWave + simShore) * motionScale;
+  float horizonY = 0.9091 + (shoreWave * mix(1.0, 1.45, uDaylight) + simShore) * motionScale;
 
   float waterMask = smoothstep(horizonY + 0.0045, horizonY - 0.0045, vUv.y);
   if (waterMask < 0.002) {
@@ -273,7 +274,8 @@ void main() {
 
   float submergedDepth = clamp(depth / 0.35, 0.0, 1.0);
   float perspective = mix(0.55, 1.35, submergedDepth);
-  vec2 distort = normal.xy * uRefraction * perspective;
+  float daylightRefraction = mix(0.52, 0.24, uIsPlunging);
+  vec2 distort = normal.xy * uRefraction * perspective * mix(1.0, daylightRefraction, uDaylight);
 
   vec2 refractedUv = vec2(
     clamp(vUv.x + distort.x, 0.002, 0.998),
@@ -281,7 +283,7 @@ void main() {
   );
 
   float slopeMag = length(normal.xy);
-  float disp = slopeMag * 0.0038;
+  float disp = slopeMag * mix(0.0038, 0.0018, uDaylight);
   vec3 submergedText = vec3(0.0);
 
   if (uIsPlunging < 0.5) {
@@ -335,8 +337,37 @@ void main() {
   float meniscus = exp(-abs(vUv.y - horizonY) * 230.0) * (0.24 + 0.08 * sin(vUv.x * 8.0 - uTime * 0.75) * motionScale);
   waterColor += vec3(0.90, 0.94, 1.0) * meniscus * specDim;
 
-  float bottomFade = smoothstep(0.90, 0.66, depth);
-  waterColor = mix(vec3(0.0), waterColor, bottomFade);
+  if (uDaylight > 0.5) {
+    // Treat the reflected glyph texture as coverage so the ink stays legible in daylight.
+    vec3 surface = vec3(229.0, 238.0, 243.0) / 255.0;
+    vec3 deepWater = vec3(197.0, 216.0, 227.0) / 255.0;
+    vec3 sea = mix(surface, deepWater, smoothstep(0.0, 0.52, depth));
+    // Light from one side gives each ripple a bright crest and a darker face.
+    float facing = dot(normal.xy, vec2(-0.45, 0.89));
+    float crest = smoothstep(0.025, 0.5, facing);
+    float trough = smoothstep(0.025, 0.5, -facing);
+    float wave = (swellX + swellY) * 0.018 * motionScale;
+    // Use local curvature for the narrow ridges, independent of the broad swell.
+    float height = sampleHeight(vUv);
+    float curvature = (hL + hR + hD + hU) * 0.25 - height;
+    float ridge = smoothstep(0.006, 0.065, abs(curvature));
+    sea += wave;
+    sea = mix(sea, vec3(0.34, 0.49, 0.59), trough * (0.22 + 0.18 * ridge));
+    float highlight = crest * (0.42 + 0.45 * ridge) + 0.15 * spec * crestMask;
+    sea = mix(sea, vec3(1.0), highlight);
+
+    // Keep a fine shadow and a glint on the moving waterline.
+    float edgeShadow = exp(-abs(depth - 0.006) * 210.0);
+    sea -= vec3(0.09, 0.065, 0.045) * edgeShadow;
+    sea = mix(sea, vec3(1.0), min(1.0, meniscus * 2.8));
+    float ink = smoothstep(0.12, 0.7, submergedText.g) * scrollFade;
+    vec3 submergedInk = mix(vec3(0.04, 0.15, 0.26), vec3(0.02, 0.22, 0.39), smoothstep(0.0, 0.45, depth));
+    float fade = smoothstep(0.42, 0.82, depth);
+    sea = mix(sea, vec3(248.0, 249.0, 251.0) / 255.0, fade);
+    waterColor = mix(sea, submergedInk, ink);
+  } else {
+    waterColor *= 1.0 - smoothstep(0.66, 0.90, depth);
+  }
 
   fragColor = vec4(waterColor * waterMask, waterMask);
 }`;
@@ -481,6 +512,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const root = document.documentElement;
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
@@ -522,7 +554,16 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
         ctx2d.closePath();
         ctx2d.clip();
 
-        ctx2d.fillStyle = '#000000';
+        const daylight = root.style.colorScheme === 'light';
+        if (daylight) {
+          const sea = ctx2d.createLinearGradient(0, waterTop, 0, h);
+          sea.addColorStop(0, '#e5eef3');
+          sea.addColorStop(0.55, '#c5d8e3');
+          sea.addColorStop(1, '#f8f9fb');
+          ctx2d.fillStyle = sea;
+        } else {
+          ctx2d.fillStyle = '#000000';
+        }
         ctx2d.fillRect(0, 0, w, h);
 
         const anchor = anchorRef.current;
@@ -533,7 +574,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
           ctx2d.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
           ctx2d.textAlign = 'center';
           ctx2d.textBaseline = 'alphabetic';
-          ctx2d.fillStyle = 'rgba(215, 225, 240, 0.58)';
+          ctx2d.fillStyle = daylight ? '#0a2946' : 'rgba(215, 225, 240, 0.58)';
           let visIdx = 0;
           letterBoxes.forEach((box) => {
             const ch = box.textContent?.trim();
@@ -690,6 +731,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       uSpecular: gl.getUniformLocation(renderProgram, 'uSpecular'),
       uScrollProgress: gl.getUniformLocation(renderProgram, 'uScrollProgress'),
       uReducedMotion: gl.getUniformLocation(renderProgram, 'uReducedMotion'),
+      uDaylight: gl.getUniformLocation(renderProgram, 'uDaylight'),
       uIsPlunging: gl.getUniformLocation(renderProgram, 'uIsPlunging'),
       uLetterCount: gl.getUniformLocation(renderProgram, 'uLetterCount'),
       uLetterStatic: gl.getUniformLocation(renderProgram, 'uLetterStatic'),
@@ -973,10 +1015,13 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
       gl.uniform2f(renderUniforms.uTexel, 1 / simW, 1 / simH);
       gl.uniform1f(renderUniforms.uTime, elapsed);
       gl.uniform1f(renderUniforms.uAmbientSwell, cfg.ambientSwell);
-      gl.uniform1f(renderUniforms.uRefraction, cfg.refraction);
+      const daylight = root.style.colorScheme === 'light';
+      const refractionScale = daylight ? Math.min(1, canvasCssW / 960) : 1;
+      gl.uniform1f(renderUniforms.uRefraction, cfg.refraction * refractionScale);
       gl.uniform1f(renderUniforms.uSpecular, cfg.specular);
       gl.uniform1f(renderUniforms.uScrollProgress, scrollProgressRef.current);
       gl.uniform1f(renderUniforms.uReducedMotion, isReduced ? 1.0 : 0.0);
+      gl.uniform1f(renderUniforms.uDaylight, daylight ? 1 : 0);
 
       const plungingActive = isPlungingRef.current;
       gl.uniform1f(renderUniforms.uIsPlunging, plungingActive ? 1.0 : 0.0);
@@ -998,6 +1043,14 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
 
       if (running) rafId = requestAnimationFrame(frame);
     };
+
+    // Paint the new palette before a view transition captures its incoming frame.
+    const themeObserver = new MutationObserver(() => {
+      if (!running) return;
+      cancelAnimationFrame(rafId);
+      frame(performance.now());
+    });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
     const startLoop = () => {
       if (running || !inView || document.hidden) return;
@@ -1027,6 +1080,7 @@ export const WaterReflectionCanvas: React.FC<WaterReflectionCanvasProps> = ({
 
     return () => {
       fontReadyCancelled = true;
+      themeObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopLoop();

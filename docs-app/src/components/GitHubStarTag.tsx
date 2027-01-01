@@ -90,7 +90,7 @@ export function useGitHubStars(): number | null {
         href={PACKAGE_INFO.repositoryUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="caustic-pill-link gh-star-pill"
+        className="gh-star-pill"
         aria-label={countText !== null ? `Star silica-ui (${countText})` : 'Star silica-ui'}
         title="Star silica-ui"
       >

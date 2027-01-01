@@ -1,5 +1,7 @@
+import { PACKAGE_INFO } from '../constants/packageInfo';
+
 // Composed dialog content shared by the component documentation and application examples.
-// Uses Silica UI 1.2.1 modular layout & utility bundle classes (silica-ui/all.css).
+// Uses Silica UI modular layout & utility bundle classes (silica-ui/all.css).
 export const dialogClasses = {
   layout: 'sil-stack sil-gap-4 sil-text',
   header: 'sil-stack sil-gap-1',
@@ -86,7 +88,7 @@ export const dialogAdditionalExamples = [
         <div class="${dialogClasses.identity}"><sil-icon name="folder" tile></sil-icon><div><strong>Design System</strong><p class="${dialogClasses.description}">Studio North / Projects</p></div></div>
         <sil-badge variant="info">In progress</sil-badge>
       </div>
-      ${dialogDetails([['Release', 'v1.2.1'], ['Owner', 'Olivia Chen'], ['Target date', '24 December'], ['Environment', 'Staging']])}
+      ${dialogDetails([['Release', 'v' + PACKAGE_INFO.version], ['Owner', 'Olivia Chen'], ['Target date', '24 December'], ['Environment', 'Staging']])}
       <sil-progress value="76" label="Release readiness" show-value></sil-progress>
     </div>
     <div class="${dialogClasses.row}">
@@ -108,8 +110,8 @@ export const dialogAdditionalExamples = [
         <p class="${dialogClasses.description}">Check the release details and verification status before publishing.</p>
       </div>
       <div class="${dialogClasses.panel}">
-        <div class="${dialogClasses.row}"><strong>Design System v1.2.1</strong><sil-badge variant="success">Checks passed</sil-badge></div>
-        ${dialogDetails([['Environment', 'Production'], ['Region', 'Europe – Frankfurt'], ['Source', 'release/1.2.1']])}
+        <div class="${dialogClasses.row}"><strong>Design System v${PACKAGE_INFO.version}</strong><sil-badge variant="success">Checks passed</sil-badge></div>
+        ${dialogDetails([['Environment', 'Production'], ['Region', 'Europe – Frankfurt'], ['Source', 'release/' + PACKAGE_INFO.version]])}
         <sil-progress value="100" label="Verification complete" show-value></sil-progress>
       </div>
       <div class="${dialogClasses.actions}">
@@ -125,7 +127,7 @@ export const dialogAdditionalExamples = [
         <p class="${dialogClasses.description}">The new version will be available to all customers once deployment completes.</p>
       </div>
       <div class="${dialogClasses.panel}">
-        ${dialogDetails([['Release', 'v1.2.1'], ['Destination', 'Production'], ['Rollback', 'Previous stable release']])}
+        ${dialogDetails([['Release', 'v' + PACKAGE_INFO.version], ['Destination', 'Production'], ['Rollback', 'Previous stable release']])}
       </div>
       <sil-alert variant="info" title="Ready to deploy" description="Build verification and health checks have completed successfully."></sil-alert>
       <div class="${dialogClasses.actions}">

@@ -7,7 +7,7 @@ import guides from '../data/guides.json';
 const routeMetadata: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Silica UI \u2013 Web Components for React, Vue, Angular & HTML',
-    description: 'Silica UI is an open-source Web Components library for React, Vue, Angular and HTML. Explore 59 component families, live demos, usage examples and API references.',
+    description: `Silica UI is an open-source web component library for React, Vue, Angular and HTML. Explore ${CATALOG.length} component families with live demos and API references.`,
   },
   '/getting-started': {
     title: 'Getting Started \u2013 Install & Setup | Silica UI',
@@ -41,7 +41,7 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
       `/components/${item.id}`,
       {
         title: `${item.name} Web Component \u2013 Usage & API | Silica UI`,
-        description: `Install and use the Silica UI ${item.name} web component. ${item.summary} Explore live examples, framework setup, properties, events, slots and CSS parts.`,
+        description: `Explore Silica UI ${item.name} examples and API docs. ${item.summary}`,
       },
     ])
   ),

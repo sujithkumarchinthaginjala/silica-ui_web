@@ -128,6 +128,9 @@ function Detail({ component }: { component: CatalogComponent }) {
           <h1>{component.name}</h1>
           <p>{component.summary}</p>
           <code className="catalog-tag">&lt;{component.tag}&gt;</code>
+          {component.id === 'theme-switch' && (
+            <p>Use the arrow keys to move between choices. <code>sil-theme-preference-change</code> reports the selected preference, including System. <code>sil-theme-change</code> reports the resolved palette. See <Link className="docs-inline-link" to="/design-system#themes">global theme setup</Link>.</p>
+          )}
         </div>
         <ExampleCard example={component.examples[0]} wide={component.wide} />
         <ExampleCssClasses markup={component.examples[0].markup} />

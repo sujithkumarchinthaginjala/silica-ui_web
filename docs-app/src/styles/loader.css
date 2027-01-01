@@ -1,5 +1,6 @@
 /* Shared by the initial HTML shell and lazy documentation routes. */
 html:has(#root > .route-loader) { background: #000; }
+html[data-theme="light"]:has(#root > .route-loader) { background: #f8f9fb; }
 body { margin: 0; }
 
 .route-loader {
@@ -7,8 +8,8 @@ body { margin: 0; }
   place-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  background: #000;
-  color: #f4f4f4;
+  background: light-dark(#f8f9fb, #000);
+  color: light-dark(#17191e, #f4f4f4);
 }
 
 .route-loader-stage {
@@ -24,7 +25,7 @@ body { margin: 0; }
   content: '';
   position: absolute;
   inset: -48px;
-  background: radial-gradient(circle, #ffffff0d, transparent 66%);
+  background: radial-gradient(circle, light-dark(#96abd629, #ffffff0d), transparent 66%);
   pointer-events: none;
   z-index: -1;
 }
@@ -32,7 +33,7 @@ body { margin: 0; }
 .route-loader-track {
   position: absolute;
   inset: 0;
-  border: 1px solid #292929;
+  border: 1px solid light-dark(#d6dbe3, #292929);
   border-radius: 50%;
 }
 
@@ -41,7 +42,7 @@ body { margin: 0; }
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: conic-gradient(from 270deg, transparent 0 52%, #575757 69%, #f4f4f4 94%, #fff 97%, transparent 100%);
+  background: conic-gradient(from 270deg, transparent 0 52%, light-dark(#b8c2d0, #575757) 69%, light-dark(#343c49, #f4f4f4) 94%, light-dark(#131821, #fff) 97%, transparent 100%);
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
   animation: route-loader-orbit 1.6s linear infinite;
 }

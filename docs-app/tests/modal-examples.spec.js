@@ -101,7 +101,7 @@ test.describe('pre-rendered Dialog documentation', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://silica-ui.space/components/dialog');
     await expect(page.getByRole('heading', { name: 'Dialog', level: 1 })).toBeVisible();
-    await expect(page.locator('#installation pre').first()).toContainText('npm install silica-ui@1.2.1');
+    await expect(page.locator('#installation pre').first()).toContainText('npm install silica-ui@1.3.0');
     await expect(page.getByRole('heading', { name: 'API reference', exact: true })).toBeVisible();
     await expect(page.locator('#api table').first()).toBeVisible();
     await expect(page.locator('.route-loader')).toHaveCount(0);

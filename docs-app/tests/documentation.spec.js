@@ -5,7 +5,17 @@ test('section navigation follows scrolling in both panels and the mobile sidebar
   const sidebar = page.locator('.catalog-nav');
   const toc = page.getByRole('complementary', { name: 'On this page' });
   const current = panel => panel.locator('a[aria-current="location"]');
-  const scrollTo = id => page.locator(`#${id}`).evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  const scrollTo = async id => {
+    await page.locator(`#${id}`).waitFor({ state: 'visible' });
+    await page.evaluate(async () => {
+      const tags = new Set(Array.from(document.querySelectorAll('#catalog-main *'))
+        .map(el => el.localName)
+        .filter(name => name.includes('-')));
+      await Promise.all([...tags].map(tag => customElements.whenDefined(tag)));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await page.locator(`#${id}`).evaluate(element => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  };
 
   await page.goto('/design-system');
   for (const id of ['colors', 'css-class-reference', 'motion', 'theme-overview']) {
@@ -39,7 +49,7 @@ test('section navigation follows scrolling in both panels and the mobile sidebar
   await expect(current(sidebar)).toBeVisible();
 });
 
-test('1.2.1 CSS bundles are discoverable and use packaged classes', async ({ page, context }) => {
+test('1.3.0 CSS bundles are discoverable and use packaged classes', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/getting-started#css-bundles');
@@ -102,24 +112,28 @@ for (const width of [390, 1440]) {
     await expect(canvas.locator('[data-palette=nocturne] .foundation-color-swatch')).toHaveCSS('background-color', 'rgb(28, 26, 23)');
     await page.getByRole('button', { name: 'Copy --sil-canvas', exact: true }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('var(--sil-canvas)');
-    for (const theme of ['dark','light','atelier','nocturne']) {
-      const specimen = page.locator('[data-theme-card=' + theme + ']');
-      const palette = { dark: 'graphite', light: 'chalk', atelier: 'atelier', nocturne: 'nocturne' }[theme];
+    const picker = page.locator('.foundation-theme-switch');
+    for (const theme of ['light','atelier','nocturne','dark']) {
+      await picker.locator('[data-theme-option=' + theme + ']').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const specimen = page.locator('#theme-overview .catalog-preview');
       for (const tag of ['sil-button', 'sil-input']) {
-        const colors = await specimen.locator(tag).evaluate((el, raw) => {
+        const colors = await specimen.locator(tag).evaluate(el => {
           const style = getComputedStyle(el);
-          return [style.getPropertyValue('--sil-accent').trim(), style.getPropertyValue('--sil-raw-' + raw + '-accent').trim()];
-        }, palette);
+          const root = getComputedStyle(document.documentElement);
+          return [style.getPropertyValue('--sil-accent'), root.getPropertyValue('--sil-accent')];
+        });
         expect(colors[0]).toBe(colors[1]);
       }
     }
+    await expect(page.locator('#motion .sil-transition')).toBeVisible();
+    await expect(page.locator('#motion [speed]')).toHaveCount(0);
     const setup = page.locator('#themes');
     for (const [framework, expected] of [['HTML / JS', 'sil-theme-change'], ['React', 'SilThemeSwitch'], ['Vue', 'SilThemeSwitch'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
       await setup.getByRole('button', {name:framework, exact:true}).click();
       await expect(setup.locator('pre').filter({hasText:expected})).toBeVisible();
-      for (const theme of ['dark','light','atelier','nocturne']) {
-        await expect(setup.locator('pre').filter({hasText:expected})).toContainText(theme);
-      }
+      await expect(setup.locator('pre').filter({hasText:expected})).toContainText(/include-system|includeSystem/);
+      await expect(setup.locator('pre').filter({hasText:'setupTheme'})).toContainText("default: 'system'");
     }
     const sizing = page.locator('#sizing');
     await sizing.getByRole('button', { name: 'Code', exact: true }).click();
@@ -175,45 +189,51 @@ test('examples use actual components and live workflow behavior', async ({ page 
   await expect(support.locator('sil-prompt-input').getByRole('button', { name: 'Reasoning effort' })).toBeVisible();
 });
 
-test('application themes are independent and preserve the preview state and copied theme', async ({ page }) => {
+test('the system theme switch keeps keyboard focus and distinguishes preferences from palettes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/components/theme-switch');
+  const control = page.locator('.catalog-preview sil-theme-switch').first();
+  const option = name => control.locator('[data-theme-option=' + name + ']');
+  await expect(page.locator('.catalog-preview').first()).not.toHaveAttribute('inert', '');
+  await option('dark').click();
+  await expect(option('dark')).toBeFocused();
+  await control.evaluate(el => {
+    el.addEventListener('sil-theme-preference-change', event => {
+      el.dataset.preference = event.detail.preference;
+    });
+  });
+  await page.keyboard.press('ArrowRight');
+  await expect(option('system')).toBeFocused();
+  await expect(control).toHaveAttribute('data-preference', 'system');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(option('system')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(option('dark')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('application previews inherit the document palette and keep form state', async ({ page }) => {
   await page.goto('/examples');
-  const sections = page.locator('.workflow-section');
-  const selectors = sections.locator('.catalog-theme-switch');
-  await expect(selectors).toHaveCount(6);
-  for (const select of await selectors.all()) await expect(select.locator('[data-theme-option="dark"]')).toHaveAttribute('aria-checked', 'true');
-
-  const dashboard = page.locator('#dashboard-table');
   const settings = page.locator('#settings-page');
-  for (const [theme, palette] of [['light', 'chalk'], ['atelier', 'atelier'], ['nocturne', 'nocturne'], ['dark', 'graphite']]) {
-    await dashboard.locator(`.catalog-theme-switch [data-theme-option="${theme}"]`).click();
-    await expect(dashboard.locator(`.catalog-theme-switch [data-theme-option="${theme}"]`)).toHaveAttribute('aria-checked', 'true');
-    await expect(dashboard.locator('.catalog-preview')).toHaveAttribute('data-theme', theme);
-    const chartColors = await dashboard.locator('sil-line-chart').evaluate((el, raw) => {
-      const style = getComputedStyle(el);
-      return [style.getPropertyValue('--sil-accent').trim(), style.getPropertyValue('--sil-raw-' + raw + '-accent').trim()];
-    }, palette);
-    expect(chartColors[0]).toBe(chartColors[1]);
-    const colors = await dashboard.locator('.catalog-preview-body > div').first().evaluate((el, raw) => {
-      const style = getComputedStyle(el);
-      return [style.getPropertyValue('--sil-canvas').trim(), style.getPropertyValue('--sil-raw-' + raw + '-canvas').trim()];
-    }, palette);
-    expect(colors[0]).toBe(colors[1]);
-    await expect(settings.locator('.catalog-preview')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  }
-
   const workspace = settings.locator('sil-input').first().locator('input');
   await workspace.fill('My workspace');
-  await settings.locator('.catalog-theme-switch [data-theme-option="atelier"]').click();
+  await expect(page.locator('.workflow-section [data-theme]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(workspace).toHaveValue('My workspace');
-  expect(await settings.locator('sil-input').first().evaluate(el => {
-    const style = getComputedStyle(el);
-    return style.getPropertyValue('--sil-accent').trim() === style.getPropertyValue('--sil-raw-atelier-accent').trim();
-  })).toBe(true);
+  for (const selector of ['#dashboard-table sil-line-chart', '#settings-page sil-input']) {
+    const matches = await page.locator(selector).first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.getPropertyValue('--sil-accent') === style.getPropertyValue('--sil-raw-chalk-accent');
+    });
+    expect(matches).toBe(true);
+  }
   await settings.getByRole('button', { name: 'Code', exact: true }).click();
   for (const framework of ['HTML / JS', 'React', 'Vue', 'Angular']) {
     await settings.getByRole('button', { name: framework, exact: true }).click();
-    await expect(settings.locator('pre')).toContainText('data-theme="atelier"');
+    await expect(settings.locator('pre')).not.toContainText('data-theme=');
     await expect(settings.locator('pre')).toContainText('silica-ui/all.css');
   }
   await settings.getByRole('button', { name: 'Preview', exact: true }).click();

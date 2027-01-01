@@ -17,7 +17,7 @@ export default function ExamplesPage() {
         <section key={example.id} id={example.id} className="catalog-detail-section workflow-section">
           <h2>{example.title}</h2>
           <p>{example.description}</p>
-          <ExampleCard example={example} wide themeable />
+          <ExampleCard example={example} wide />
           <ExampleCssClasses markup={example.markup} />
           <div className="workflow-components" aria-label="Components used">
             <span>Components used</span>

@@ -27,7 +27,7 @@
     "group": "styling",
     "slug": "css-themes",
     "title": "Style a page with CSS tokens and themes",
-    "description": "Load the Silica UI CSS bundles, scope a theme to a section and use design tokens for colors and spacing."
+    "description": "Use setupTheme to follow system appearance, save a preference across tabs and style your app with Silica UI tokens."
   },
   {
     "group": "interaction",

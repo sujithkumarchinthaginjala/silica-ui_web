@@ -11,35 +11,12 @@
   height: 100dvh;
   min-height: 580px;
   overflow: hidden;
-  background-color: #000000;
-  color: #fafafa;
+  background-color: var(--canvas);
+  color: var(--text);
   font-family: var(--font-family-sans);
 }
 
-.water-hero-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  padding: 5px 0;
-  white-space: nowrap;
-}
-
-.water-hero-nav a {
-  font-family: var(--font-family-mono);
-  font-size: clamp(10px, 1.2vw, 12px);
-  letter-spacing: 0.04em;
-  color: #d4d4d8;
-  text-decoration: none;
-  transition: color 150ms ease;
-}
-
-.water-hero-nav a:hover {
-  color: #ffffff;
-  text-decoration: none;
-}
-
-/* Monumental SILICA UI Wordmark straddling the 50vh horizontal waterline */
+/* Silica UI wordmark straddling the waterline */
 .water-hero-monument {
   pointer-events: none;
   position: absolute;
@@ -65,7 +42,7 @@
   gap: 8px;
   font-size: 12px;
   letter-spacing: 0.03em;
-  color: #a1a1aa;
+  color: var(--muted);
 }
 
 .water-hero-title {
@@ -107,7 +84,7 @@
 }
 
 .silica-letter-box.is-trigger:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--focus);
   outline-offset: 6px;
   border-radius: 6px;
 }
@@ -135,7 +112,7 @@
 .silica-letter-glyph {
   position: relative;
   display: inline-block;
-  color: #fafafa;
+  color: var(--text);
   background: linear-gradient(180deg, #ffffff 0%, #fafafa 52%, #d4d4d8 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -146,6 +123,23 @@
 
 .silica-letter-box.is-trigger:hover .silica-letter-glyph {
   filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.72)) drop-shadow(0 0 44px rgba(255, 255, 255, 0.36));
+}
+
+html:is([data-theme="light"], [data-theme="atelier"]) .silica-letter-glow {
+  background: radial-gradient(circle, #c6d6eb88, transparent 70%);
+}
+
+html:is([data-theme="light"], [data-theme="atelier"]) .silica-letter-glyph {
+  background-image: linear-gradient(180deg, #131821, #242c39 58%, #546275);
+  filter: drop-shadow(0 6px 18px #52668526);
+}
+
+html:is([data-theme="light"], [data-theme="atelier"]) .silica-letter-box.is-trigger:hover .silica-letter-glyph {
+  filter: drop-shadow(0 5px 22px #5876ac59);
+}
+
+html:is([data-theme="light"], [data-theme="atelier"]) .water-runoff-overlay {
+  filter: drop-shadow(0 2px 2px #38496866);
 }
 
 /* Water tank & submerged refraction canvas (45vh -> 100vh with shoreline at 50vh) */
@@ -207,13 +201,13 @@
   font-size: 14.5px;
   line-height: 1.55;
   letter-spacing: 0.01em;
-  color: #e4e4e7;
+  color: light-dark(#343844, #e4e4e7);
 }
 
 .water-hero-hint {
   font-family: var(--font-family-mono);
   font-size: 11.5px;
-  color: #9e9ea9;
+  color: var(--muted);
 }
 
 .water-hero-browse-link {
@@ -223,9 +217,9 @@
   gap: 8px;
   padding: 9px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(14, 14, 18, 0.78);
-  color: #fafafa;
+  border: 1px solid light-dark(#c4c9d0, rgba(255, 255, 255, 0.22));
+  background: light-dark(rgb(255 255 255 / 82%), rgba(14, 14, 18, 0.78));
+  color: var(--text);
   font-family: var(--font-family-mono);
   font-size: 11.5px;
   font-weight: 500;
@@ -235,8 +229,8 @@
 }
 
 .water-hero-browse-link:hover {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: light-dark(#88919f, rgba(255, 255, 255, 0.45));
+  background: light-dark(#fff, rgba(255, 255, 255, 0.08));
   text-decoration: none;
   transform: translateY(-1px);
 }
@@ -257,6 +251,7 @@
 
   .water-hero-lead {
     font-size: 13.5px;
+    color: light-dark(#172433, #e4e4e7);
   }
 }
 

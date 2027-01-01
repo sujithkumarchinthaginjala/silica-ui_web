@@ -6,7 +6,8 @@ import guides from '../data/guides.json';
 import { ExternalLinkIcon, MenuIcon, SearchIcon } from './Icons';
 import { PACKAGE_INFO } from '../constants/packageInfo';
 import { useClientReady } from './DocumentationPreview';
-import { SilicaLogoMark } from './SilicaLogoMark';
+import { ThemeToggle } from './ThemeToggle';
+import { SilicaLogoMark, SilicaWordmark } from './SilicaLogoMark';
 import '../styles/component-catalog.css';
 
 interface ShellProps {
@@ -144,15 +145,16 @@ export function DocumentationShell({ area, children, query: controlledQuery, set
 
   return (
     <SectionNavigationContext.Provider value={{ sections: pageSections, activeId }}>
-    <div className="component-catalog" data-theme="dark">
+    <div className="component-catalog">
       <a className="catalog-skip" href="#catalog-main">Skip to content</a>
       <aside className="catalog-sidebar" data-lenis-prevent>
         <div className="catalog-sidebar-brand">
           <Link to="/" className="catalog-brand" aria-label="Silica UI home">
             <SilicaLogoMark className="catalog-brand-mark" />
-            <span>Silica<span className="catalog-brand-ui"> UI</span></span>
+            <SilicaWordmark />
           </Link>
           <span className="catalog-version">v{CATALOG_VERSION}</span>
+          <ThemeToggle />
           <button className="catalog-mobile-toggle" type="button" disabled={!interactive} aria-label={componentArea ? 'Toggle component navigation' : 'Toggle documentation navigation'} aria-expanded={open} onClick={() => setOpen(!open)}><MenuIcon /></button>
         </div>
         <div className={`catalog-sidebar-content${open ? ' is-open' : ''}`}>

@@ -1,6 +1,6 @@
 # Silica UI
 
-Documentation and interactive component showcase for Silica UI 1.2.1.
+Documentation and interactive component showcase for Silica UI 1.3.0.
 
 **Website:** [silica-ui.space](https://silica-ui.space)
 
@@ -65,7 +65,7 @@ Use the version from `package.json` and `package-lock.json` in the release commi
 
 ```sh
 git add -A
-git commit -m "release: v1.2.1"
+git commit -m "release: v1.3.0"
 git push origin main
 ```
 

@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { Preview } from './DocumentationPreview';
 import { MenuIcon } from './Icons';
 import { SilicaLogoMark } from './SilicaLogoMark';
-import { observeExhibitionThemes } from '../utils/exhibitionThemes';
-import { SILICA_THEMES } from '../data/themes';
+import { observeExhibitionScroll } from '../utils/exhibitionScroll';
 import { observeExhibitionExpansion } from '../utils/exhibitionExpansion';
 import { CATALOG, CATALOG_CATEGORIES, type CatalogCategory, type CatalogComponent } from '../data/catalog';
 import '../styles/component-catalog.css';
@@ -88,9 +87,6 @@ export function ComponentsMasonryGallery({
     return entries.filter((entry) => entry.category === selectedCategory);
   }, [entries, selectedCategory]);
 
-  // The first paint must use the same palettes on the server and in the browser.
-  // The gallery observer randomizes subsequent transitions.
-
   const rows = useMemo(() => {
     const remaining = [...filtered];
     const packed: CatalogComponent[][] = [];
@@ -120,7 +116,7 @@ export function ComponentsMasonryGallery({
 
   useEffect(() => {
     if (!grid.current) return;
-    return observeExhibitionThemes(grid.current);
+    return observeExhibitionScroll(grid.current);
   }, [filtered]);
 
   useEffect(() => {
@@ -228,7 +224,6 @@ export function ComponentsMasonryGallery({
   const renderCard = (entry: CatalogComponent, column: number, smallIndex: number) => {
     const id = galleryId(entry.id);
     const wide = wideSpecimens.has(entry.id);
-    const theme = SILICA_THEMES[entries.indexOf(entry) % SILICA_THEMES.length];
 
     return (
       <article
@@ -260,8 +255,8 @@ export function ComponentsMasonryGallery({
           </Link>
         </div>
         <div className="bia-card-stage">
-          <div className="bia-stage-content" data-theme={theme.id}>
-            <Preview markup={entry.examples[0].markup} wide={wide} lazy inheritTheme />
+          <div className="bia-stage-content">
+            <Preview markup={entry.examples[0].markup} wide={wide} lazy />
           </div>
         </div>
       </article>

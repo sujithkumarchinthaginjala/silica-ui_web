@@ -71,9 +71,14 @@ const classGroups = ['layout', 'utilities'].flatMap(name =>
     return classes.length ? [{ bundle: name + '.css', label: part, classes }] : [];
   }),
 );
+const bundleReport = readFileSync(new URL('./docs/bundle-sizes.md', packageFile), 'utf8');
+const registration = bundleReport.match(/\| Whole library registration \| ([\d.]+ KiB) \| ([\d.]+ KiB) \|/);
+if (!registration) throw new Error('Missing whole-library measurements in the Silica UI bundle report.');
+const registrationSize = { minified: registration[1], gzip: registration[2] };
+
 const rawTokens = Object.fromEntries([...bundleSources.tokens.matchAll(/^\s*(--sil-raw-[\w-]+):\s*([^;]+);/gm)].map(match => [match[1].slice('--sil-raw-'.length), match[2].trim()]));
 writeFileSync(new URL('../src/data/catalog-package.json', import.meta.url), JSON.stringify({
-  version: packageManifest.version, sizes, classGroups, rawTokens,
+  version: packageManifest.version, sizes, registrationSize, classGroups, rawTokens,
 }, null, 2) + '\n');
 
 // Generate the route sitemap from the same source used by the component catalog.

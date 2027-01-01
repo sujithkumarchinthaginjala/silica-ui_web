@@ -1,39 +1,71 @@
 import { test, expect } from '@playwright/test';
 
-test('home keeps the title and copy button visible while scrolling', async ({ page, context }) => {
+test('the full header collapses to a centered menu and expands on hover or keyboard input', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({width: 1440, height: 800});
   await page.goto('/');
-  const command = page.getByRole('button', {name:'Copy npm i silica-ui'});
-  const title = page.locator('.home-title');
   const header = page.locator('.home-header');
+  const footer = page.locator('.site-footer');
+  const command = header.getByRole('button', {name:'Copy npm i silica-ui'});
   const navigation = header.getByRole('navigation', {name: 'Primary destinations'});
+  const menu = header.locator('.home-menu-toggle');
   await expect(header).toHaveCSS('position', 'sticky');
-  await expect(header).toHaveCSS('backdrop-filter', /blur\(/);
+  await expect(header).toHaveCSS('height', '64px');
+  await expect(header).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(footer).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(navigation).toBeVisible();
-  await expect(page.locator('.site-header')).toHaveCount(0);
   await expect(command).toBeVisible();
-  await expect(command).toHaveCSS('height', '36px');
   await command.click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
   await page.evaluate(() => window.scrollTo(0, 400));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await expect(command).toBeInViewport();
-  await expect(title).toBeInViewport();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(command).toBeHidden();
+  const pill = await header.boundingBox();
+  expect(pill.width).toBeLessThan(250);
+  await expect(menu).toHaveText('Silica UI');
+  await expect(header.getByRole('button', {name:'Search documentation'})).toBeVisible();
+  await expect(header.getByRole('button', {name:'Light theme'})).toBeVisible();
+  expect(pill.height).toBeLessThan(50);
+  expect(Math.abs(pill.x + pill.width / 2 - 720)).toBeLessThan(1);
+  await menu.hover();
   await expect(navigation).toBeInViewport();
-  expect(Math.abs((await header.boundingBox()).y)).toBeLessThan(1);
-  await page.evaluate(() => navigator.clipboard.writeText(''));
-  await command.click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm i silica-ui');
+  await expect(command).toBeInViewport();
+  await page.mouse.move(10, 200);
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(navigation.getByRole('link', { name: 'Docs' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(command).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(command).toBeInViewport();
-  await page.setViewportSize({width: 390, height: 844});
-  await expect(command).toHaveCSS('height', '34px');
-  await expect(navigation).toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(command).toBeInViewport();
+  await header.getByRole('button', { name: 'Light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(header).toHaveCSS('background-color', 'rgb(248, 249, 251)');
+  await expect(footer).toHaveCSS('background-color', 'rgb(248, 249, 251)');
   await page.reload();
-  await expect(command).toBeInViewport();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('touch opens the compact menu and a tap outside dismisses it', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({viewport: {width: 320, height: 740}, hasTouch: true, reducedMotion: 'reduce'});
+  try {
+    await page.goto(baseURL);
+    const header = page.locator('.home-header');
+    await expect(header.getByRole('navigation')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const button = header.locator('.home-menu-toggle');
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(header.getByRole('link', { name: 'Examples' })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.touchscreen.tap(4, 40);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  } finally {
+    await page.close();
+  }
 });
 
 test('getting started uses the minimal shared sidebar and copyable setup', async ({ page, context }, testInfo) => {
@@ -47,10 +79,10 @@ test('getting started uses the minimal shared sidebar and copyable setup', async
   await expect(page.locator('#css-bundles')).toBeVisible();
   await page.screenshot({path: testInfo.outputPath('getting-started.png')});
   const installation = page.locator('#installation');
-  await expect(installation.locator('pre')).toContainText('npm install silica-ui@1.2.1');
+  await expect(installation.locator('pre')).toContainText('npm install silica-ui@1.3.0');
   await installation.getByRole('button', {name:'pnpm', exact:true}).click();
   await installation.getByRole('button', {name:'Copy code'}).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add silica-ui@1.2.1');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add silica-ui@1.3.0');
   const usage = page.locator('#usage');
   for (const [framework, expected] of [['HTML / JS', 'silica-ui/register/button'], ['React', 'silica-ui/react'], ['Vue', 'silica-ui/vue'], ['Angular', 'CUSTOM_ELEMENTS_SCHEMA']]) {
     await usage.getByRole('button', {name:framework, exact:true}).click();
@@ -145,6 +177,7 @@ test('search palette scrolls internally, aligns the close control and locks the 
   await expect(trigger).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.locator('.home-menu-toggle').hover();
   await trigger.click();
 
   const palette = page.getByRole('dialog', { name: 'Search Silica UI documentation' });
@@ -215,6 +248,8 @@ test('search palette scrolls internally, aligns the close control and locks the 
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(pagePosition);
 
+  const menu = page.locator('.home-menu-toggle');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('Control+k');
   await expect(field).toBeFocused();
   await field.press('Escape');

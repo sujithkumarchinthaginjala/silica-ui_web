@@ -196,8 +196,11 @@ component('slider', 'Slider', 'Form controls', 'Adjust a value along a range usi
 </sil-tabs>`, {
     examples: [{ title: 'Disabled tabs', markup: `<sil-tabs value="overview" label="Workspace sections"><sil-tab-panel value="overview" label="Overview">Workspace overview</sil-tab-panel><sil-tab-panel value="billing" label="Billing" disabled>Billing details</sil-tab-panel><sil-tab-panel value="activity" label="Activity">Recent activity</sil-tab-panel></sil-tabs>` }],
   }),
-  component('theme-switch', 'Theme switch', 'Navigation', 'Switch between light and dark palettes, warm themes, or all four themes.', `<sil-theme-switch mode="all" value="dark" no-apply no-sync aria-label="Choose preview theme"></sil-theme-switch>`, {
-    examples: [{ title: 'Polarity and warm pair', description: 'These specimens are isolated. Omit no-apply and no-sync in an application to apply and synchronize the global theme.', markup: `<sil-theme-switch value="dark" no-apply no-sync aria-label="Light or dark"></sil-theme-switch><sil-theme-switch mode="pair" pair="warm" value="atelier" no-apply no-sync aria-label="Warm light or dark"></sil-theme-switch>` }],
+  component('theme-switch', 'Theme switch', 'Navigation', 'Follow the system appearance or choose a palette for the whole document.', `<sil-theme-switch mode="system" aria-label="Appearance"></sil-theme-switch>`, {
+    examples: [
+      { title: 'System and four palettes', description: 'Add include-system to the all mode for System, Chalk, Graphite, Atelier and Nocturne. Each switch shares the active document preference.', markup: `<sil-theme-switch mode="all" include-system aria-label="All themes"></sil-theme-switch>` },
+      { title: 'Polarity and warm pair', description: 'Choose light or dark with the default switch, or select the warm pair for Atelier and Nocturne.', markup: `<sil-theme-switch aria-label="Light or dark"></sil-theme-switch><sil-theme-switch mode="pair" pair="warm" aria-label="Warm light or dark"></sil-theme-switch>` },
+    ],
   }),
   component('activity-grid', 'Activity grid', 'Data display', 'Visualize daily activity in a calendar heatmap.', `<sil-activity-grid title="Project activity" month="November" values='[1,3,0,2,5,1,0,2,3,4,0,1,2,4,3,1,0,5,4,2,1,3,0,2,1,4,2,0]'></sil-activity-grid>`),
   component('avatar', 'Avatar', 'Data display', 'Represent people with initials, images and grouped avatars.', `<sil-avatar-group heading="Project team" caption="4 members" overflow="1">
@@ -228,7 +231,7 @@ component('slider', 'Slider', 'Form controls', 'Adjust a value along a range usi
   columns='[{"key":"name","label":"Name"},{"key":"role","label":"Role"},{"key":"projects","label":"Projects","numeric":true}]'
   rows='[{"id":1,"name":"Alex Morgan","role":"Owner","projects":12},{"id":2,"name":"Casey Chen","role":"Editor","projects":8},{"id":3,"name":"Drew Patel","role":"Viewer","projects":4}]'>
 </sil-table>`, { wide: true }),
-  component('timeline', 'Timeline', 'Data display', 'Present chronological activity with status markers, timestamps and descriptions.', `<sil-timeline items='[{"title":"Release published","time":"10:30","status":"success","description":"Version 1.2.1 is available."},{"title":"Checks passed","time":"10:15","status":"accent"},{"title":"Review completed","time":"09:45"}]'></sil-timeline>`, {
+  component('timeline', 'Timeline', 'Data display', 'Present chronological activity with status markers, timestamps and descriptions.', `<sil-timeline items='[{"title":"Release published","time":"10:30","status":"success","description":"Version ${CATALOG_VERSION} is available."},{"title":"Checks passed","time":"10:15","status":"accent"},{"title":"Review completed","time":"09:45"}]'></sil-timeline>`, {
     examples: [{ title: 'Compact timeline', markup: `<sil-timeline compact items='[{"title":"Build queued","status":"warning"},{"title":"Build completed","status":"success"}]'></sil-timeline>` }],
   }),
   component('alert', 'Alert', 'Feedback', 'Communicate important information or a status change.', `<sil-alert variant="info" title="Workspace updated" description="Your changes have been saved." dismissible></sil-alert>`, {
